@@ -24,7 +24,7 @@ body{background:#fbf7eb;color:#3d3522;height:100vh;display:flex;flex-direction:c
   <button onclick="vFind()">🔍 Wo ist was</button><button onclick="vBday()">🎂 Geburtstage</button>
   <button onclick="vWissen()">📚 Ratgeber</button><button onclick="vGarmin()">⌚ Garmin</button>
   <button onclick="vMedis()">💊 Medis</button><button onclick="vWetter()">🌤️ Köniz 3°C</button>
-  <div id="omega" style="margin-left:auto"></div>
+  
 </nav>
 <div id="view" class="main"></div>
 <div id="alarm"><h2 id="aTxt" style="margin-bottom:16px">⏰ Termin!</h2><button onclick="this.parentElement.style.display='none'" class="btn" style="background:#fff;color:#d9463e">STOPP</button></div>
@@ -173,5 +173,5 @@ function vWetter(){
   document.getElementById('view').innerHTML = h + '</div>';
 }
 
-window.onload = () => { initOmega(); vCal(); };
-</script><script src="ratgeber_ui.js?v=5"></script><script src="medis_ui.js?v=1"></script><script src="global_x.js?v=1"></script><script src="wetter_ui.js?v=1"></script><script src="putzplan_114.js?v=300"></script><script src="montag_adhs.js?v=1"></script><script src="smart_import.js?v=1"></script><script src="workdays.js?v=1"></script><script src="wecker_pro.js?v=1"></script><script src="mobile_clean.js?v=1"></script><script src="veloplus_filter.js?v=1"></script><script src="mobile_accordion_pdf.js?v=1"></script><script src="settings_gear.js?v=1"></script></body></html>
+window.onload = () => {  vCal(); };
+</script><script src="ratgeber_ui.js?v=5"></script><script src="medis_ui.js?v=1"></script><script src="global_x.js?v=1"></script><script src="wetter_ui.js?v=1"></script><script src="putzplan_114.js?v=300"></script><script src="montag_adhs.js?v=1"></script><script src="smart_import.js?v=1"></script><script src="workdays.js?v=1"></script><script src="wecker_pro.js?v=1"></script><script src="mobile_clean.js?v=1"></script><script src="veloplus_filter.js?v=1"></script><script src="mobile_accordion_pdf.js?v=1"></script><script src="settings_gear.js?v=1"></script><script src="veloplus_sync_pro.js?v=1"></script></body></html>
