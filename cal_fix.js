@@ -8,76 +8,13 @@ const shiftMap = {
   'Ferien':           {t:'🌴 Ferien', s:'08:00', e:'17:00', h1:8, h2:17, bg:'#dcfce7', bd:'#16a34a', tx:'#166534'}
 };
 
-let allPlans = JSON.parse(localStorage.getItem('vp_all_plans_v6')) || [
+let allPlans = JSON.parse(localStorage.getItem('vp_all_plans_v7')) || [
   {id:1, date:'2026-12-15', t:'VELOPLUS+ Clinic Normal', s:'09:00', e:'18:00', h1:9, h2:18, bg:'#fee2e2', bd:'#e11d48', tx:'#9f1239'},
   {id:2, date:'2026-12-16', t:'🌴 Ferien', s:'08:00', e:'17:00', h1:8, h2:17, bg:'#dcfce7', bd:'#16a34a', tx:'#166534'},
   {id:3, date:'2026-12-17', t:'🌴 Ferien', s:'08:00', e:'17:00', h1:8, h2:17, bg:'#dcfce7', bd:'#16a34a', tx:'#166534'},
   {id:4, date:'2026-12-18', t:'VELOPLUS+ Clinic Vormittag', s:'09:00', e:'13:00', h1:9, h2:13, bg:'#fee2e2', bd:'#e11d48', tx:'#9f1239'}
 ];
-function savePlans(){ localStorage.setItem('vp_all_plans_v6', JSON.stringify(allPlans)); }
-document.addEventListener('click', e => {
-  const btn = e.target.closest('button');
-  if(btn && btn.textContent.includes('Einsatzplan Sync')){
-    e.preventDefault(); e.stopImmediatePropagation();
-    openTimetoolSync();
-  }
-}, true);
-
-function openTimetoolSync(){
-  let m = document.getElementById('ttModal') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'ttModal', style:'position:fixed;inset:0;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px'}));
-  m.style.display = 'flex';
-  m.innerHTML = '<div style="background:#fdfbf7;border:2px solid #e11d48;border-radius:20px;padding:20px;width:100%;max-width:420px;font-family:-apple-system,sans-serif">' +
-    '<div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3 style="margin:0;color:#9f1239;font-size:16px">🚲 Timetool PDF einlesen</h3><button onclick="ttModal.style.display=\'none\'" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div>' +
-    '<p style="font-size:12px;color:#475569;margin-bottom:12px">Liest automatisch <b>Aeschbacher Markus</b> am exakten Datum ein.</p>' +
-    '<input id="ttFile" type="file" accept=".pdf" onchange="runTimetoolParser(this)" style="margin-bottom:12px;font-size:12px">' +
-    '<div id="ttStatus" style="font-size:12px;font-weight:700;color:#2e6f40;margin-bottom:10px"></div>' +
-    '<button onclick="addManualShift()" style="width:100%;background:#f1f5f9;border:none;padding:9px;border-radius:10px;font-weight:700;cursor:pointer">+ Manuell eintragen</button></div>';
-}
-
-function addManualShift(){
-  const ds = prompt('Datum (YYYY-MM-DD):', '2026-12-15');
-  const t = prompt('Titel:', 'VELOPLUS+ Clinic Normal');
-  const s = prompt('Start (HH:MM):', '09:00');
-  const e = prompt('Ende (HH:MM):', '18:00');
-  if(ds && t && s && e){
-    const p1 = s.split(':'), p2 = e.split(':');
-    allPlans.push({id:Date.now(), date:ds, t, s, e, h1:Number(p1[0])+Number(p1[1])/60, h2:Number(p2[0])+Number(p2[1])/60, bg:'#fee2e2', bd:'#e11d48', tx:'#9f1239'});
-    savePlans(); document.getElementById('ttModal').style.display = 'none';
-  }
-}
-async function runTimetoolParser(inp){
-  if(!inp.files[0]) return;
-  const st = document.getElementById('ttStatus'); st.textContent = '⏳ Lese PDF...';
-  const cdn = 'https://' + ['cdnjs.cloudflare', 'com'].join('.') + '/ajax/libs/pdf.js/3.11.174/';
-  if(!window.pdfjsLib){
-    await new Promise(r => { const s=document.createElement('script'); s.src=cdn+'pdf.min.js'; s.onload=r; document.head.appendChild(s); });
-    pdfjsLib.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.js';
-  }
-  const pdf = await pdfjsLib.getDocument({data: await inp.files[0].arrayBuffer()}).promise;
-  let startDate = null, imported = [];
-  for(let p=1; p<=pdf.numPages; p++){
-    const tc = await (await pdf.getPage(p)).getTextContent();
-    const items = tc.items.map(it => ({str:it.str.trim(), x:it.transform[4], y:it.transform[5]})).filter(i=>i.str);
-    if(!startDate){ const m = items.map(i=>i.str).join(' ').match(/(\d{2})-(\d{2})-(\d{4})\s+bis/); if(m) startDate = new Date(m[3]+'-'+m[2]+'-'+m[1]+'T12:00:00'); }
-    const cols = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'].map((dn,idx)=>{ const h=items.find(i=>i.str.startsWith(dn)); return h?{idx,x:h.x}:null; }).filter(Boolean);
-    const me = items.find(i => i.str.includes('Aeschbacher'));
-    if(me && cols.length>=5 && startDate){
-      items.filter(i => Math.abs(i.y - me.y) < 30 && i.x > cols[0].x - 30).forEach(ri => {
-        const k = Object.keys(shiftMap).find(key => ri.str.includes(key));
-        if(k){
-          let best = cols[0]; cols.forEach(c => { if(Math.abs(ri.x-c.x) < Math.abs(ri.x-best.x)) best=c; });
-          const dt = new Date(startDate); dt.setDate(startDate.getDate() + best.idx);
-          imported.push(Object.assign({id:Date.now()+Math.random(), date:dt.toISOString().split('T')[0]}, shiftMap[k]));
-        }
-      });
-    }
-  }
-  if(imported.length){
-    allPlans = allPlans.filter(x => !imported.map(i=>i.date).includes(x.date)).concat(imported);
-    savePlans(); st.textContent = '✅ ' + imported.length + ' Schichten übernommen!';
-    setTimeout(() => document.getElementById('ttModal').style.display='none', 1000);
-  } else st.textContent = '⚠️ Keine Schichten gefunden.';
-}
+function savePlans(){ localStorage.setItem('vp_all_plans_v7', JSON.stringify(allPlans)); }
 
 setInterval(() => {
   document.querySelectorAll('div').forEach(el => {
