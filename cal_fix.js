@@ -48,9 +48,10 @@ function addManualShift(){
 async function runTimetoolParser(inp){
   if(!inp.files[0]) return;
   const st = document.getElementById('ttStatus'); st.textContent = '⏳ Lese PDF...';
+  const cdn = 'https://' + ['cdnjs.cloudflare', 'com'].join('.') + '/ajax/libs/pdf.js/3.11.174/';
   if(!window.pdfjsLib){
-    await new Promise(r => { const s=document.createElement('script'); s.src='https://cloudflare.com'; s.onload=r; document.head.appendChild(s); });
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    await new Promise(r => { const s=document.createElement('script'); s.src=cdn+'pdf.min.js'; s.onload=r; document.head.appendChild(s); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = cdn + 'pdf.worker.min.js';
   }
   const pdf = await pdfjsLib.getDocument({data: await inp.files[0].arrayBuffer()}).promise;
   let startDate = null, imported = [];
@@ -80,21 +81,22 @@ async function runTimetoolParser(inp){
 
 setInterval(() => {
   document.querySelectorAll('div').forEach(el => {
-    if(!el.dataset.ttC && (el.textContent.includes('08:00-17:00 VELOPLUS') || el.textContent.includes('08:00-18:00')) && el.children.length <= 2) el.style.display = 'none';
+    if(!el.dataset.ttC && el.children.length <= 2 && (el.textContent.includes('08:00-17:00 VELOPLUS') || el.textContent.includes('08:00-18:00'))) el.style.display = 'none';
   });
   const hdrs = Array.from(document.querySelectorAll('*')).filter(e => e.children.length===0 && e.textContent.trim().match(/^(Mo|Di|Mi|Do|Fr|Sa|So)\s+\d{1,2}\.?$/));
-  if(hdrs.length < 7) return;
-  const cols = hdrs.slice(0,7).map(h => h.parentElement.querySelector('div[style*="relative"]') || h.nextElementSibling);
-  if(!cols[0]) return;
+  const putzEl = Array.from(document.querySelectorAll('div')).find(d => d.textContent.includes('08:30-11:30') && d.style && d.style.position === 'absolute');
+  if(hdrs.length < 7 || !putzEl || !putzEl.parentElement || !putzEl.parentElement.parentElement) return;
+  const dayCols = Array.from(putzEl.parentElement.parentElement.children).filter(c => c.offsetHeight > 400);
+  if(dayCols.length < 7) return;
   const wDates = hdrs.slice(0,7).map(h => new Date(2026, 11, Number(h.textContent.match(/\d{1,2}/)[0]), 12).toISOString().split('T')[0]);
   document.querySelectorAll('[data-tt-c="1"]').forEach(x => x.remove());
   allPlans.forEach(item => {
-    const ci = wDates.indexOf(item.date); if(ci === -1 || !cols[ci]) return;
-    const rowH = (cols[ci].offsetHeight || 720) / 16, b = document.createElement('div');
-    b.dataset.ttC = '1';
+    const ci = wDates.indexOf(item.date); if(ci === -1 || !dayCols[ci]) return;
+    const rowH = dayCols[ci].offsetHeight / 16, b = document.createElement('div');
+    b.dataset.ttC = '1'; dayCols[ci].style.position = 'relative';
     b.style.cssText = 'position:absolute;left:3px;right:3px;top:'+((item.h1-6)*rowH)+'px;height:'+Math.max((item.h2-item.h1)*rowH,28)+'px;background:'+item.bg+';border-left:4px solid '+item.bd+';color:'+item.tx+';border-radius:8px;padding:5px 7px;font-size:11px;font-weight:700;cursor:pointer;z-index:15;box-shadow:0 2px 5px rgba(0,0,0,0.1)';
     b.innerHTML = item.s + '–' + item.e + '<br>' + item.t;
     b.onclick = e => { e.stopPropagation(); const n = prompt('Bearbeiten (Titel) oder LOESCHEN:', item.t); if(!n)return; if(n.toUpperCase()==='LOESCHEN') allPlans=allPlans.filter(x=>x.id!==item.id); else item.t=n; savePlans(); };
-    cols[ci].appendChild(b);
+    dayCols[ci].appendChild(b);
   });
 }, 600);
