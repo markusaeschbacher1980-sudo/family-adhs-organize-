@@ -61,7 +61,7 @@ async function runTimetoolParser(inp){
     const cols = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'].map((dn,idx)=>{ const h=items.find(i=>i.str.startsWith(dn)); return h?{idx,x:h.x}:null; }).filter(Boolean);
     const me = items.find(i => i.str.includes('Aeschbacher'));
     if(me && cols.length>=5 && startDate){
-      items.filter(i => Math.abs(i.y - me.y) < 28 && i.x > cols[0].x - 25).forEach(ri => {
+      items.filter(i => Math.abs(i.y - me.y) < 30 && i.x > cols[0].x - 30).forEach(ri => {
         const k = Object.keys(shiftMap).find(key => ri.str.includes(key));
         if(k){
           let best = cols[0]; cols.forEach(c => { if(Math.abs(ri.x-c.x) < Math.abs(ri.x-best.x)) best=c; });
@@ -74,22 +74,25 @@ async function runTimetoolParser(inp){
   if(imported.length){
     allPlans = allPlans.filter(x => !imported.map(i=>i.date).includes(x.date)).concat(imported);
     savePlans(); st.textContent = '✅ ' + imported.length + ' Schichten übernommen!';
-    setTimeout(() => document.getElementById('ttModal').style.display='none', 1200);
+    setTimeout(() => document.getElementById('ttModal').style.display='none', 1000);
   } else st.textContent = '⚠️ Keine Schichten gefunden.';
 }
 
 setInterval(() => {
-  document.querySelectorAll('div').forEach(el => { if(el.style && el.style.position==='absolute' && !el.dataset.ttC && (el.textContent.includes('08:00-17:00 VELOPLUS') || el.textContent.includes('08:00-18:00'))) el.style.display='none'; });
-  const hdrs = Array.from(document.querySelectorAll('div,th,span,b')).filter(e => e.children.length===0 && e.textContent.trim().match(/^(Mo|Di|Mi|Do|Fr|Sa|So)\s+\d{1,2}.?$/));
-  const cols = Array.from(document.querySelectorAll('div')).filter(d => d.style && d.style.position==='relative' && d.offsetHeight > 500);
-  if(hdrs.length < 7 || cols.length < 7) return;
+  document.querySelectorAll('div').forEach(el => {
+    if(!el.dataset.ttC && (el.textContent.includes('08:00-17:00 VELOPLUS') || el.textContent.includes('08:00-18:00')) && el.children.length <= 2) el.style.display = 'none';
+  });
+  const hdrs = Array.from(document.querySelectorAll('*')).filter(e => e.children.length===0 && e.textContent.trim().match(/^(Mo|Di|Mi|Do|Fr|Sa|So)\s+\d{1,2}\.?$/));
+  if(hdrs.length < 7) return;
+  const cols = hdrs.slice(0,7).map(h => h.parentElement.querySelector('div[style*="relative"]') || h.nextElementSibling);
+  if(!cols[0]) return;
   const wDates = hdrs.slice(0,7).map(h => new Date(2026, 11, Number(h.textContent.match(/\d{1,2}/)[0]), 12).toISOString().split('T')[0]);
   document.querySelectorAll('[data-tt-c="1"]').forEach(x => x.remove());
   allPlans.forEach(item => {
-    const ci = wDates.indexOf(item.date); if(ci === -1) return;
-    const rowH = cols[ci].offsetHeight / 16, b = document.createElement('div');
+    const ci = wDates.indexOf(item.date); if(ci === -1 || !cols[ci]) return;
+    const rowH = (cols[ci].offsetHeight || 720) / 16, b = document.createElement('div');
     b.dataset.ttC = '1';
-    b.style.cssText = 'position:absolute;left:3px;right:3px;top:'+((item.h1-6)*rowH)+'px;height:'+Math.max((item.h2-item.h1)*rowH,26)+'px;background:'+item.bg+';border-left:4px solid '+item.bd+';color:'+item.tx+';border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;z-index:12';
+    b.style.cssText = 'position:absolute;left:3px;right:3px;top:'+((item.h1-6)*rowH)+'px;height:'+Math.max((item.h2-item.h1)*rowH,28)+'px;background:'+item.bg+';border-left:4px solid '+item.bd+';color:'+item.tx+';border-radius:8px;padding:5px 7px;font-size:11px;font-weight:700;cursor:pointer;z-index:15;box-shadow:0 2px 5px rgba(0,0,0,0.1)';
     b.innerHTML = item.s + '–' + item.e + '<br>' + item.t;
     b.onclick = e => { e.stopPropagation(); const n = prompt('Bearbeiten (Titel) oder LOESCHEN:', item.t); if(!n)return; if(n.toUpperCase()==='LOESCHEN') allPlans=allPlans.filter(x=>x.id!==item.id); else item.t=n; savePlans(); };
     cols[ci].appendChild(b);
