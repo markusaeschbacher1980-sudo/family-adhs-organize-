@@ -95,11 +95,46 @@ async function vWetter(){
   }catch(e){ v.innerHTML='<div class="box"><h3>🌤️ 3084 Wabern</h3><br><div class="ev">Offline.</div></div>'; }
 }
 
-function vHandbuch(s=0){
-  const st=[{t:'1. Kalender & Drehräder',d:'Klicke auf "+ Termin" oder einen Zeitbalken: Mit den Drehrädern stellst du Tag, Monat, Jahr sowie Von- und Bis-Zeit ein und kreuzt einzelne Tage (Mo–So) an.'},{t:'2. 3-Std-Putzplan & ADHS-Fokus',d:'Nutze "🎯 ADHS-Fokus", um immer nur den einen nächsten Schritt zu sehen.'},{t:'3. Medis-Countdown & Scanner',d:'Der Tabletten-Countdown zeigt dir die verbleibenden Tage an und warnt 5 Tage vor Ende.'},{t:'4. Ratgeber & Smartwatch',d:'Aktiviere die Smartwatch-Kopplung (Schlaf & Stress-Score) für passende ADHS- und Ernährungs-Tipps.'},{t:'5. 3084 Wabern & iPhone-App',d:'Live-Wetter für Wabern inkl. Kleider-Check. In Safari über "Teilen -> Zum Home-Bildschirm" als App speichern.'}];
-  const c=st[s];
-  let h='<div class="box" style="max-width:680px;margin:0 auto"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px;margin-bottom:12px"><small>🎬 APP-VORSTELLUNG ('+(s+1)+'/5)</small><h3 style="margin:6px 0">'+c.t+'</h3><p style="font-size:13px">'+c.d+'</p><div style="display:flex;justify-content:space-between;margin-top:10px"><button class="btn" style="background:rgba(255,255,255,.25)" onclick="vHandbuch('+(s>0?s-1:4)+')">◀ Zurück</button><button class="btn" style="background:#fff;color:#b45309" onclick="vHandbuch('+((s+1)%5)+')">Weiter ▶</button></div></div>';
-  document.getElementById('view').innerHTML=h+st.map(x=>'<div class="ev"><b>'+x.t+':</b> '+x.d+'</div>').join('')+'</div>';
+let vidTimer=null, vidStep=0, vidPlay=false;
+const vidData=[
+  {ico:'📅', t:'1. Kalender & Zeit-Drehräder', k:'Willkommen bei Family ADHS! Im Kalender seht ihr eure Schichten als durchgehende Balken. Mit den Drehrädern stellt ihr Tag, Monat und Uhrzeit ein und wählt einzelne Tage wie Montag bis Sonntag.'},
+  {ico:'✨', t:'2. 3-Std-Putzplan & ADHS-Fokus', k:'Euer 114 Quadratmeter Putzplan ist in 5 kleine Blöcke geteilt. Mit einem Klick auf ADHS-Fokus seht ihr immer nur den nächsten Schritt – ganz ohne Reizüberflutung.'},
+  {ico:'💊', t:'3. Medis-Countdown & Scanner', k:'Im Medikamenten-Bereich zählt der Vorrat automatisch herunter und warnt 5 Tage vor Ende rechtzeitig zum Nachbestellen.'},
+  {ico:'📚', t:'4. Ratgeber & Smartwatch', k:'Koppelt euren Schlaf und Stress-Score im Ratgeber. Die App gibt euch sofort passende Tipps für Ernährung und Fokus.'},
+  {ico:'🌤️', t:'5. 3084 Wabern & iPhone-App', k:'Das Live-Wetter für Wabern zeigt euch direkt den Kleider-Check für eure Tochter. Über Teilen und Zum Home-Bildschirm wird die Seite zur echten iPhone-App.'}
+];
+
+function toggleVid(){
+  vidPlay = !vidPlay;
+  if(vidPlay){
+    playScene(vidStep);
+    vidTimer = setInterval(()=>{ vidStep=(vidStep+1)%vidData.length; playScene(vidStep); }, 7500);
+  } else { clearInterval(vidTimer); if(window.speechSynthesis) speechSynthesis.cancel(); vHandbuch(vidStep); }
 }
-window.onload=vCal;
+
+function playScene(s){
+  vidStep = s; vHandbuch(s);
+  if(vidPlay && window.speechSynthesis){
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(vidData[s].k); u.lang = 'de-CH'; u.rate = 1.02;
+    speechSynthesis.speak(u);
+  }
+}
+function vHandbuch(s=vidStep){
+  vidStep = s;
+  const c = vidData[s];
+  let h = '<div class="box" style="max-width:700px;margin:0 auto">';
+  h += '<div style="background:#0f172a;color:#fff;padding:20px;border-radius:18px;margin-bottom:14px;border:2px solid #ea8c1e;text-align:center">';
+  h += '<div style="display:flex;justify-content:space-between;font-size:11px;color:#fbbf24;margin-bottom:8px"><span>🎬 APP-VIDEO ('+(s+1)+'/5)</span><span>'+(vidPlay?'● LÄUFT MIT TON':'❚❚ PAUSIERT')+'</span></div>';
+  h += '<div style="font-size:46px;margin:8px 0">'+c.ico+'</div><h3 style="margin-bottom:8px">'+c.t+'</h3>';
+  h += '<div style="background:rgba(255,255,255,.12);padding:10px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:12px">💬 <i>«'+c.k+'»</i></div>';
+  h += '<div style="display:flex;justify-content:center;gap:8px">';
+  h += '<button class="btn" style="background:#334155" onclick="playScene('+(s>0?s-1:4)+')">⏮</button>';
+  h += '<button class="btn" style="background:'+(vidPlay?'#e11d48':'#16a34a')+';padding:8px 16px" onclick="toggleVid()">'+(vidPlay?'⏸ Pause':'▶ Video & Kommentar starten')+'</button>';
+  h += '<button class="btn" style="background:#334155" onclick="playScene('+((s+1)%5)+')">⏭</button></div></div>';
+  h += '<h3>📖 Handbuch-Kapitel</h3><br>' + vidData.map((x,i)=>'<div class="ev" onclick="playScene('+i+')"><b>'+x.ico+' '+x.t+':</b> '+x.k+'</div>').join('');
+  document.getElementById('view').innerHTML = h + '</div>';
+}
+
+window.onload = vCal;
 </script></body></html>
