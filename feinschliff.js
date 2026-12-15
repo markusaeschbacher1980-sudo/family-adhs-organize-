@@ -59,3 +59,29 @@ window.parseAnyEmailPdf = async function(inp){
   save(); msg.textContent = found ? '✅ '+found+' Termine/Schichten aus dem PDF in den Kalender übernommen!' : '⚠️ PDF gelesen – bitte Termin über + Termin eintragen.';
   if(found) setTimeout(()=>{ document.getElementById('modal').style.display='none'; vCal(); }, 1300);
 };
+
+let mYear = 2026, mMonth = 11, selDay = 15;
+const origVCal = window.vCal;
+window.vCal = function(){
+  if(typeof origVCal === 'function') origVCal();
+  const main = document.getElementById('view');
+  if(!main || document.getElementById('miniCalSide')) return;
+  const mNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const first = (new Date(mYear, mMonth, 1).getDay() + 6) % 7;
+  const daysInM = new Date(mYear, mMonth + 1, 0).getDate();
+  let grid = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<b style="font-size:10px;color:#64748b;text-align:center">'+d+'</b>').join('');
+  for(let i=0; i<first; i++) grid += '<div></div>';
+  for(let d=1; d<=daysInM; d++){
+    const isToday = (mYear===2026 && mMonth===11 && d===15);
+    const isSel = (d===selDay);
+    grid += '<div onclick="selDay='+d+';vCal()" style="text-align:center;font-size:11px;padding:5px 2px;border-radius:8px;cursor:pointer;font-weight:'+(isToday||isSel?'800':'500')+';background:'+(isToday?'#ea8c1e':(isSel?'#fef3c7':'transparent'))+';color:'+(isToday?'#fff':'#1e293b')+'">'+d+'</div>';
+  }
+  const side = document.createElement('div');
+  side.id = 'miniCalSide';
+  side.className = 'box';
+  side.style.cssText = 'flex:0 0 215px;max-width:215px;padding:12px';
+  side.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button class="btn" style="padding:3px 7px" onclick="mMonth--;if(mMonth<0){mMonth=11;mYear--;}vCal()">◀</button><b style="font-size:12px">'+mNames[mMonth]+' '+mYear+'</b><button class="btn" style="padding:3px 7px" onclick="mMonth++;if(mMonth>11){mMonth=0;mYear++;}vCal()">▶</button></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:10px">'+grid+'</div>' +
+    '<button class="btn" style="width:100%;background:#2e6f40;font-size:11px" onclick="mYear=2026;mMonth=11;selDay=15;vCal()">📍 Heute (Di, 15. Dez)</button>';
+  main.insertBefore(side, main.firstChild);
+};
