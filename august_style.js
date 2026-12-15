@@ -49,26 +49,16 @@ window.vCal = function(){
   const allDays = [{l:'Mo',n:'14',i:0},{l:'Di',n:'15',i:1},{l:'Mi',n:'16',i:2},{l:'Do',n:'17',i:3},{l:'Fr',n:'18',i:4},{l:'Sa',n:'19',i:5},{l:'So',n:'20',i:6}];
   const visDays = isMob ? allDays.slice(olOffset, olOffset + 3) : allDays;
   const list = [...evs]; if(sortF) list.sort((a,b)=>(a.b||'').localeCompare(b.b||''));
-
   let h = '<div class="box" style="padding:4px 0;border:none;box-shadow:none">';
   if(isMob) h += '<div style="display:flex;justify-content:space-between;padding:0 12px 6px"><button onclick="olOffset=Math.max(0,olOffset-1);vCal()" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:3px 10px">◀</button><small style="color:#64748b;font-weight:700">Woche 51 • 2026</small><button onclick="olOffset=Math.min(4,olOffset+1);vCal()" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:3px 10px">▶</button></div>';
   if(showMini) h += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:0 10px 8px;text-align:center;font-size:12px"><b>Dezember 2026</b> • Heute: <span style="background:#4f46e5;color:#fff;padding:2px 8px;border-radius:10px">Di 15.</span></div>';
-
-  h += '<div style="display:grid;grid-template-columns:46px repeat('+visDays.length+',1fr);border-top:1px solid #f1f5f9">';
-  h += '<div style="padding:8px 2px;font-size:10px;color:#94a3b8;text-align:center">24H</div>';
-  visDays.forEach(d => {
-    const isT = d.i === 1;
-    h += '<div style="padding:6px 2px;text-align:center;border-left:1px solid #f1f5f9"><div style="font-size:11px;color:'+(isT?'#4f46e5':'#64748b')+';font-weight:600">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(isT?'#4f46e5':'transparent')+';color:'+(isT?'#fff':'#0f172a')+'">'+d.n+'</div></div>';
-  });
-
+  h += '<div style="display:grid;grid-template-columns:46px repeat('+visDays.length+',1fr);border-top:1px solid #f1f5f9"><div style="padding:8px 2px;font-size:10px;color:#94a3b8;text-align:center">24H</div>';
+  visDays.forEach(d => { const isT = d.i === 1; h += '<div style="padding:6px 2px;text-align:center;border-left:1px solid #f1f5f9"><div style="font-size:11px;color:'+(isT?'#4f46e5':'#64748b')+';font-weight:600">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(isT?'#4f46e5':'transparent')+';color:'+(isT?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; });
   h += '<div>'; for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;border-top:1px solid #f1f5f9;padding:3px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>'; h += '</div>';
   visDays.forEach(d => {
     h += '<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
     for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="editEv(null,'+d.i+','+hr+')"></div>';
-    list.filter(x => x.d === d.i).forEach(x => {
-      const p1=x.s.split(':'), p2=x.e.split(':'), h1=Number(p1[0])+Number(p1[1])/60, h2=Number(p2[0])+Number(p2[1])/60;
-      h += '<div onclick="editEv('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,28)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';color:#0f172a;border-radius:6px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500;opacity:.75">'+x.s+'–'+x.e+'</div></div>';
-    });
+    list.filter(x => x.d === d.i).forEach(x => { const p1=x.s.split(':'), p2=x.e.split(':'), h1=Number(p1[0])+Number(p1[1])/60, h2=Number(p2[0])+Number(p2[1])/60; h += '<div onclick="editEv('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,28)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';color:#0f172a;border-radius:6px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500;opacity:.75">'+x.s+'–'+x.e+'</div></div>'; });
     h += '</div>';
   });
   document.getElementById('view').innerHTML = h + '</div></div>';
