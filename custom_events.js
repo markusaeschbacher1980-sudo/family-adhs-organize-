@@ -72,20 +72,7 @@ window.openEventModal = function(id = null){
   const it = id ? famEvs.find(x => x.id === id) : {id:Date.now(), t:'', date:'2026-12-20', time:'14:00', ort:'', pack:''};
   let m = document.getElementById('modal') || document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
   m.style.display = 'flex';
-  m.innerHTML = '<div class="box" style="max-width:400px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+(id?'✎ Event bearbeiten':'🎉 Neues Familien-Event')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer">✕</button></div>' +
-    '<input id="evT" value="'+it.t+'" placeholder="Event-Titel (z.B. Ausflug, Geburtstag)..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="evD" type="date" value="'+it.date+'" style="padding:7px"><input id="evTm" type="time" value="'+it.time+'" style="padding:7px"></div>' +
-    '<input id="evO" value="'+it.ort+'" placeholder="Ort / Treffpunkt..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<input id="evP" value="'+it.pack+'" placeholder="Packliste / Mitbringen..." style="width:100%;padding:8px;margin-bottom:12px">' +
-    '<div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveEventModal('+it.id+')">✓ Speichern</button><button class="btn" style="background:#94a3b8" onclick="modal.style.display=\'none\'">Abbrechen</button></div></div>';
+  m.innerHTML = '<div class="box" style="max-width:400px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+(id?'✎ Event bearbeiten':'🎉 Neues Event')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer">✕</button></div><input id="evT" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="evD" type="date" value="'+it.date+'" style="padding:7px"><input id="evTm" type="time" value="'+it.time+'" style="padding:7px"></div><input id="evO" value="'+it.ort+'" placeholder="Ort..." style="width:100%;padding:8px;margin-bottom:8px"><input id="evP" value="'+it.pack+'" placeholder="Mitbringen..." style="width:100%;padding:8px;margin-bottom:12px"><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveEventModal('+it.id+')">✓ Speichern</button><button class="btn" style="background:#94a3b8" onclick="modal.style.display=\'none\'">Abbrechen</button></div></div>';
 };
-
-window.saveEventModal = function(id){
-  const t = evT.value.trim(); if(!t) return;
-  const obj = {id, t, date:evD.value, time:evTm.value, ort:evO.value.trim()||'Offen', pack:evP.value.trim()||'Keine'};
-  const idx = famEvs.findIndex(x => x.id === id);
-  if(idx >= 0) famEvs[idx] = obj; else famEvs.push(obj);
-  saveFamEvs(); modal.style.display = 'none'; vEvents();
-};
-
+window.saveEventModal = function(id){ const t = evT.value.trim(); if(!t) return; const obj = {id, t, date:evD.value, time:evTm.value, ort:evO.value.trim()||'Offen', pack:evP.value.trim()||'Keine'}; const idx = famEvs.findIndex(x => x.id === id); if(idx >= 0) famEvs[idx] = obj; else famEvs.push(obj); saveFamEvs(); modal.style.display = 'none'; vEvents(); };
 setTimeout(applyUi, 200);
