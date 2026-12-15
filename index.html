@@ -4,12 +4,19 @@
 body{background:#faf6ee;color:#2c332d;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .nav{background:#ea8c1e;padding:10px 16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff}
 .nav button{background:rgba(255,255,255,.22);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;padding:6px 11px;border-radius:14px}
+.nav button:hover{background:rgba(255,255,255,.38)}
 .main{flex:1;display:flex;overflow:hidden;padding:12px;gap:12px}
 .box{background:#fffdf9;border:1px solid #e6dec8;border-radius:18px;padding:14px;overflow-y:auto;flex:1}
 .btn{background:#ea8c1e;color:#fff;border:none;padding:7px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
 .ev{background:#fef3c7;border-left:4px solid #ea8c1e;padding:6px 8px;border-radius:8px;font-size:11px;margin-bottom:5px;cursor:pointer;font-weight:600}
 </style></head><body>
-<nav class="nav"><b>Family ADHS</b><button onclick="vCal()">📅 Kalender</button><button onclick="vPutz()">✨ Putzplan</button><button onclick="vTodo()">✅ To-dos</button><button onclick="vMedis()">💊 Medis</button><button onclick="vWissen()">📚 Ratgeber</button><button onclick="vWetter()">🌤️ Köniz</button></nav>
+<nav class="nav">
+  <b style="font-size:15px;margin-right:6px">Family ADHS</b>
+  <button onclick="vCal()">📅 Kalender</button><button onclick="vPutz()">✨ Putzplan</button>
+  <button onclick="vTodo()">✅ To-dos</button><button onclick="vMedis()">💊 Medis</button>
+  <button onclick="vWissen()">📚 Ratgeber</button><button onclick="vWetter()">🌤️ Wabern (3084)</button>
+</nav>
+<div id="view" class="main"></div>
 <script src="app.js"></script>
 <script src="mod1_cal.js"></script>
 <script src="cal_wheels.js"></script>
@@ -18,4 +25,5 @@ body{background:#faf6ee;color:#2c332d;height:100vh;display:flex;flex-direction:c
 <script src="medis_scan.js"></script>
 <script src="wabern_wetter.js"></script>
 <script src="handbuch.js"></script>
+<script>window.onload = function(){ if(typeof vCal==='function') vCal(); };</script>
 </body></html>
