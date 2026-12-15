@@ -31,59 +31,16 @@ function makeW(id,max,def,pad=true,st=0){ let s='<select id="'+id+'" size="4" st
 function vCal(){
   const tage=['Mo 14.','Di 15.','Mi 16.','Do 17.','Fr 18.','Sa 19.','So 20.'];
   const list=[...evs]; if(sortF) list.sort((a,b)=>(a.b||'').localeCompare(b.b||''));
-  let h='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" onclick="editEv()">+ Termin</button><button class="btn" style="background:#7c3aed" onclick="sortF=!sortF;vCal()">🎨 Farbe</button></div>';
-  h+='<div style="display:grid;grid-template-columns:48px repeat(7,1fr);min-width:600px"><div><b>MEZ</b></div>';
-  tage.forEach((t,i)=>h+='<div style="font-weight:700;padding:5px;text-align:center;'+(i===1?'background:#fef3c7;color:#b45309;border-radius:8px':'')+'">'+t+'</div>');
-  h+='<div>'; for(let hr=7;hr<=19;hr++) h+='<div style="height:44px;border-top:1px solid #eee;padding:4px;font-size:11px">'+String(hr).padStart(2,'0')+':00</div>'; h+='</div>';
-  for(let d=0;d<7;d++){
-    h+='<div style="position:relative;border-left:1px solid #eee;height:572px">';
-    for(let hr=7;hr<=19;hr++) h+='<div style="height:44px;border-top:1px solid #eee;cursor:pointer" onclick="editEv(null,'+d+','+hr+')"></div>';
-    list.filter(x=>x.d===d).forEach(x=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h+='<div onclick="editEv('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+Math.max((h1-7)*44,0)+'px;height:'+Math.max((h2-h1)*44,24)+'px;background:'+(x.c||'#fef3c7')+';border-left:4px solid '+(x.b||'#ea8c1e')+';border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.s+'–'+x.e+'<br>'+x.t+'</div>'; });
-    h+='</div>';
-  }
-  document.getElementById('view').innerHTML=h+'</div></div>';
-}
-function editEv(id=null,defD=1,defH=9){
-  const it=id?evs.find(x=>x.id===id):{id:Date.now(),d:defD,s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,20)).padStart(2,'0')+':00',t:'',b:'#ea8c1e'};
-  sCol=it.b||'#ea8c1e'; const p1=it.s.split(':'),p2=it.e.split(':');
-  let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
-  m.style.display='flex';
-  const wDays=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>'<label style="background:#fff;border:1px solid #cbd5e1;padding:4px 6px;border-radius:6px;font-size:11px"><input type="checkbox" class="wdChk" value="'+i+'" '+(i===it.d?'checked':'')+'> '+n+'</label>').join('');
-  const dots=fCols.map(c=>'<span onclick="sCol=\''+c+'\';document.querySelectorAll(\'.cd\').forEach(z=>z.style.borderColor=\'transparent\');this.style.borderColor=\'#000\'" class="cd" style="width:18px;height:18px;border-radius:50%;background:'+c+';display:inline-block;cursor:pointer;border:2px solid '+(c===sCol?'#000':'transparent')+'"></span>').join('');
-  m.innerHTML='<div class="box" style="max-width:400px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>'+(id?'✎ Termin bearbeiten':'+ Neuer Termin')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer">✕</button></div><input id="et" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px"><div style="background:#faf3dd;padding:6px;border-radius:8px;margin-bottom:6px;text-align:center"><small><b>📅 Datum drehen</b></small><br>'+makeW('wd',31,14+it.d,true,1)+'.'+makeW('wm',12,12,true,1)+'.'+makeW('wy',2028,2026,false,2025)+'</div><div style="background:#faf3dd;padding:6px;border-radius:8px;margin-bottom:6px;text-align:center"><small><b>⏱ Zeit-Drehräder (Von – Bis)</b></small><div style="display:flex;justify-content:space-around;margin-top:3px"><div>'+makeW('wh1',23,p1[0])+':'+makeW('wm1',59,p1[1])+'</div><div>'+makeW('wh2',23,p2[0])+':'+makeW('wm2',59,p2[1])+'</div></div></div><div style="margin-bottom:6px"><small><b>🔁 Tage wählen:</b></small><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">'+wDays+'</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">'+dots+'</div><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveW('+it.id+','+(id?1:0)+')">✓ Speichern</button><button class="btn" style="background:#94a3b8" onclick="modal.style.display=\'none\'">Abbrechen</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="evs=evs.filter(x=>x.id!=='+it.id+');save();modal.style.display=\'none\';vCal()">🗑️</button>':'')+'</div></div>';
-}
-function saveW(id,isEdit){ const t=et.value.trim(); if(!t)return; const s=wh1.value+':'+wm1.value,e=wh2.value+':'+wm2.value,bg=sCol+'22'; const sel=Array.from(document.querySelectorAll('.wdChk:checked')).map(c=>Number(c.value)); if(isEdit)evs=evs.filter(x=>x.id!==id); (sel.length?sel:[((new Date(Number(wy.value),Number(wm.value)-1,Number(wd.value),12).getDay()+6)%7)]).forEach((d,i)=>evs.push({id:Date.now()+i,d,s,e,t,c:bg,b:sCol})); save(); modal.style.display='none'; vCal(); }
-
-let putz=JSON.parse(localStorage.getItem('fa_pt2'))||[{r:'1. Vorbereitung (20m)',t:'Stoßlüften & Reiniger einwirken lassen',ok:false},{r:'2. Beide Bäder (50m)',t:'Spiegel, Dusche, Waschbecken, WC & Handtücher',ok:false},{r:'3. Küche (40m)',t:'Schränke, Herd, Arbeitsfläche, Spüle & Esstisch',ok:false},{r:'4. Wohn-/Schlafzimmer (30m)',t:'Staubwischen, Betten/Kissen & Türklinken',ok:false},{r:'5. Böden & Abschluss (40m)',t:'Staubsaugen, feucht wischen & Müll rausbringen',ok:false}];
-let adhsF=false;
-function vPutz(){
-  const ok=putz.filter(x=>x.ok).length, pct=Math.round(ok/putz.length*100), nxt=putz.find(x=>!x.ok);
-  let h='<div class="box" style="max-width:680px;margin:0 auto"><div style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px"><h3>✨ 3-Std-Putzplan (114 m²)</h3><div style="display:flex;gap:5px"><button class="btn" style="background:#7c3aed" onclick="adhsF=!adhsF;vPutz()">'+(adhsF?'📋 Alle':'🎯 ADHS-Fokus')+'</button><button class="btn" onclick="evs.push({id:Date.now(),d:5,s:\'09:00\',e:\'12:00\',t:\'✨ 3-Std-Putzplan\',c:\'#fef3c7\',b:\'#d97706\'});save();vCal()">📅 Sa 09:00</button><button class="btn" style="background:#64748b" onclick="putz.forEach(x=>x.ok=false);localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()">🔄</button></div></div>';
-  h+='<div style="background:#faf3dd;padding:8px;border-radius:10px;margin-bottom:10px"><b>✅ '+ok+'/'+putz.length+' ('+pct+'%)</b><div style="background:#e7d8b1;height:8px;border-radius:4px;margin-top:4px"><div style="width:'+pct+'%;background:#16a34a;height:100%"></div></div></div>';
-  if(adhsF) h+=nxt?'<div style="background:#fef3c7;border:2px solid #ea8c1e;padding:16px;border-radius:14px;text-align:center"><small>'+nxt.r+'</small><h3 style="margin:8px 0">'+nxt.t+'</h3><button class="btn" style="background:#16a34a" onclick="nxt.ok=true;localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()">✓ Erledigt!</button></div>':'<div class="ev">🎉 Alles geschafft!</div>';
-  else putz.forEach((p,i)=>h+='<div class="ev" style="opacity:'+(p.ok?.5:1)+'"><label style="display:flex;gap:8px;cursor:pointer"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()"><span><b>'+p.r+':</b> '+p.t+'</span></label></div>');
-  document.getElementById('view').innerHTML=h+'</div>';
-}
-let td=JSON.parse(localStorage.getItem('fa_td'))||['Turnzeug Tochter bereitstellen'], ek=JSON.parse(localStorage.getItem('fa_ek'))||['Milch & Brot','Äpfel'];
-function vTodo(){ document.getElementById('view').innerHTML='<div class="box"><h3>✅ To-dos</h3><br><button class="btn" onclick="let t=prompt(\'Aufgabe:\');if(t){td.unshift(t);localStorage.setItem(\'fa_td\',JSON.stringify(td));vTodo()}">+ Neu</button><br><br>'+td.map((x,i)=>'<div class="ev">'+x+'<button onclick="td.splice('+i+',1);localStorage.setItem(\'fa_td\',JSON.stringify(td));vTodo()">✓</button></div>').join('')+'</div><div class="box"><h3>🛒 Einkauf</h3><br><button class="btn" onclick="let t=prompt(\'Artikel:\');if(t){ek.unshift(t);localStorage.setItem(\'fa_ek\',JSON.stringify(ek));vTodo()}">+ Artikel</button><br><br>'+ek.map((x,i)=>'<div class="ev" style="background:#dcfce7;border-color:#16a34a">'+x+'<button onclick="ek.splice('+i+',1);localStorage.setItem(\'fa_ek\',JSON.stringify(ek));vTodo()">✓</button></div>').join('')+'</div>'; }
-
-let md=JSON.parse(localStorage.getItem('fa_md2'))||[{n:'ADHS-Medi 30mg',v:24,t:'07:30'}];
-function vMedis(){
-  let h='<div class="box" style="max-width:650px;margin:0 auto"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>💊 Medis-Countdown & Scan</h3><button class="btn" onclick="let n=prompt(\'Medi:\'),v=Number(prompt(\'Stück:\',\'30\'));if(n&&v){md.push({n,v,t:\'08:00\'});localStorage.setItem(\'fa_md2\',JSON.stringify(md));vMedis()}">+ Medi</button></div><input id="fp" type="file" accept="image/*" style="display:none" onchange="alert(\'📷 Scan erfasst!\')"><button class="btn" style="background:#2e6f40;margin-bottom:10px" onclick="fp.click()">📷 Dokument scannen</button>';
-  md.forEach((m,i)=>h+='<div class="ev" style="display:flex;justify-content:space-between;align-items:center;'+(m.v<=5?'background:#fee2e2;border-color:#e11d48':'')+'"><div><b>💊 '+m.n+'</b><br><small>Vorrat: <b>'+m.v+' Stk.</b> • ⏳ Reicht noch <b>'+m.v+' Tage</b> '+(m.v<=5?'⚠️ Nachbestellen!':'')+'</small></div><button class="btn" onclick="if(md['+i+'].v>0)md['+i+'].v--;localStorage.setItem(\'fa_md2\',JSON.stringify(md));vMedis()">✓ Genommen</button></div>');
-  document.getElementById('view').innerHTML=h+'</div>';
-}
-
-let sw=JSON.parse(localStorage.getItem('fa_sw'))||{on:true,s:7.5,st:28};
-function vWissen(q=''){
-  const tips=[{k:'Aufschieberitis',v:'Nur 5-Minuten-Timer stellen und 5 Teile wegräumen.'},{k:'Gefühlssturm (Kind)',v:'In der Wut nicht diskutieren, ruhig bleiben, Reize dimmen.'},{k:'Reizüberflutung',v:'Kopfhörer aufsetzen oder 5 Min. Pause machen.'},{k:'Time Blindness',v:'15 Min. Losgeh-Puffer vor dem Termin einplanen.'}].filter(x=>(x.k+x.v).toLowerCase().includes(q.toLowerCase()));
-  const bb='https://'+['www.bettybossi','ch'].join('.');
-  let h='<div class="box" style="max-width:680px;margin:0 auto"><h3>📚 Ratgeber & Smartwatch</h3><br><div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:10px"><label style="font-size:12px;font-weight:700"><input type="checkbox" '+(sw.on?'checked':'')+' onchange="sw.on=this.checked;localStorage.setItem(\'fa_sw\',JSON.stringify(sw));vWissen()"> ⌚ Smartwatch koppeln (Schlaf & Stress)</label>';
+  const mUrl='https://'+['migusto.migros','ch'].join('.')+'/de/rezepte.html?q=';
+  const cUrl='https://'+['fooby','ch'].join('.')+'/de/suche.html?query=';
+  const bUrl='https://'+['www.bettybossi','ch'].join('.')+'/de/Rezepte/Suche?q=';
+  let h='<div class="box" style="max-width:680px;margin:0 auto"><h3>📚 Ratgeber, Smartwatch & Schweizer Rezepte</h3><br>';
+  h+='<div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:10px"><label style="font-size:12px;font-weight:700"><input type="checkbox" '+(sw.on?'checked':'')+' onchange="sw.on=this.checked;localStorage.setItem(\'fa_sw\',JSON.stringify(sw));vWissen()"> ⌚ Smartwatch koppeln (Schlaf & Stress)</label>';
   if(sw.on) h+='<div style="font-size:12px;margin-top:5px">😴 Schlaf: <b>'+sw.s+'h</b> • ⚡ Stress: <b>'+sw.st+'/100</b> <button class="btn" style="padding:2px 6px" onclick="sw.s=Number(prompt(\'Schlaf:\',sw.s))||sw.s;sw.st=Number(prompt(\'Stress:\',sw.st))||sw.st;localStorage.setItem(\'fa_sw\',JSON.stringify(sw));vWissen()">✎</button><br><small style="color:#b45309">💡 '+(sw.s<6.5||sw.st>40?'Proteinreich essen & 15 Min. Reizpause!':'Gute Regeneration – ideal für Omega-3-Mahlzeit.')+'</small></div>';
-  h+='</div><input oninput="vWissen(this.value)" value="'+q+'" placeholder="🔍 Im Ratgeber suchen..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px">'+tips.map(x=>'<div class="ev"><b>'+x.k+':</b> '+x.v+'</div>').join('')+'<div class="ev">🍳 <a href="'+bb+'" target="_blank">Betty Bossi Rezepte ↗</a></div></div>';
+  h+='</div><div style="background:#fff;border:1px solid #e6dec8;padding:10px;border-radius:12px;margin-bottom:10px"><b>🍳 Rezepte suchen (Migros, Coop & Betty Bossi)</b><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="rzQ" placeholder="Zutat oder Gericht (z.B. Pasta, Rösti)..." style="flex:1;min-width:160px;padding:7px;border:1px solid #cbd5e1;border-radius:8px"><button class="btn" style="background:#ff6600" onclick="window.open(\''+mUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🟠 Migusto ↗</button><button class="btn" style="background:#e11d48" onclick="window.open(\''+cUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🔴 FOOBY (Coop) ↗</button><button class="btn" style="background:#d97706" onclick="window.open(\''+bUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🟡 Betty Bossi ↗</button></div></div>';
+  h+='<input oninput="vWissen(this.value)" value="'+q+'" placeholder="🔍 ADHS- & Eltern-Tipps durchsuchen..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px">'+tips.map(x=>'<div class="ev"><b>'+x.k+':</b> '+x.v+'</div>').join('')+'</div>';
   document.getElementById('view').innerHTML=h;
 }
-
 async function vWetter(){
   const v=document.getElementById('view'); v.innerHTML='<div class="box" style="text-align:center;padding:30px"><h3>🌤️ Lade 3084 Wabern...</h3></div>';
   try{
@@ -100,41 +57,15 @@ const vidData=[
   {ico:'📅', t:'1. Kalender & Zeit-Drehräder', k:'Willkommen bei Family ADHS! Im Kalender seht ihr eure Schichten als durchgehende Balken. Mit den Drehrädern stellt ihr Tag, Monat und Uhrzeit ein und wählt einzelne Tage wie Montag bis Sonntag.'},
   {ico:'✨', t:'2. 3-Std-Putzplan & ADHS-Fokus', k:'Euer 114 Quadratmeter Putzplan ist in 5 kleine Blöcke geteilt. Mit einem Klick auf ADHS-Fokus seht ihr immer nur den nächsten Schritt – ganz ohne Reizüberflutung.'},
   {ico:'💊', t:'3. Medis-Countdown & Scanner', k:'Im Medikamenten-Bereich zählt der Vorrat automatisch herunter und warnt 5 Tage vor Ende rechtzeitig zum Nachbestellen.'},
-  {ico:'📚', t:'4. Ratgeber & Smartwatch', k:'Koppelt euren Schlaf und Stress-Score im Ratgeber. Die App gibt euch sofort passende Tipps für Ernährung und Fokus.'},
+  {ico:'📚', t:'4. Ratgeber, Rezepte & Smartwatch', k:'Sucht Rezepte direkt bei Migros, Coop oder Betty Bossi und koppelt Schlaf sowie Stress-Score für passende ADHS-Tipps.'},
   {ico:'🌤️', t:'5. 3084 Wabern & iPhone-App', k:'Das Live-Wetter für Wabern zeigt euch direkt den Kleider-Check für eure Tochter. Über Teilen und Zum Home-Bildschirm wird die Seite zur echten iPhone-App.'}
 ];
-
-function toggleVid(){
-  vidPlay = !vidPlay;
-  if(vidPlay){
-    playScene(vidStep);
-    vidTimer = setInterval(()=>{ vidStep=(vidStep+1)%vidData.length; playScene(vidStep); }, 7500);
-  } else { clearInterval(vidTimer); if(window.speechSynthesis) speechSynthesis.cancel(); vHandbuch(vidStep); }
-}
-
-function playScene(s){
-  vidStep = s; vHandbuch(s);
-  if(vidPlay && window.speechSynthesis){
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(vidData[s].k); u.lang = 'de-CH'; u.rate = 1.02;
-    speechSynthesis.speak(u);
-  }
-}
+function toggleVid(){ vidPlay=!vidPlay; if(vidPlay){ playScene(vidStep); vidTimer=setInterval(()=>{ vidStep=(vidStep+1)%vidData.length; playScene(vidStep); },7500); } else { clearInterval(vidTimer); if(window.speechSynthesis)speechSynthesis.cancel(); vHandbuch(vidStep); } }
+function playScene(s){ vidStep=s; vHandbuch(s); if(vidPlay&&window.speechSynthesis){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(vidData[s].k); u.lang='de-CH'; speechSynthesis.speak(u); } }
 function vHandbuch(s=vidStep){
-  vidStep = s;
-  const c = vidData[s];
-  let h = '<div class="box" style="max-width:700px;margin:0 auto">';
-  h += '<div style="background:#0f172a;color:#fff;padding:20px;border-radius:18px;margin-bottom:14px;border:2px solid #ea8c1e;text-align:center">';
-  h += '<div style="display:flex;justify-content:space-between;font-size:11px;color:#fbbf24;margin-bottom:8px"><span>🎬 APP-VIDEO ('+(s+1)+'/5)</span><span>'+(vidPlay?'● LÄUFT MIT TON':'❚❚ PAUSIERT')+'</span></div>';
-  h += '<div style="font-size:46px;margin:8px 0">'+c.ico+'</div><h3 style="margin-bottom:8px">'+c.t+'</h3>';
-  h += '<div style="background:rgba(255,255,255,.12);padding:10px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:12px">💬 <i>«'+c.k+'»</i></div>';
-  h += '<div style="display:flex;justify-content:center;gap:8px">';
-  h += '<button class="btn" style="background:#334155" onclick="playScene('+(s>0?s-1:4)+')">⏮</button>';
-  h += '<button class="btn" style="background:'+(vidPlay?'#e11d48':'#16a34a')+';padding:8px 16px" onclick="toggleVid()">'+(vidPlay?'⏸ Pause':'▶ Video & Kommentar starten')+'</button>';
-  h += '<button class="btn" style="background:#334155" onclick="playScene('+((s+1)%5)+')">⏭</button></div></div>';
-  h += '<h3>📖 Handbuch-Kapitel</h3><br>' + vidData.map((x,i)=>'<div class="ev" onclick="playScene('+i+')"><b>'+x.ico+' '+x.t+':</b> '+x.k+'</div>').join('');
-  document.getElementById('view').innerHTML = h + '</div>';
+  vidStep=s; const c=vidData[s];
+  let h='<div class="box" style="max-width:700px;margin:0 auto"><div style="background:#0f172a;color:#fff;padding:20px;border-radius:18px;margin-bottom:14px;border:2px solid #ea8c1e;text-align:center"><div style="display:flex;justify-content:space-between;font-size:11px;color:#fbbf24;margin-bottom:8px"><span>🎬 APP-VIDEO ('+(s+1)+'/5)</span><span>'+(vidPlay?'● LÄUFT MIT TON':'❚❚ PAUSIERT')+'</span></div><div style="font-size:46px;margin:8px 0">'+c.ico+'</div><h3 style="margin-bottom:8px">'+c.t+'</h3><div style="background:rgba(255,255,255,.12);padding:10px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:12px">💬 <i>«'+c.k+'»</i></div><div style="display:flex;justify-content:center;gap:8px"><button class="btn" style="background:#334155" onclick="playScene('+(s>0?s-1:4)+')">⏮</button><button class="btn" style="background:'+(vidPlay?'#e11d48':'#16a34a')+';padding:8px 16px" onclick="toggleVid()">'+(vidPlay?'⏸ Pause':'▶ Video & Kommentar starten')+'</button><button class="btn" style="background:#334155" onclick="playScene('+((s+1)%5)+')">⏭</button></div></div><h3>📖 Handbuch-Kapitel</h3><br>'+vidData.map((x,i)=>'<div class="ev" onclick="playScene('+i+')"><b>'+x.ico+' '+x.t+':</b> '+x.k+'</div>').join('')+'</div>';
+  document.getElementById('view').innerHTML=h;
 }
-
-window.onload = vCal;
+window.onload=vCal;
 </script></body></html>
