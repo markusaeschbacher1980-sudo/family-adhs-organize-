@@ -1,114 +1,139 @@
-<!DOCTYPE html><html lang="de-CH"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Family ADHS</title>
+<!DOCTYPE html><html lang="de-CH"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>Family ADHS – Markus Aeschbacher</title>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,sans-serif;margin:0;padding:0}
-body{background:#faf6ee;color:#2c332d;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.nav{background:#ea8c1e;padding:10px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff}
-.nav button{background:rgba(255,255,255,.22);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:14px}
-.main{flex:1;display:flex;overflow:hidden;padding:12px;gap:12px}
-.box{background:#fffdf9;border:1px solid #e6dec8;border-radius:18px;padding:14px;overflow-y:auto;flex:1}
-.btn{background:#ea8c1e;color:#fff;border:none;padding:7px 12px;border-radius:12px;font-weight:700;font-size:12px;cursor:pointer}
-.ev{background:#fef3c7;border-left:4px solid #ea8c1e;padding:7px 9px;border-radius:8px;font-size:12px;margin-bottom:5px;cursor:pointer;font-weight:600}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#fff;color:#0f172a;padding-bottom:76px;overflow-x:hidden}
+#top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:80}
+#drw{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:none}
+#pnl{width:275px;max-width:82vw;height:100%;background:#fff;padding:16px;overflow-y:auto}
+#pnl button{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;padding:11px;border-radius:12px;margin-bottom:6px;font-weight:700;font-size:13px;cursor:pointer;color:#0f172a}
+.main{padding:10px;max-width:960px;margin:0 auto}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}
+.btn{background:#4f46e5;color:#fff;border:none;padding:8px 13px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;min-height:40px}
+.ev{background:#f8fafc;border-left:4px solid #4f46e5;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:7px;font-weight:600}
+#dock{position:fixed;bottom:0;left:0;right:0;height:64px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;align-items:center;z-index:90}
+#dock button{background:none;border:none;font-size:10px;font-weight:800;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#fab{position:fixed;right:18px;bottom:78px;width:54px;height:54px;border-radius:50%;background:#4f46e5;color:#fff;border:none;font-size:28px;box-shadow:0 6px 18px rgba(79,70,229,.4);cursor:pointer;z-index:85}
+input,select{font-size:16px;border:1px solid #cbd5e1;border-radius:10px}
 </style></head><body>
-<nav class="nav"><b>Family ADHS</b><button onclick="vCal()">📅 Kalender</button><button onclick="vPutz()">✨ Putzplan</button><button onclick="vTodo()">✅ To-dos</button><button onclick="vMedis()">💊 Medis</button><button onclick="vWissen()">📚 Ratgeber</button><button onclick="vWetter()">🌤️ Wabern (3084)</button><button onclick="vHandbuch()">📖 Handbuch</button></nav>
-<div id="view" class="main"></div><script>
-const fCols=['#ea8c1e','#2e6f40','#15803d','#0d9488','#2563eb','#4338ca','#9333ea','#db2777','#e11d48','#d97706','#78350f','#475569'];
-let sCol='#e11d48', sortF=false, evs=JSON.parse(localStorage.getItem('fa_evs_v1'))||[{id:1,d:1,s:'09:00',e:'18:00',t:'VELOPLUS+ Clinic Normal',c:'#fee2e2',b:'#e11d48'},{id:2,d:2,s:'08:00',e:'17:00',t:'🌴 Ferien',c:'#dcfce7',b:'#16a34a'},{id:3,d:3,s:'08:00',e:'17:00',t:'🌴 Ferien',c:'#dcfce7',b:'#16a34a'},{id:4,d:4,s:'09:00',e:'13:00',t:'VELOPLUS+ Clinic Vormittag',c:'#fee2e2',b:'#e11d48'}];
+<div id="top"><div style="display:flex;align-items:center;gap:12px"><button onclick="drw.style.display='block'" style="background:none;border:none;font-size:22px;cursor:pointer">☰</button><button id="mHdr" onclick="toggleMiniCal()" style="background:none;border:none;font-size:20px;font-weight:800;cursor:pointer">Dezember ▾</button></div><div style="display:flex;gap:12px;align-items:center"><button onclick="vWissen()" style="background:none;border:none;font-size:17px">🔍</button><button id="dHdr" onclick="goToday()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;padding:3px 8px;font-weight:800">16</button></div></div>
+<div id="miniDrop" style="display:none;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:12px;text-align:center"></div>
+<div id="drw" onclick="if(event.target===this)this.style.display='none'"><div id="pnl"></div></div>
+<div id="view" class="main"></div>
+<button id="fab" onclick="editEv()">+</button>
+<div id="dock"><button onclick="vCal()">📅<span>Kalender</span></button><button onclick="vPutz()">✨<span>Putzplan</span></button><button onclick="vRem()">⏰<span>Erinnerung</span></button><button onclick="vMedis()">💊<span>Medis</span></button><button onclick="drw.style.display='block'">☰<span>Mehr</span></button></div>
+<div style="text-align:center;font-size:10px;color:#64748b;padding:8px">© 2026 Markus Aeschbacher • Alpenstrasse 30, 3084 Wabern • Alle Rechte vorbehalten</div><script>
+const OWNER='© 2026 Markus Aeschbacher • Alpenstrasse 30, 3084 Wabern • Alle Rechte vorbehalten';
+let evs=JSON.parse(localStorage.getItem('fa_evs_v1'))||[{id:1,d:1,s:'09:00',e:'18:00',t:'VELOPLUS+ Clinic Normal'},{id:2,d:2,s:'08:00',e:'17:00',t:'🌴 Ferien'},{id:3,d:3,s:'08:00',e:'17:00',t:'🌴 Ferien'},{id:4,d:4,s:'09:00',e:'13:00',t:'VELOPLUS+ Clinic Vormittag'}];
 function save(){ localStorage.setItem('fa_evs_v1',JSON.stringify(evs)); }
-function makeW(id,max,def,pad=true,st=0){ let s='<select id="'+id+'" size="4" style="padding:3px 7px;border-radius:8px;border:1px solid #d97706;font-weight:800;font-size:13px">'; for(let i=st;i<=max;i++){const v=pad?String(i).padStart(2,'0'):String(i);s+='<option value="'+v+'"'+(Number(v)===Number(def)?' selected':'')+'>'+v+'</option>';} return s+'</select>'; }
+
+function getWeek(){
+  const now=new Date(), mon=new Date(now);
+  mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const mNames=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return {l,n:String(d.getDate()),i,isT:d.toDateString()===now.toDateString(),iso:d.toISOString().split('T')[0]}; });
+  return {month:mNames[now.getMonth()],year:now.getFullYear(),todayNum:now.getDate(),todayIdx:(now.getDay()+6)%7,days};
+}
+let kOff=Math.max(0,Math.min(4,getWeek().todayIdx-1));
+function goToday(){ const w=getWeek(); kOff=Math.max(0,Math.min(4,w.todayIdx-1)); mHdr.textContent=w.month+' ▾'; dHdr.textContent=String(w.todayNum); vCal(); }
+function toggleMiniCal(){
+  if(miniDrop.style.display==='block'){ miniDrop.style.display='none'; return; }
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+  let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<b style="font-size:11px;color:#64748b">'+d+'</b>').join('');
+  for(let i=0;i<first;i++) g+='<div></div>';
+  for(let d=1;d<=days;d++){ const isT=d===now.getDate(), isF=(m===11&&d>=19); g+='<div onclick="miniDrop.style.display=\'none\';vCal()" style="padding:6px;border-radius:50%;font-size:12px;font-weight:700;cursor:pointer;background:'+(isT?'#4f46e5':(isF?'#dcfce7':'transparent'))+';color:'+(isT?'#fff':(isF?'#166534':'#0f172a'))+'">'+d+'</div>'; }
+  miniDrop.innerHTML='<div style="max-width:340px;margin:0 auto"><b>'+getWeek().month+' '+y+'</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px">'+g+'</div></div>';
+  miniDrop.style.display='block';
+}
+
 function vCal(){
-  const tage=['Mo 14.','Di 15.','Mi 16.','Do 17.','Fr 18.','Sa 19.','So 20.'], list=[...evs];
-  if(sortF) list.sort((a,b)=>(a.b||'').localeCompare(b.b||''));
-  let h='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" onclick="editEv()">+ Termin</button><button class="btn" style="background:#7c3aed" onclick="sortF=!sortF;vCal()">🎨 Farbe</button></div><div style="display:grid;grid-template-columns:48px repeat(7,1fr);min-width:600px"><div><b>24H</b></div>';
-  tage.forEach((t,i)=>h+='<div style="font-weight:700;padding:5px;text-align:center;'+(i===1?'background:#fef3c7;color:#b45309;border-radius:8px':'')+'">'+t+'</div>');
-  h+='<div>'; for(let hr=0;hr<=23;hr++) h+='<div style="height:44px;border-top:1px solid #eee;padding:4px;font-size:11px">'+String(hr).padStart(2,'0')+':00</div>'; h+='</div>';
-  for(let d=0;d<7;d++){
-    h+='<div style="position:relative;border-left:1px solid #eee;height:1056px">';
-    for(let hr=0;hr<=23;hr++) h+='<div style="height:44px;border-top:1px solid #eee;cursor:pointer" onclick="editEv(null,'+d+','+hr+')"></div>';
-    list.filter(x=>x.d===d).forEach(x=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h+='<div onclick="editEv('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+Math.max(h1*44,0)+'px;height:'+Math.max((h2-h1)*44,24)+'px;background:'+(x.c||'#fef3c7')+';border-left:4px solid '+(x.b||'#ea8c1e')+';border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.s+'–'+x.e+'<br>'+x.t+'</div>'; });
+  const w=getWeek(), mob=window.innerWidth<=820, vis=mob?w.days.slice(kOff,kOff+3):w.days;
+  mHdr.textContent=w.month+' ▾'; dHdr.textContent=String(w.todayNum);
+  const cols=[['#dbeafe','#2563eb'],['#dcfce7','#16a34a'],['#e0e7ff','#4f46e5'],['#fef3c7','#d97706']];
+  let h='<div style="background:#fff">';
+  if(mob) h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px"><button class="btn" style="padding:4px 12px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.max(0,kOff-1);vCal()">◀</button><small style="font-weight:700;color:#475569">Heute: '+w.days[w.todayIdx].l+', '+w.todayNum+'. '+w.month+'</small><button class="btn" style="padding:4px 12px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.min(4,kOff+1);vCal()">▶</button></div>';
+  h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
+  vis.forEach(d=>{ h+='<div style="text-align:center"><div style="font-size:11px;font-weight:600;color:'+(d.isT?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(d.isT?'#4f46e5':'transparent')+';color:'+(d.isT?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; });
+  h+='</div><div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>';
+  for(let hr=0;hr<=23;hr++) h+='<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>';
+  h+='</div>';
+  vis.forEach(d=>{
+    h+='<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
+    for(let hr=0;hr<=23;hr++) h+='<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="editEv(null,'+d.i+','+hr+')"></div>';
+    evs.filter(x=>x.d===d.i).forEach((x,idx)=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60,[bg,bd]=cols[idx%cols.length]; h+='<div onclick="editEv('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+bg+';border-left:3.5px solid '+bd+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500;color:#475569">'+x.s+'–'+x.e+'</div></div>'; });
     h+='</div>';
-  }
-  document.getElementById('view').innerHTML=h+'</div></div>';
+  });
+  view.innerHTML=h+'</div></div>';
 }
 
-function editEv(id=null,defD=1,defH=9){
-  const it=id?evs.find(x=>x.id===id):{id:Date.now(),d:defD,s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,20)).padStart(2,'0')+':00',t:'',b:'#ea8c1e'};
-  sCol=it.b||'#ea8c1e'; const p1=it.s.split(':'),p2=it.e.split(':');
-  let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
+function exportIosCal(id){
+  const x=evs.find(e=>e.id===id); if(!x) return;
+  const w=getWeek(), dt=w.days[x.d].iso.replace(/-/g,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','SUMMARY:'+x.t,'DTSTART:'+dt+'T'+x.s.replace(':','')+'00','DTEND:'+dt+'T'+x.e.replace(':','')+'00','BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+x.t,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='termin.ics'; a.click();
+}
+
+function editEv(id=null,defD=getWeek().todayIdx,defH=9){
+  const it=id?evs.find(x=>x.id===id):{id:Date.now(),d:defD,s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,23)).padStart(2,'0')+':00',t:''};
+  let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
   m.style.display='flex';
-  const wDays=['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>'<label style="background:#fff;border:1px solid #cbd5e1;padding:4px 6px;border-radius:6px;font-size:11px"><input type="checkbox" class="wdChk" value="'+i+'" '+(i===it.d?'checked':'')+'> '+n+'</label>').join('');
-  const dots=fCols.map(c=>'<span onclick="sCol=\''+c+'\';document.querySelectorAll(\'.cd\').forEach(z=>z.style.borderColor=\'transparent\');this.style.borderColor=\'#000\'" class="cd" style="width:18px;height:18px;border-radius:50%;background:'+c+';display:inline-block;cursor:pointer;border:2px solid '+(c===sCol?'#000':'transparent')+'"></span>').join('');
-  m.innerHTML='<div class="box" style="max-width:400px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>'+(id?'✎ Termin bearbeiten':'+ Neuer Termin')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px;cursor:pointer">✕</button></div><input id="et" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px"><div style="background:#faf3dd;padding:6px;border-radius:8px;margin-bottom:6px;text-align:center"><small><b>📅 Datum drehen</b></small><br>'+makeW('wd',31,14+it.d,true,1)+'.'+makeW('wm',12,12,true,1)+'.'+makeW('wy',2028,2026,false,2025)+'</div><div style="background:#faf3dd;padding:6px;border-radius:8px;margin-bottom:6px;text-align:center"><small><b>⏱ Zeit-Drehräder (Von – Bis)</b></small><div style="display:flex;justify-content:space-around;margin-top:3px"><div>'+makeW('wh1',23,p1[0])+':'+makeW('wm1',59,p1[1])+'</div><div>'+makeW('wh2',23,p2[0])+':'+makeW('wm2',59,p2[1])+'</div></div></div><div style="margin-bottom:6px"><small><b>🔁 Tage wählen:</b></small><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">'+wDays+'</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">'+dots+'</div><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveW('+it.id+','+(id?1:0)+')">✓ Speichern</button><button class="btn" style="background:#94a3b8" onclick="modal.style.display=\'none\'">Abbrechen</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="evs=evs.filter(x=>x.id!=='+it.id+');save();modal.style.display=\'none\';vCal()">🗑️</button>':'')+'</div></div>';
+  m.innerHTML='<div class="box" style="max-width:400px;width:100%"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+(id?'✎ Termin bearbeiten':'+ Neuer Termin')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#eee;border-radius:50%;width:26px;height:26px">✕</button></div><input id="eT" value="'+it.t+'" placeholder="Termin-Titel..." style="width:100%;padding:9px;margin-bottom:8px"><select id="eD" style="width:100%;padding:8px;margin-bottom:8px">'+getWeek().days.map(x=>'<option value="'+x.i+'"'+(x.i===it.d?' selected':'')+'>'+x.l+' '+x.n+'. '+getWeek().month+'</option>').join('')+'</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px"><input id="eS" type="time" value="'+it.s+'" style="padding:7px"><input id="eE" type="time" value="'+it.e+'" style="padding:7px"></div>'+(id?'<button class="btn" style="width:100%;background:#0284c7;margin-bottom:8px" onclick="exportIosCal('+it.id+')">📲 In iPhone-Kalender (mit echtem iOS-Klingelton)</button>':'')+'<div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="if(eT.value.trim()){const o={id:'+it.id+',d:Number(eD.value),s:eS.value,e:eE.value,t:eT.value.trim()};const i=evs.findIndex(x=>x.id==='+it.id+');if(i>=0)evs[i]=o;else evs.push(o);save();modal.style.display=\'none\';vCal()}">✓ Speichern</button><button class="btn" style="background:#94a3b8" onclick="modal.style.display=\'none\'">Abbrechen</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="evs=evs.filter(x=>x.id!=='+it.id+');save();modal.style.display=\'none\';vCal()">🗑️</button>':'')+'</div></div>';
 }
-function saveW(id,isEdit){ const t=et.value.trim(); if(!t)return; const s=wh1.value+':'+wm1.value,e=wh2.value+':'+wm2.value,bg=sCol+'22'; const sel=Array.from(document.querySelectorAll('.wdChk:checked')).map(c=>Number(c.value)); if(isEdit)evs=evs.filter(x=>x.id!==id); (sel.length?sel:[((new Date(Number(wy.value),Number(wm.value)-1,Number(wd.value),12).getDay()+6)%7)]).forEach((d,i)=>evs.push({id:Date.now()+i,d,s,e,t,c:bg,b:sCol})); save(); modal.style.display='none'; vCal(); }
-
-let putz=JSON.parse(localStorage.getItem('fa_pt2'))||[{r:'1. Vorbereitung (20m)',t:'Stoßlüften & Reiniger einwirken lassen',ok:false},{r:'2. Beide Bäder (50m)',t:'Spiegel, Dusche, Waschbecken, WC & Handtücher',ok:false},{r:'3. Küche (40m)',t:'Schränke, Herd, Arbeitsfläche, Spüle & Esstisch',ok:false},{r:'4. Wohn-/Schlafzimmer (30m)',t:'Staubwischen, Betten/Kissen & Türklinken',ok:false},{r:'5. Böden & Abschluss (40m)',t:'Staubsaugen, feucht wischen & Müll rausbringen',ok:false}], adhsF=false;
+let putzList=JSON.parse(localStorage.getItem('fa_pt_c1'))||[{r:'1. Vorbereitung (20m)',t:'Stoßlüften & Reiniger einwirken lassen',ok:false},{r:'2. Beide Bäder (50m)',t:'Spiegel, Dusche, Waschbecken, WC & Handtücher',ok:false},{r:'3. Küche (40m)',t:'Schränke, Herd, Arbeitsfläche, Spüle & Esstisch',ok:false},{r:'4. Wohn-/Schlafzimmer (30m)',t:'Staubwischen, Betten/Kissen & Türklinken',ok:false},{r:'5. Böden & Abschluss (40m)',t:'Staubsaugen, feucht wischen & Müll rausbringen',ok:false}];
+let ptEdit=false, ptSec=900, ptRun=null;
 function vPutz(){
-  const ok=putz.filter(x=>x.ok).length, pct=Math.round(ok/putz.length*100), nxt=putz.find(x=>!x.ok);
-  let h='<div class="box" style="max-width:680px;margin:0 auto"><div style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px"><h3>✨ 3-Std-Putzplan (114 m²)</h3><div style="display:flex;gap:5px"><button class="btn" style="background:#7c3aed" onclick="adhsF=!adhsF;vPutz()">'+(adhsF?'📋 Alle':'🎯 ADHS-Fokus')+'</button><button class="btn" onclick="evs.push({id:Date.now(),d:5,s:\'09:00\',e:\'12:00\',t:\'✨ 3-Std-Putzplan\',c:\'#fef3c7\',b:\'#d97706\'});save();vCal()">📅 Sa 09:00</button><button class="btn" style="background:#64748b" onclick="putz.forEach(x=>x.ok=false);localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()">🔄</button></div></div><div style="background:#faf3dd;padding:8px;border-radius:10px;margin-bottom:10px"><b>✅ '+ok+'/'+putz.length+' ('+pct+'%)</b><div style="background:#e7d8b1;height:8px;border-radius:4px;margin-top:4px"><div style="width:'+pct+'%;background:#16a34a;height:100%"></div></div></div>';
-  if(adhsF) h+=nxt?'<div style="background:#fef3c7;border:2px solid #ea8c1e;padding:16px;border-radius:14px;text-align:center"><small>'+nxt.r+'</small><h3 style="margin:8px 0">'+nxt.t+'</h3><button class="btn" style="background:#16a34a" onclick="nxt.ok=true;localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()">✓ Erledigt!</button></div>':'<div class="ev">🎉 Alles geschafft!</div>';
-  else putz.forEach((p,i)=>h+='<div class="ev" style="opacity:'+(p.ok?.5:1)+'"><label style="display:flex;gap:8px;cursor:pointer"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;localStorage.setItem(\'fa_pt2\',JSON.stringify(putz));vPutz()"><span><b>'+p.r+':</b> '+p.t+'</span></label></div>');
-  document.getElementById('view').innerHTML=h+'</div>';
+  const ok=putzList.filter(x=>x.ok).length, mm=String(Math.floor(ptSec/60)).padStart(2,'0'), ss=String(ptSec%60).padStart(2,'0');
+  let h='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>✨ Individueller Putzplan ('+ok+'/'+putzList.length+')</h3><div style="display:flex;gap:5px"><button class="btn" style="background:'+(ptEdit?'#16a34a':'#0284c7')+'" onclick="ptEdit=!ptEdit;vPutz()">'+(ptEdit?'✓ Fertig':'✎ Gestalten')+'</button><button class="btn" onclick="let r=prompt(\'Raum & Zeit:\'),t=prompt(\'Aufgabe:\');if(r&&t){putzList.push({r,t,ok:false});localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putzList));vPutz()}">+ Schritt</button></div></div>';
+  h+='<div style="background:#fef3c7;padding:8px 12px;border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><b>⏱ Fokus-Timer: <span id="ptD">'+mm+':'+ss+'</span></b><div style="display:flex;gap:4px">'+[5,15,20,30].map(m=>'<button class="btn" style="padding:4px 8px;background:#64748b" onclick="clearInterval(ptRun);ptRun=null;ptSec='+m+'*60;vPutz()">'+m+'m</button>').join('')+'<button class="btn" style="background:'+(ptRun?'#e11d48':'#16a34a')+'" onclick="if(ptRun){clearInterval(ptRun);ptRun=null;vPutz();}else{ptRun=setInterval(()=>{if(ptSec>0){ptSec--;ptD.textContent=String(Math.floor(ptSec/60)).padStart(2,\'0\')+\':\'+String(ptSec%60).padStart(2,\'0\');}else{clearInterval(ptRun);ptRun=null;alert(\'⏱ Fokus-Zeit um!\');vPutz();}},1000);vPutz();}">'+(ptRun?'⏸':'▶')+'</button></div></div>';
+  putzList.forEach((p,i)=>{ h+='<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;flex:1"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putzList['+i+'].ok=!putzList['+i+'].ok;localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putzList));vPutz()"><span><b>'+p.r+':</b> '+p.t+'</span></label>'+(ptEdit?'<button class="btn" style="padding:4px 8px;background:#e11d48" onclick="putzList.splice('+i+',1);localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putzList));vPutz()">🗑️</button>':'')+'</div>'; });
+  view.innerHTML=h+'</div>';
 }
-let td=JSON.parse(localStorage.getItem('fa_td'))||['Turnzeug Tochter bereitstellen'], ek=JSON.parse(localStorage.getItem('fa_ek'))||['Milch & Brot','Äpfel'], md=JSON.parse(localStorage.getItem('fa_md2'))||[{n:'ADHS-Medi 30mg',v:24,t:'07:30'}];
-function vTodo(){ document.getElementById('view').innerHTML='<div class="box"><h3>✅ To-dos</h3><br><button class="btn" onclick="let t=prompt(\'Aufgabe:\');if(t){td.unshift(t);localStorage.setItem(\'fa_td\',JSON.stringify(td));vTodo()}">+ Neu</button><br><br>'+td.map((x,i)=>'<div class="ev">'+x+'<button onclick="td.splice('+i+',1);localStorage.setItem(\'fa_td\',JSON.stringify(td));vTodo()">✓</button></div>').join('')+'</div><div class="box"><h3>🛒 Einkauf</h3><br><button class="btn" onclick="let t=prompt(\'Artikel:\');if(t){ek.unshift(t);localStorage.setItem(\'fa_ek\',JSON.stringify(ek));vTodo()}">+ Artikel</button><br><br>'+ek.map((x,i)=>'<div class="ev" style="background:#dcfce7;border-color:#16a34a">'+x+'<button onclick="ek.splice('+i+',1);localStorage.setItem(\'fa_ek\',JSON.stringify(ek));vTodo()">✓</button></div>').join('')+'</div>'; }
-function vMedis(){ let h='<div class="box" style="max-width:650px;margin:0 auto"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>💊 Medis-Countdown & Scan</h3><button class="btn" onclick="let n=prompt(\'Medi:\'),v=Number(prompt(\'Stück:\',\'30\'));if(n&&v){md.push({n,v,t:\'08:00\'});localStorage.setItem(\'fa_md2\',JSON.stringify(md));vMedis()}">+ Medi</button></div><input id="fp" type="file" accept="image/*" style="display:none" onchange="alert(\'📷 Scan erfasst!\')"><button class="btn" style="background:#2e6f40;margin-bottom:10px" onclick="fp.click()">📷 Dokument scannen</button>'; md.forEach((m,i)=>h+='<div class="ev" style="display:flex;justify-content:space-between;align-items:center;'+(m.v<=5?'background:#fee2e2;border-color:#e11d48':'')+'"><div><b>💊 '+m.n+'</b><br><small>Vorrat: <b>'+m.v+' Stk.</b> • ⏳ Reicht noch <b>'+m.v+' Tage</b> '+(m.v<=5?'⚠️ Nachbestellen!':'')+'</small></div><button class="btn" onclick="if(md['+i+'].v>0)md['+i+'].v--;localStorage.setItem(\'fa_md2\',JSON.stringify(md));vMedis()">✓ Genommen</button></div>'); document.getElementById('view').innerHTML=h+'</div>'; }
-let sw=JSON.parse(localStorage.getItem('fa_sw'))||{on:true,s:7.5,st:28};
+
+let remList=JSON.parse(localStorage.getItem('fa_remlist_v1'))||[{id:1,t:'Turnzeug Tochter bereitstellen',d:2,time:'07:30',mode:'15',ok:false}];
+function vRem(){
+  let h='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>⏰ Erinnerungen & To-dos</h3><button class="btn" onclick="let t=prompt(\'Aufgabe:\'),tm=prompt(\'Uhrzeit:\',\'08:00\'),md=confirm(\'OK = Ganztägig, Abbrechen = 15 Min. vorher\')?\'allday\':\'15\';if(t){remList.unshift({id:Date.now(),t,d:getWeek().todayIdx,time:tm,mode:md,ok:false});localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(remList));vRem()}">+ Neu</button></div>';
+  remList.forEach((x,i)=>{ h+='<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;flex:1"><input type="checkbox" '+(x.ok?'checked':'')+' onchange="remList['+i+'].ok=!remList['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(remList));vRem()"><span><b>'+x.t+'</b> ('+(x.mode==='allday'?'☀️ Ganztägig':'⏰ '+x.time)+')</span></label><button class="btn" style="padding:4px 8px;background:#2e6f40" onclick="evs.push({id:Date.now(),d:'+x.d+',s:\''+x.time+'\',e:\'18:00\',t:\'⏰ '+x.t+'\'});save();vCal()">📅</button></div>'; });
+  view.innerHTML=h+'</div>';
+}
+
+let meds=JSON.parse(localStorage.getItem('fa_meds_v1'))||[{p:'🧑 Erwachsene',n:'ADHS-Medi',t:'08:00',s:18},{p:'👧 Tochter',n:'Morgen-Medi',t:'07:30',s:14}];
+function vMedis(){
+  let h='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="let p=prompt(\'Person:\',\'🧑 Erwachsene\'),n=prompt(\'Medi:\'),t=prompt(\'Zeit:\',\'08:00\'),s=Number(prompt(\'Stück:\',\'30\'));if(n){meds.push({p,n,t,s});localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()}">+ Medi</button></div>';
+  meds.forEach((m,i)=>{ h+='<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+m.p+' • '+m.n+'</b> ('+m.t+')<br><small>Vorrat: <b>'+m.s+' Stk.</b></small></div><button class="btn" style="background:#16a34a" onclick="if(meds['+i+'].s>0)meds['+i+'].s--;localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()">✓ Genom.</button></div>'; });
+  view.innerHTML=h+'</div>';
+}
+
+let gCfg=JSON.parse(localStorage.getItem('fa_gcfg_v1'))||{adhs:true,cAdhs:true,sleep:7.5,stress:28,bb:65};
 function vWissen(q=''){
-  const tips=[{k:'Aufschieberitis',v:'Nur 5-Minuten-Timer stellen und 5 Teile wegräumen.'},{k:'Gefühlssturm (Kind)',v:'In der Wut nicht diskutieren, ruhig bleiben, Reize dimmen.'},{k:'Reizüberflutung',v:'Kopfhörer aufsetzen oder 5 Min. Pause machen.'},{k:'Time Blindness',v:'15 Min. Losgeh-Puffer vor dem Termin einplanen.'}].filter(x=>(x.k+x.v).toLowerCase().includes(q.toLowerCase()));
-  const mUrl='https://'+['migusto.migros','ch'].join('.')+'/de/rezepte.html?q=';
-  const cUrl='https://'+['fooby','ch'].join('.')+'/de/suche.html?query=';
-  const bUrl='https://'+['www.bettybossi','ch'].join('.')+'/de/Rezepte/Suche?q=';
-  let h='<div class="box" style="max-width:680px;margin:0 auto"><h3>📚 Ratgeber, Smartwatch & Schweizer Rezepte</h3><br><div style="background:#faf3dd;padding:10px;border-radius:10px;margin-bottom:10px"><label style="font-size:12px;font-weight:700"><input type="checkbox" '+(sw.on?'checked':'')+' onchange="sw.on=this.checked;localStorage.setItem(\'fa_sw\',JSON.stringify(sw));vWissen()"> ⌚ Smartwatch koppeln (Schlaf & Stress)</label>';
-  if(sw.on) h+='<div style="font-size:12px;margin-top:5px">😴 Schlaf: <b>'+sw.s+'h</b> • ⚡ Stress: <b>'+sw.st+'/100</b> <button class="btn" style="padding:2px 6px" onclick="sw.s=Number(prompt(\'Schlaf:\',sw.s))||sw.s;sw.st=Number(prompt(\'Stress:\',sw.st))||sw.st;localStorage.setItem(\'fa_sw\',JSON.stringify(sw));vWissen()">✎</button><br><small style="color:#b45309">💡 '+(sw.s<6.5||sw.st>40?'Proteinreich essen & 15 Min. Reizpause!':'Gute Regeneration – ideal für Omega-3-Mahlzeit.')+'</small></div>';
-  h+='</div><div style="background:#fff;border:1px solid #e6dec8;padding:10px;border-radius:12px;margin-bottom:10px"><b>🍳 Rezepte suchen (Migros, Coop & Betty Bossi)</b><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="rzQ" placeholder="Zutat oder Gericht (z.B. Pasta, Rösti)..." style="flex:1;min-width:160px;padding:7px;border:1px solid #cbd5e1;border-radius:8px"><button class="btn" style="background:#ff6600" onclick="window.open(\''+mUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🟠 Migusto ↗</button><button class="btn" style="background:#e11d48" onclick="window.open(\''+cUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🔴 FOOBY (Coop) ↗</button><button class="btn" style="background:#d97706" onclick="window.open(\''+bUrl+'\'+encodeURIComponent(rzQ.value||\'schnell\'),\'_blank\')">🟡 Betty Bossi ↗</button></div></div><input oninput="vWissen(this.value)" value="'+q+'" placeholder="🔍 ADHS- & Eltern-Tipps durchsuchen..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px">'+tips.map(x=>'<div class="ev"><b>'+x.k+':</b> '+x.v+'</div>').join('')+'</div>';
-  document.getElementById('view').innerHTML=h;
+  const tips=[{k:'💛 Jesper Juul: Gleichwürdigkeit',v:'Kinder sind gleichwertige Menschen – wir führen ruhig und klar, ohne Machtkämpfe.'},{k:'🗣️ Jesper Juul: Ich-Sprache',v:'Sage «Ich brauche jetzt Ruhe» statt «Du bist immer so laut!».'},{k:'🍳 ADHS & Essen',v:'Protein innerhalb von 45 Min. nach dem Aufstehen stabilisiert Fokus & Dopamin.'}];
+  let h='<div class="box"><h3>📚 ADHS-, Eltern- (Jesper Juul) & Gesundheits-Ratgeber</h3><br><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px"><label class="ev"><input type="checkbox" '+(gCfg.adhs?'checked':'')+' onchange="gCfg.adhs=this.checked;localStorage.setItem(\'fa_gcfg_v1\',JSON.stringify(gCfg));vWissen()"> 🧑 Erwachsener: '+(gCfg.adhs?'ADHS':'Ohne ADHS')+'</label><label class="ev"><input type="checkbox" '+(gCfg.cAdhs?'checked':'')+' onchange="gCfg.cAdhs=this.checked;localStorage.setItem(\'fa_gcfg_v1\',JSON.stringify(gCfg));vWissen()"> 👧 Kind: '+(gCfg.cAdhs?'ADHS':'Ohne ADHS')+'</label></div>';
+  h+='<div class="ev" style="background:#fef3c7"><b>⌚ Garmin:</b> 😴 '+gCfg.sleep+'h • ⚡ '+gCfg.stress+'/100 • 🔋 '+gCfg.bb+'% <button class="btn" style="padding:3px 8px" onclick="gCfg.sleep=Number(prompt(\'Schlaf:\',gCfg.sleep))||gCfg.sleep;gCfg.stress=Number(prompt(\'Stress:\',gCfg.stress))||gCfg.stress;gCfg.bb=Number(prompt(\'Body Battery:\',gCfg.bb))||gCfg.bb;localStorage.setItem(\'fa_gcfg_v1\',JSON.stringify(gCfg));vWissen()">✎</button></div>';
+  h+='<input oninput="vWissen(this.value)" value="'+q+'" placeholder="🔍 Suchen..." style="width:100%;padding:8px;margin-bottom:8px">'+tips.filter(x=>(x.k+x.v).toLowerCase().includes(q.toLowerCase())).map(x=>'<div class="ev"><b>'+x.k+':</b> '+x.v+'</div>').join('')+'</div>';
+  view.innerHTML=h;
 }
 
+let wOrte=JSON.parse(localStorage.getItem('fa_worte_v1'))||[{name:'3084 Wabern',lat:46.929,lon:7.448}], wIdx=0;
 async function vWetter(){
-  const v=document.getElementById('view'); v.innerHTML='<div class="box" style="text-align:center;padding:30px"><h3>🌤️ Lade 3084 Wabern...</h3></div>';
-  try{
-    const u='https://open-meteo.com?latitude=46.929&longitude=7.448&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FZurich';
-    const d=await(await fetch(u)).json(), t=Math.round(d.current.temperature_2m), gef=Math.round(d.current.apparent_temperature), w=Math.round(d.current.wind_speed_10m), reg=d.current.precipitation>0;
-    const kl=t<=4?['🧥 Winterjacke','🧣 Mütze & Schal','👢 Gefütterte Stiefel']:['🧥 Übergangsjacke','🧶 Langarmshirt','👟 Halbschuhe'];
-    const rad='https://'+['www.meteoschweiz.admin','ch'].join('.')+'/service-und-publikationen/applikationen/niederschlag.html';
-    v.innerHTML='<div class="box" style="max-width:680px;margin:0 auto"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><small>📍 3084 Wabern</small><h2 style="font-size:28px">'+t+'°C '+(reg?'🌧️':'⛅')+'</h2><small>Gefühlt '+gef+'°C • 💨 '+w+' km/h</small></div><a href="'+rad+'" target="_blank" style="background:#fff;color:#b45309;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:700;font-size:12px">🛰️ Radar ↗</a></div><div style="background:#faf3dd;padding:12px;border-radius:12px"><b>👧 Kleider-Check Tochter:</b><br><br>'+kl.map(x=>'<label style="display:block;margin-bottom:4px;font-size:13px"><input type="checkbox"> '+x+'</label>').join('')+'</div></div>';
-  }catch(e){ v.innerHTML='<div class="box"><h3>🌤️ 3084 Wabern</h3><br><div class="ev">Offline.</div></div>'; }
+  const o=wOrte[wIdx]; view.innerHTML='<div class="box">Lade '+o.name+'...</div>';
+  const d=await(await fetch('https://'+['api','open-meteo','com'].join('.')+'/v1/forecast?latitude='+o.lat+'&longitude='+o.lon+'&current=temperature_2m,wind_speed_10m&timezone=Europe%2FZurich')).json();
+  const t=Math.round(d.current.temperature_2m);
+  let tabs=wOrte.map((x,i)=>'<button class="btn" style="background:'+(i===wIdx?'#4f46e5':'#64748b')+'" onclick="wIdx='+i+';vWetter()">📍 '+x.name+'</button>').join(' ')+' <button class="btn" style="background:#16a34a" onclick="addWOrt()">+ Ort</button>';
+  view.innerHTML='<div class="box">'+tabs+'<br><br><div style="background:#0f172a;color:#fff;padding:16px;border-radius:14px"><h3>📍 '+o.name+': '+t+'°C</h3><small>💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><br><div class="ev">👧 Kleider-Check: '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke & Pullover')+'</div></div>';
+}
+async function addWOrt(){ const q=prompt('Ort eingeben:'); if(!q)return; const r=await(await fetch('https://'+['geocoding-api','open-meteo','com'].join('.')+'/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json(); if(r.results&&r.results[0]){wOrte.push({name:r.results[0].name,lat:r.results[0].latitude,lon:r.results[0].longitude});localStorage.setItem('fa_worte_v1',JSON.stringify(wOrte));wIdx=wOrte.length-1;vWetter();} }
+
+let myLinks=JSON.parse(localStorage.getItem('fa_mylinks_v2'))||[{n:'🎪 Fäger Bern',u:'https://faeger.ch'}];
+function vFerien(){
+  let h='<div class="box"><h3>🌴 Schulferien 3084 Wabern / Köniz (2026/27)</h3><div class="ev">🎄 Weihnachtsferien: 19.12.2026 – 03.01.2027<br>⛷️ Sportferien: 13.02.2027 – 21.02.2027<br>🌷 Frühlingsferien: 10.04.2027 – 25.04.2027<br>☀️ Sommerferien: 03.07.2027 – 08.08.2027<br>🍂 Herbstferien: 25.09.2027 – 17.10.2027</div><br><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🔗 Eigene Links (Fäger & Seiten)</h3><button class="btn" onclick="let n=prompt(\'Name:\'),u=prompt(\'URL:\');if(n&&u){if(!u.startsWith(\'http\'))u=\'https://\'+u;myLinks.push({n,u});localStorage.setItem(\'fa_mylinks_v2\',JSON.stringify(myLinks));vFerien()}">+ Link</button></div>';
+  myLinks.forEach((x,i)=>h+='<div class="ev" style="display:flex;justify-content:space-between"><a href="'+x.u+'" target="_blank">'+x.n+' ↗</a><button class="btn" style="padding:3px 7px;background:#e11d48" onclick="myLinks.splice('+i+',1);localStorage.setItem(\'fa_mylinks_v2\',JSON.stringify(myLinks));vFerien()">🗑️</button></div>');
+  view.innerHTML=h+'</div>';
 }
 
-let vidTimer=null, vidStep=0, vidPlay=false;
-const vidData=[
-  {ico:'📅', t:'1. Kalender & Zeit-Drehräder', k:'Willkommen bei Family ADHS! Im Kalender seht ihr eure Schichten als durchgehende Balken. Mit den Drehrädern stellt ihr Tag, Monat und Uhrzeit ein und wählt einzelne Tage wie Montag bis Sonntag.'},
-  {ico:'✨', t:'2. 3-Std-Putzplan & ADHS-Fokus', k:'Euer 114 Quadratmeter Putzplan ist in 5 kleine Blöcke geteilt. Mit einem Klick auf ADHS-Fokus seht ihr immer nur den nächsten Schritt – ganz ohne Reizüberflutung.'},
-  {ico:'💊', t:'3. Medis-Countdown & Scanner', k:'Im Medikamenten-Bereich zählt der Vorrat automatisch herunter und warnt 5 Tage vor Ende rechtzeitig zum Nachbestellen.'},
-  {ico:'📚', t:'4. Ratgeber, Rezepte & Smartwatch', k:'Sucht Rezepte direkt bei Migros, Coop oder Betty Bossi und koppelt Schlaf sowie Stress-Score für passende ADHS-Tipps.'},
-  {ico:'🌤️', t:'5. 3084 Wabern & iPhone-App', k:'Das Live-Wetter für Wabern zeigt euch direkt den Kleider-Check für eure Tochter. Über Teilen und Zum Home-Bildschirm wird die Seite zur echten iPhone-App.'}
-];
-function toggleVid(){ vidPlay=!vidPlay; if(vidPlay){ playScene(vidStep); vidTimer=setInterval(()=>{ vidStep=(vidStep+1)%vidData.length; playScene(vidStep); },7500); } else { clearInterval(vidTimer); if(window.speechSynthesis)speechSynthesis.cancel(); vHandbuch(vidStep); } }
-function playScene(s){ vidStep=s; vHandbuch(s); if(vidPlay&&window.speechSynthesis){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(vidData[s].k); u.lang='de-CH'; speechSynthesis.speak(u); } }
-function vHandbuch(s=vidStep){
-  vidStep=s; const c=vidData[s];
-  let h='<div class="box" style="max-width:700px;margin:0 auto"><div style="background:#0f172a;color:#fff;padding:20px;border-radius:18px;margin-bottom:14px;border:2px solid #ea8c1e;text-align:center"><div style="display:flex;justify-content:space-between;font-size:11px;color:#fbbf24;margin-bottom:8px"><span>🎬 APP-VIDEO ('+(s+1)+'/5)</span><span>'+(vidPlay?'● LÄUFT MIT TON':'❚❚ PAUSIERT')+'</span></div><div style="font-size:46px;margin:8px 0">'+c.ico+'</div><h3 style="margin-bottom:8px">'+c.t+'</h3><div style="background:rgba(255,255,255,.12);padding:10px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:12px">💬 <i>«'+c.k+'»</i></div><div style="display:flex;justify-content:center;gap:8px"><button class="btn" style="background:#334155" onclick="playScene('+(s>0?s-1:4)+')">⏮</button><button class="btn" style="background:'+(vidPlay?'#e11d48':'#16a34a')+';padding:8px 16px" onclick="toggleVid()">'+(vidPlay?'⏸ Pause':'▶ Video & Kommentar starten')+'</button><button class="btn" style="background:#334155" onclick="playScene('+((s+1)%5)+')">⏭</button></div></div><h3>📖 Handbuch-Kapitel</h3><br>'+vidData.map((x,i)=>'<div class="ev" onclick="playScene('+i+')"><b>'+x.ico+' '+x.t+':</b> '+x.k+'</div>').join('')+'</div>';
-  document.getElementById('view').innerHTML=h;
+function vHandbuch(){
+  const mods=[['📅 24H-Kalender','Live-Datum (heute Mi, 16. Dez), Termin-Bearbeitung & 1-Klick-Export an den iPhone-Kalender für echte iOS-Klingeltöne.'],['✨ Individueller Putzplan','Eigene Räume hinzufügen, löschen & ADHS-Fokus-Timer nutzen.'],['⏰ Erinnerungen & To-dos','Zeitlich begrenzte oder ganztägige Erinnerungen & Kalender-Kopplung.'],['📚 Ratgeber (Jesper Juul & ADHS)','Tipps für Erwachsene & Kinder (mit/ohne ADHS), Garmin-Check & Schweizer Rezepte.'],['🌤️ Wetter & 🌴 Ferien/Fäger','Eigene Wetter-Orte, offizielle Schulferien Köniz/Wabern & verwaltbare Links.']];
+  view.innerHTML='<div class="box"><h3>📖 Selbst-aktualisierendes Handbuch ('+mods.length+' Module)</h3><br>'+mods.map(m=>'<div class="ev"><b>'+m[0]+':</b> '+m[1]+'</div>').join('')+'<div style="margin-top:10px;padding:10px;background:#f8fafc;border-radius:10px;font-size:12px"><b>⚖️ Urheberrecht:</b> '+OWNER+'</div></div>';
 }
-window.onload=vCal;
-</script><script src="medis_pro.js"></script><script src="wetter_ok.js"></script><script src="wetter_voll.js"></script><script src="garmin_gesundheit.js"></script><script src="wecker_alarm.js"></script><script src="upgrade_final.js"></script><script src="klapp_news.js"></script><script src="todo_pro.js"></script><script src="feinschliff.js"></script><script src="mini_cal.js"></script><script src="mobile_app.js"></script><script src="final_complete.js"></script><script src="august_perfect.js"></script><script src="smartphone_pro.js"></script><script src="august_final.js"></script></body></html>
-<script src="august_final.js"></script>
-
-<script src="ferien_links.js"></script>
-<script src="copyright_handbuch.js"></script>
-
-
-
-<script src="putz_custom.js"></script>
-<script src="juul_putz.js"></script>
-
-<script src="wetter_orte.js"></script>
-
-<script src="erinnerung_wecker.js"></script>
-<script src="ics_universal.js"></script>
-<script src="auto_update.js"></script>
-
-<script src="popup_klingelton.js"></script>
-
-<script src="kalender_fix_final.js"></script>
-<script src="datum_fix.js"></script>
+const menu=[['📅 Kalender',vCal],['✨ Putzplan',vPutz],['⏰ Erinnerungen',vRem],['💊 Medis',vMedis],['📚 Ratgeber & Jesper Juul',vWissen],['🌤️ Wetter (Orte)',vWetter],['🌴 Ferien & Fäger',vFerien],['📖 Handbuch & Urheberrecht',vHandbuch]];
+pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Family ADHS</b><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div>';
+menu.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.appendChild(b); });
+vCal();
+</script></body></html>
