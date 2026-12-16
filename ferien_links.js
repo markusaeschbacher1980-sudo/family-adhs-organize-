@@ -8,7 +8,7 @@ function saveLinks2(){ localStorage.setItem('fa_mylinks_v2', JSON.stringify(myLi
 const ferienDB = {
   '3084 Wabern / Köniz': [
     {t:'🎄 Weihnachtsferien (Köniz/Wabern)', s:'2026-12-19', e:'2027-01-03', txt:'19.12.2026 – 03.01.2027'},
-    {t:'⛷️ Sportferien (Köniz/Wabern)', s:'2027-02-06', e:'2027-02-14', txt:'06.02.2027 – 14.02.2027'},
+    {t:'⛷️ Sportferien (Köniz/Wabern)', s:'2027-02-13', e:'2027-02-21', txt:'13.02.2027 – 21.02.2027'},
     {t:'🌷 Frühlingsferien (Köniz/Wabern)', s:'2027-04-10', e:'2027-04-25', txt:'10.04.2027 – 25.04.2027'},
     {t:'☀️ Sommerferien (Köniz/Wabern)', s:'2027-07-03', e:'2027-08-08', txt:'03.07.2027 – 08.08.2027'},
     {t:'🍂 Herbstferien (Köniz/Wabern)', s:'2027-09-25', e:'2027-10-17', txt:'25.09.2027 – 17.10.2027'}
