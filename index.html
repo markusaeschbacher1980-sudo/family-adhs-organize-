@@ -117,4 +117,4 @@ const menu=[['📅 Kalender',vCal],['👨‍👩‍👧‍👦 Familien-Zugriff 
 pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Family ADHS</b><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div>';
 menu.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.appendChild(b); });
 vCal();
-</script></body></html>
+</script><script src="fix_minical.js"></script><script src="medien_familie.js"></script></body></html>
