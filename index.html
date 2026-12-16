@@ -117,9 +117,64 @@ const menu=[['📅 Kalender',vCal],['👨‍👩‍👧‍👦 Familien-Zugriff 
 pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:12px"><b>Family ADHS</b><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div>';
 menu.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.appendChild(b); });
 vCal();
-</script><script src="fix_minical.js"></script><script src="medien_familie.js"></script><script src="alle_funktionen.js"></script><script src="smartwatch_back.js"></script><script src="erinnerung_ton.js"></script></body></html>
-<script src="komplett_fix.js"></script>
-<script src="handbuch_vorstellung.js"></script>
-<script src="free_buttons.js"></script>
-<script src="einsatzplan_pdf.js"></script>
 
+let alCtx=null, alLoop=null;
+function initAl(){ try{ if(!alCtx) alCtx=new(window.AudioContext||window.webkitAudioContext)(); if(alCtx.state==='suspended') alCtx.resume(); }catch(e){} }
+document.addEventListener('touchstart',initAl,{passive:true});
+document.addEventListener('click',initAl,{passive:true});
+
+function playTone(tone='marimba'){
+  if(tone==='none') return;
+  initAl(); if(!alCtx) return;
+  const tones={marimba:[523,659,784,1046],iphone:[587,784,659,880],gong:[440,554,659],alarm:[880,660,880,660]};
+  (tones[tone]||tones.marimba).forEach((f,i)=>{
+    const o=alCtx.createOscillator(),g=alCtx.createGain();
+    o.type=tone==='alarm'?'square':'triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.32,alCtx.currentTime+i*0.2);
+    g.gain.exponentialRampToValueAtTime(0.001,alCtx.currentTime+i*0.2+0.18);
+    o.connect(g); g.connect(alCtx.destination); o.start(alCtx.currentTime+i*0.2); o.stop(alCtx.currentTime+i*0.2+0.19);
+  });
+}
+
+function sendPopupAlarm(title, text, tone='marimba'){
+  if(alLoop) clearInterval(alLoop);
+  playTone(tone);
+  alLoop=setInterval(()=>playTone(tone),3500);
+  if('Notification' in window && Notification.permission==='granted') try{ new Notification(title,{body:text}); }catch(e){}
+  let p=document.getElementById('popAlBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'popAlBox',style:'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:2px solid #4f46e5;padding:14px;border-radius:16px;z-index:9999;box-shadow:0 12px 30px rgba(0,0,0,.45);width:92vw;max-width:390px'}));
+  p.style.display='block';
+  p.innerHTML='<b style="color:#a5b4fc">🔔 '+title+'</b><div style="font-size:14px;margin:4px 0 10px">'+text+'</div><div style="display:flex;gap:8px"><button onclick="clearInterval(alLoop);alLoop=null;popAlBox.style.display=\'none\';setTimeout(()=>sendPopupAlarm(\'Schlummern\',\''+text.replace(/'/g,'')+'\',\''+tone+'\'),300000)" style="flex:1;background:#334155;color:#fff;border:none;padding:9px;border-radius:10px;font-weight:700">💤 +5 Min.</button><button onclick="clearInterval(alLoop);alLoop=null;popAlBox.style.display=\'none\'" style="flex:1;background:#e11d48;color:#fff;border:none;padding:9px;border-radius:10px;font-weight:700">⏹ Stopp</button></div>';
+}
+const origEditEv2=editEv;
+editEv=function(id=null,defD=getWeek().todayIdx,defH=9){
+  origEditEv2(id,defD,defH);
+  const it=id?evs.find(x=>x.id===id):{tone:'marimba',rem:'15'};
+  const box=document.querySelector('#modal .box'); if(!box) return;
+  const d=document.createElement('div'); d.style.cssText='background:#fef3c7;padding:8px;border-radius:10px;margin-bottom:8px';
+  d.innerHTML='<small><b>🔔 Termin-Wecker, Klingelton & Pop-up:</b></small><div style="display:flex;gap:5px;margin-top:4px"><select id="evRemM" style="flex:1;padding:6px"><option value="15"'+(it.rem==='15'?' selected':'')+'>⏰ 15 Min. vorher</option><option value="0"'+(it.rem==='0'?' selected':'')+'>⏰ Pünktlich</option><option value="allday"'+(it.rem==='allday'?' selected':'')+'>☀️ Ganztägig</option><option value="none"'+(it.rem==='none'?' selected':'')+'>🔕 Aus</option></select><select id="evToneM" style="flex:1;padding:6px"><option value="marimba">🎶 Marimba</option><option value="iphone">📱 iPhone-Ton</option><option value="gong">🎵 Gong</option><option value="alarm">⏰ Wecker</option></select><button type="button" class="btn" style="padding:4px 8px;background:#16a34a" onclick="sendPopupAlarm(\'Termin-Wecker\',eT.value||\'Termin-Test\',evToneM.value)">🔊</button></div>';
+  box.insertBefore(d,box.lastElementChild);
+  const saveBtn=box.lastElementChild.querySelector('button');
+  const oldSave=saveBtn.onclick;
+  saveBtn.onclick=function(){ oldSave(); const last=evs.find(x=>x.id===id)||evs[evs.length-1]; if(last){last.rem=evRemM.value;last.tone=evToneM.value;save();} };
+};
+
+vRem=function(){
+  const tNames={marimba:'🎶 Marimba',iphone:'📱 iPhone-Ton',gong:'🎵 Gong',alarm:'⏰ Wecker',none:'🔕 Stumm'};
+  let h='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen & Pop-up-Wecker</h3><div style="display:flex;gap:5px"><button class="btn" style="background:#0284c7" onclick="if(\'Notification\' in window)Notification.requestPermission()">🔔 Pop-ups</button><button class="btn" onclick="openRemPro()">+ Neu</button></div></div>';
+  rems.forEach((x,i)=>{ const tn=x.tone||'marimba'; h+='<div class="ev" style="display:block;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;flex:1"><input type="checkbox" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><b>'+x.t+'</b></label><div style="display:flex;gap:4px"><button class="btn" style="padding:3px 7px;background:#0284c7" onclick="openRemPro('+i+')">✎</button><button class="btn" style="padding:3px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div><div style="font-size:11px;margin-top:6px;display:flex;justify-content:space-between;align-items:center"><span>⏰ <b>'+x.time+'</b> • '+(tNames[tn]||'🎶 Marimba')+'</span><button class="btn" style="padding:3px 9px;background:#16a34a" onclick="sendPopupAlarm(\'Erinnerung ('+x.time+')\',\''+x.t.replace(/'/g,'')+'\',\''+tn+'\')">🔊 Test-Pop-up</button></div></div>'; });
+  view.innerHTML=h+'</div>';
+};
+
+function openRemPro(idx=null){
+  const it=idx!==null?rems[idx]:{id:Date.now(),t:'',time:'08:30',mode:'0',tone:'marimba',ok:false};
+  showCard(idx!==null?'✎ Erinnerung bearbeiten':'⏰ Neue Erinnerung mit Wecker','<input id="rTx" value="'+it.t+'" placeholder="Erinnerung..." style="width:100%;padding:9px;margin-bottom:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="rTm" type="time" value="'+it.time+'" style="padding:7px"><select id="rMd" style="padding:8px"><option value="0"'+(it.mode==='0'?' selected':'')+'>⏰ Pünktlich</option><option value="15"'+(it.mode==='15'?' selected':'')+'>⏰ 15 Min. vorher</option><option value="allday"'+(it.mode==='allday'?' selected':'')+'>☀️ Ganztägig</option></select></div><div style="display:flex;gap:6px;margin-bottom:10px"><select id="rTn" onchange="playTone(this.value)" style="flex:1;padding:8px"><option value="marimba"'+(it.tone==='marimba'?' selected':'')+'>🎶 Marimba</option><option value="iphone"'+(it.tone==='iphone'?' selected':'')+'>📱 iPhone-Ton</option><option value="gong"'+(it.tone==='gong'?' selected':'')+'>🎵 Gong</option><option value="alarm"'+(it.tone==='alarm'?' selected':'')+'>⏰ Wecker</option></select><button type="button" class="btn" style="background:#16a34a" onclick="playTone(rTn.value)">🔊</button></div><button class="btn" style="width:100%" onclick="if(rTx.value.trim()){const o={id:'+it.id+',t:rTx.value.trim(),time:rTm.value,mode:rMd.value,tone:rTn.value,ok:false};if('+idx+'!==null)rems['+idx+']=o;else rems.unshift(o);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));modal.style.display=\'none\';vRem()}">✓ Speichern</button>');
+}
+
+setInterval(()=>{
+  const now=new Date(),dStr=now.toISOString().split('T')[0],cMin=now.getHours()*60+now.getMinutes(),dIdx=(now.getDay()+6)%7;
+  const fired=JSON.parse(localStorage.getItem('fa_pop_fired')||'{}');
+  rems.filter(x=>!x.ok&&x.time).forEach(x=>{ const [h,m]=x.time.split(':').map(Number),s=h*60+m,trs=x.mode==='allday'?[480,s]:(x.mode==='15'?[s-15]:[s]); trs.forEach((tr,i)=>{ const k='r_'+dStr+'_'+x.id+'_'+i; if(cMin===tr&&!fired[k]){fired[k]=1;localStorage.setItem('fa_pop_fired',JSON.stringify(fired));sendPopupAlarm('Erinnerung ('+x.time+')',x.t,x.tone||'marimba');} }); });
+  evs.filter(x=>x.d===dIdx&&x.rem&&x.rem!=='none').forEach(x=>{ const [h,m]=x.s.split(':').map(Number),s=h*60+m,trs=x.rem==='allday'?[480,s]:(x.rem==='15'?[s-15]:[s]); trs.forEach((tr,i)=>{ const k='e_'+dStr+'_'+x.id+'_'+i; if(cMin===tr&&!fired[k]){fired[k]=1;localStorage.setItem('fa_pop_fired',JSON.stringify(fired));sendPopupAlarm('Termin ('+x.s+')',x.t,x.tone||'marimba');} }); });
+},5000);
+vCal();
+</script></body></html>
