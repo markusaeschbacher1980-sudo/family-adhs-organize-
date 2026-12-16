@@ -1,0 +1,44 @@
+window.showCardModal = function(title, html){
+  let m = document.getElementById('modal') || document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:250;padding:16px'}));
+  m.style.display = 'flex';
+  m.innerHTML = '<div class="box" style="max-width:420px;width:100%;border-radius:22px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.25)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">'+title+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#f1f5f9;border-radius:50%;width:30px;height:30px;font-weight:800;cursor:pointer">✕</button></div>'+html+'</div>';
+};
+
+window.sendToIosAlarm = function(title, timeStr = '08:00', dayIdx = 2){
+  const w = getWeek(), dt = w.days[dayIdx].iso.replace(/-/g,'');
+  const [hh, mm] = timeStr.split(':');
+  const eHh = String(Math.min(Number(hh)+1, 23)).padStart(2,'0');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','SUMMARY:🔔 '+title,'DTSTART:'+dt+'T'+hh+mm+'00','DTEND:'+dt+'T'+eHh+mm+'00','BEGIN:VALARM','TRIGGER:-PT0M','ACTION:DISPLAY','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download = 'wecker.ics'; a.click();
+};
+
+window.vRem = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen & To-dos</h3><button class="btn" onclick="openNewRemCard()">+ Neu</button></div>';
+  remList.forEach((x, i) => {
+    h += '<div class="ev" style="display:block;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;flex:1;cursor:pointer"><input type="checkbox" '+(x.ok?'checked':'')+' onchange="remList['+i+'].ok=!remList['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(remList));vRem()"><b>'+x.t+'</b></label><button class="btn" style="padding:3px 7px;background:#e11d48" onclick="remList.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(remList));vRem()">🗑️</button></div>';
+    h += '<div style="font-size:11px;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>'+(x.mode==='allday'?'☀️ Ganztägig':'⏰ '+x.time+' Uhr')+'</span><div style="display:flex;gap:5px"><button class="btn" style="padding:4px 8px;background:#0284c7" onclick="sendToIosAlarm(\''+x.t.replace(/'/g,'')+'\',\''+x.time+'\','+x.d+')">📲 iPhone-Klingelton</button><button class="btn" style="padding:4px 8px;background:#16a34a" onclick="evs.push({id:Date.now(),d:'+x.d+',s:\''+x.time+'\',e:\'18:00\',t:\'⏰ '+x.t+'\'});save();vCal()">📅 Kalender</button></div></div></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+window.openNewRemCard = function(){
+  showCardModal('⏰ Neue Erinnerung / To-do', '<input id="nRmT" placeholder="Was möchtest du erledigen?..." style="width:100%;padding:10px;margin-bottom:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><select id="nRmD" style="padding:8px">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map((n,i)=>'<option value="'+i+'"'+(i===getWeek().todayIdx?' selected':'')+'>'+n+'</option>').join('')+'</select><input id="nRmTm" type="time" value="08:30" style="padding:7px"></div><select id="nRmMd" style="width:100%;padding:8px;margin-bottom:12px"><option value="15">⏰ 15 Min. vorher erinnern</option><option value="0">⏰ Pünktlich zur Uhrzeit</option><option value="allday">☀️ Ganztägige Erinnerung</option></select><button class="btn" style="width:100%" onclick="if(nRmT.value.trim()){remList.unshift({id:Date.now(),t:nRmT.value.trim(),d:Number(nRmD.value),time:nRmTm.value,mode:nRmMd.value,ok:false});localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(remList));modal.style.display=\'none\';vRem()}">✓ Speichern</button>');
+};
+window.vPutz = function(){
+  const ok = putzList.filter(x=>x.ok).length;
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>✨ Putzplan ('+ok+'/'+putzList.length+')</h3><div style="display:flex;gap:5px"><button class="btn" style="background:'+(ptEdit?'#16a34a':'#0284c7')+'" onclick="ptEdit=!ptEdit;vPutz()">'+(ptEdit?'✓ Fertig':'✎ Gestalten')+'</button><button class="btn" onclick="showCardModal(\'✨ Neuer Putz-Schritt\',\'<input id=pzR placeholder=\\\'Raum & Zeit (z.B. Bad 20m)...\\\' style=\\\'width:100%;padding:10px;margin-bottom:8px\\\'><input id=pzT placeholder=\\\'Aufgabe...\\\' style=\\\'width:100%;padding:10px;margin-bottom:12px\\\'><button class=btn style=\\\'width:100%\\\' onclick=\\\'if(pzR.value&&pzT.value){putzList.push({r:pzR.value,t:pzT.value,ok:false});localStorage.setItem(\\\\\\\'fa_pt_c1\\\\\\\',JSON.stringify(putzList));modal.style.display=\\\\\\\'none\\\\\\\';vPutz()}\\\'>✓ Speichern</button>\')">+ Schritt</button></div></div>';
+  putzList.forEach((p, i) => { h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><label style="display:flex;gap:8px;flex:1;cursor:pointer"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putzList['+i+'].ok=!putzList['+i+'].ok;localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putzList));vPutz()"><span><b>'+p.r+':</b> '+p.t+'</span></label>'+(ptEdit?'<button class="btn" style="padding:4px 8px;background:#e11d48" onclick="putzList.splice('+i+',1);localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putzList));vPutz()">🗑️</button>':'')+'</div>'; });
+  view.innerHTML = h + '</div>';
+};
+
+window.vMedis = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="showCardModal(\'💊 Neues Medikament\',\'<select id=mdP style=\\\'width:100%;padding:9px;margin-bottom:8px\\\'><option>🧑 Erwachsene</option><option>👧 Tochter</option></select><input id=mdN placeholder=\\\'Name des Medikaments...\\\' style=\\\'width:100%;padding:10px;margin-bottom:8px\\\'><div style=\\\'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px\\\'><input id=mdT type=time value=08:00 style=\\\'padding:8px\\\'><input id=mdS type=number value=30 placeholder=Stück style=\\\'padding:8px\\\'></div><button class=btn style=\\\'width:100%\\\' onclick=\\\'if(mdN.value){meds.push({p:mdP.value,n:mdN.value,t:mdT.value,s:Number(mdS.value)||30});localStorage.setItem(\\\\\\\'fa_meds_v1\\\\\\\',JSON.stringify(meds));modal.style.display=\\\\\\\'none\\\\\\\';vMedis()}\\\'>✓ Speichern</button>\')">+ Medi</button></div>';
+  meds.forEach((m, i) => { h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+m.p+' • '+m.n+'</b> ('+m.t+')<br><small>Vorrat: <b>'+m.s+' Stk.</b></small></div><button class="btn" style="background:#16a34a" onclick="if(meds['+i+'].s>0)meds['+i+'].s--;localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()">✓ Genom.</button></div>'; });
+  view.innerHTML = h + '</div>';
+};
+
+window.vFerien = function(){
+  let h = '<div class="box"><h3>🌴 Schulferien 3084 Wabern / Köniz</h3><div class="ev">🎄 Weihnachtsferien: 19.12.2026 – 03.01.2027<br>⛷️ Sportferien: 13.02.2027 – 21.02.2027<br>🌷 Frühlingsferien: 10.04.2027 – 25.04.2027<br>☀️ Sommerferien: 03.07.2027 – 08.08.2027<br>🍂 Herbstferien: 25.09.2027 – 17.10.2027</div><br><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>🔗 Eigene Links (Fäger & Seiten)</h3><button class="btn" onclick="showCardModal(\'🔗 Neuen Link hinzufügen\',\'<input id=lkN placeholder=\\\'Name (z.B. Fäger)...\\\' style=\\\'width:100%;padding:10px;margin-bottom:8px\\\'><input id=lkU placeholder=\\\'Adresse (z.B. faeger.ch)...\\\' style=\\\'width:100%;padding:10px;margin-bottom:12px\\\'><button class=btn style=\\\'width:100%\\\' onclick=\\\'if(lkN.value&&lkU.value){let u=lkU.value.trim();if(!u.startsWith(\\\\\\\'http\\\\\\\'))u=\\\\\\\'https://\\\\\\\'+u;myLinks.push({n:lkN.value.trim(),u});localStorage.setItem(\\\\\\\'fa_mylinks_v2\\\\\\\',JSON.stringify(myLinks));modal.style.display=\\\\\\\'none\\\\\\\';vFerien()}\\\'>✓ Hinzufügen</button>\')">+ Link</button></div>';
+  myLinks.forEach((x, i) => { h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><a href="'+x.u+'" target="_blank" style="text-decoration:none;color:#0f172a;font-weight:700">'+x.n+' ↗</a><button class="btn" style="padding:4px 8px;background:#e11d48" onclick="myLinks.splice('+i+',1);localStorage.setItem(\'fa_mylinks_v2\',JSON.stringify(myLinks));vFerien()">🗑️</button></div>'; });
+  view.innerHTML = h + '</div>';
+};
