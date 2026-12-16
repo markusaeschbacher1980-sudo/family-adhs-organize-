@@ -69,7 +69,7 @@ window.editEv = function(id=null, defD=getWeek().todayIdx, defH=9){
   box.insertBefore(dWrap, box.children[2]);
 };
 
-setInterval(() => {
+void(() => {
   const p = document.getElementById('pnl');
   if(!p) return;
   const wiwBtns = Array.from(p.querySelectorAll('button')).filter(b => b.textContent.includes('Wo ist was'));

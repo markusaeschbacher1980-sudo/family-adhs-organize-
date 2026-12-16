@@ -27,7 +27,7 @@ window.playW = function(t = wTone){
 window.triggerWPopup = function(title, text){
   if(wLoop) clearInterval(wLoop);
   playW();
-  wLoop = setInterval(() => playW(), 3500);
+  wLoop = void(() => playW(), 3500);
   let p = document.getElementById('wPop') || document.body.appendChild(Object.assign(document.createElement('div'),{id:'wPop',style:'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:2px solid #4f46e5;padding:14px;border-radius:16px;z-index:9999;box-shadow:0 12px 30px rgba(0,0,0,.4);width:92vw;max-width:390px'}));
   p.style.display = 'block';
   p.innerHTML = '<b style="color:#a5b4fc">🔔 '+title+'</b><div style="font-size:13px;margin:4px 0 10px">'+text+'</div><button onclick="clearInterval(wLoop);wLoop=null;wPop.style.display=\'none\'" style="width:100%;background:#e11d48;color:#fff;border:none;padding:9px;border-radius:10px;font-weight:700;cursor:pointer">⏹ Wecker stoppen</button>';
@@ -42,7 +42,7 @@ window.openWeckerBox = function(){
     '<button class="btn" style="width:100%;background:#94a3b8" onclick="modal.style.display=\'none\'">Fertig</button></div>';
 };
 
-setInterval(() => {
+void(() => {
   const p = document.getElementById('pnl');
   if(p && !document.getElementById('wkBtn')){
     const b = document.createElement('button'); b.id = 'wkBtn'; b.textContent = '🔔 Wecker & Klingelton';

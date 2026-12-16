@@ -129,7 +129,7 @@ window.saveProEv = function(id){
   save(); modal.style.display = 'none'; vCal();
 };
 
-setInterval(() => {
+void(() => {
   const p = document.getElementById('pnl');
   if(p){
     if(!document.getElementById('wiwBtn')){ const b=document.createElement('button'); b.id='wiwBtn'; b.textContent='🧭 Wo ist was?'; b.onclick=()=>{drw.style.display='none';vWoIstWas();}; p.insertBefore(b, p.children[1]); }
