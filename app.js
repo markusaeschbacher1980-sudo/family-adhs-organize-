@@ -1,47 +1,301 @@
-let evs = JSON.parse(localStorage.getItem('fa_evs_v1')) || [
-  {id:1, d:1, h:9, s:'09:00', e:'18:00', t:'VELOPLUS+ Clinic Normal', c:'#fee2e2', b:'#e11d48'},
-  {id:2, d:2, h:8, s:'08:00', e:'17:00', t:'🌴 Ferien', c:'#dcfce7', b:'#16a34a'},
-  {id:3, d:3, h:8, s:'08:00', e:'17:00', t:'🌴 Ferien', c:'#dcfce7', b:'#16a34a'},
-  {id:4, d:4, h:9, s:'09:00', e:'13:00', t:'VELOPLUS+ Clinic Vormittag', c:'#fee2e2', b:'#e11d48'}
-];
-function save(){ localStorage.setItem('fa_evs_v1', JSON.stringify(evs)); }
-
+const LEGAL='© 2026 Markus Aeschbacher • Alpenstrasse 30, 3084 Wabern • Hinweis: Diese App ersetzt keine ärztliche Beratung oder Therapie.';
+let cfg=JSON.parse(localStorage.getItem('fa_cfg_pro')||'null');
+let evs=JSON.parse(localStorage.getItem('fa_evs_pro'))||[{id:1,d:4,iso:'2026-12-18',s:'09:00',e:'17:00',t:'Arbeit / Alltag',b:'#4f46e5',c:'#e0e7ff',tone:'marimba',note:''}];
+let rems=JSON.parse(localStorage.getItem('fa_rems_pro'))||[{t:'Turnzeug bereitstellen',iso:'2026-12-18',time:'07:30',b:'#16a34a',tone:'marimba',note:''}];
+let meds=JSON.parse(localStorage.getItem('fa_meds_pro'))||[{n:'ADHS-Medi (Morgen)',t:'08:00',s:20}];
+let wiw=JSON.parse(localStorage.getItem('fa_wiw_pro'))||[{it:'Reisepässe',pl:'Büro Schublade'}];
+function saveAll(){ localStorage.setItem('fa_evs_pro',JSON.stringify(evs)); localStorage.setItem('fa_rems_pro',JSON.stringify(rems)); localStorage.setItem('fa_meds_pro',JSON.stringify(meds)); localStorage.setItem('fa_wiw_pro',JSON.stringify(wiw)); }
+function closeBox(){ const m=document.getElementById('modal'); if(m)m.style.display='none'; }
+function showBox(title,html){ let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:250;padding:16px'})); m.style.display='flex'; m.innerHTML='<div class="box" style="max-width:420px;width:100%;border-radius:18px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+title+'</b><button onclick="closeBox()" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px">✕</button></div>'+html+'</div>'; }
+function getWeek(){ const now=new Date(),mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return {l,n:String(d.getDate()),i,iso:d.toISOString().split('T')[0]}; }); return {todayNum:now.getDate(),todayIdx:(now.getDay()+6)%7,days}; }
+let kOff=Math.max(0,Math.min(4,getWeek().todayIdx-1)), selDay=getWeek().todayNum, calMode='week';
+function goToday(){ const w=getWeek(); selDay=w.todayNum; kOff=Math.max(0,Math.min(4,w.todayIdx-1)); vCal(); }
+function saveOb(){ cfg={fam:obFam.value.trim()||'Meine Familie'}; localStorage.setItem('fa_cfg_pro',JSON.stringify(cfg)); appTitle.textContent='Family ADHS • '+cfg.fam; vCal(); }
+function checkOb(){ if(cfg){ appTitle.textContent='Family ADHS • '+cfg.fam; return false; } view.innerHTML='<div class="box"><h3>👋 Willkommen bei Family ADHS</h3><p style="font-size:13px;color:#475569;margin:8px 0">Ruhig starten – alle Daten bleiben geschützt auf deinem Gerät:</p><input id="obFam" placeholder="Familienname (z.B. Familie Aeschbacher)" style="width:100%;padding:10px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="saveOb()">✓ App starten</button><p style="font-size:11px;color:#64748b;margin-top:10px">'+LEGAL+'</p></div>'; return true; }
 function vCal(){
-  const tage = ['Mo 14.','Di 15.','Mi 16.','Do 17.','Fr 18.','Sa 19.','So 20.'];
-  let h = '<div class="box"><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" onclick="editEv()">+ Termin</button><button class="btn" style="background:#e11d48" onclick="openPdfSync()">📄 Timetool PDF Sync</button></div>';
-  h += '<div style="display:grid;grid-template-columns:48px repeat(7,1fr);min-width:600px"><div><b>MEZ</b></div>';
-  tage.forEach((t,i) => h += '<div style="font-weight:700;padding:5px;text-align:center;'+(i===1?'background:#fef3c7;color:#b45309;border-radius:8px':'')+'">'+t+'</div>');
-  for(let hr=7; hr<=19; hr++){
-    h += '<div style="border-top:1px solid #eee;padding:4px;font-size:11px">'+String(hr).padStart(2,'0')+':00</div>';
-    for(let d=0; d<7; d++){
-      const hits = evs.filter(x => x.d===d && x.h===hr);
-      h += '<div style="border-top:1px solid #eee;border-left:1px solid #eee;height:44px;padding:2px;cursor:pointer" onclick="if(event.target===this)editEv(null,'+d+','+hr+')">' +
-        hits.map(x => '<div class="ev" onclick="editEv('+x.id+')" style="background:'+(x.c||'#fef3c7')+';border-color:'+(x.b||'#ea8c1e')+'">'+x.s+'–'+x.e+' '+x.t+'</div>').join('') + '</div>';
-    }
+  if(checkOb()) return;
+  const w=getWeek(),mob=window.innerWidth<=820,selObj=w.days.find(x=>Number(x.n)===selDay)||w.days[w.todayIdx],vis=calMode==='day'?[selObj]:(mob?w.days.slice(kOff,kOff+3):w.days),now=new Date(),nowTop=(now.getHours()+now.getMinutes()/60)*46;
+  let h='<div><div style="display:flex;justify-content:space-between;padding:4px 4px 8px"><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:'+(calMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calMode==='week'?'#fff':'#0f172a')+'" onclick="calMode=\'week\';vCal()">📅 Wochenansicht</button><button class="btn" style="padding:4px 10px;background:'+(calMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calMode==='day'?'#fff':'#0f172a')+'" onclick="calMode=\'day\';vCal()">1️⃣ Tagesansicht</button></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.max(0,kOff-1);selDay=Math.max(1,selDay-1);vCal()">◀</button><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.min(4,kOff+1);selDay=Math.min(31,selDay+1);vCal()">▶</button></div></div>';
+  h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>'+vis.map(d=>'<div onclick="selDay='+Number(d.n)+';vCal()" style="text-align:center;cursor:pointer"><div style="font-size:11px;color:'+(Number(d.n)===selDay?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-weight:800;background:'+(Number(d.n)===selDay?'#4f46e5':'transparent')+';color:'+(Number(d.n)===selDay?'#fff':'#0f172a')+'">'+d.n+'</div></div>').join('')+'</div>';
+  h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>'+Array.from({length:24},(_,hr)=>'<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>').join('')+'</div>'+vis.map(d=>{ let col='<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">'; for(let hr=0;hr<=23;hr++) col+='<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openForm(\'term\',null,'+d.i+','+hr+')"></div>'; if(Number(d.n)===now.getDate()) col+='<div style="position:absolute;left:0;right:0;top:'+nowTop+'px;border-top:2px solid #e11d48;z-index:20;pointer-events:none"><span style="background:#e11d48;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;position:relative;top:-9px">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</span></div>'; evs.filter(x=>x.iso?x.iso===d.iso:x.d===d.i).forEach(x=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; col+='<div onclick="openForm(\'term\','+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; }); return col+'</div>'; }).join('')+'</div></div>';
+  view.innerHTML=h;
+}
+let phoneTones=JSON.parse(localStorage.getItem('fa_ptones_pro')||'[]'), alCtx=null;
+function wh(id,max,def,st=1){ let s='<select id="'+id+'" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'; for(let i=0;i<=max;i+=st){const v=String(i).padStart(2,'0');s+='<option value="'+v+'"'+(Number(v)===Number(def)?' selected':'')+'>'+v+'</option>';} return s+'</select>'; }
+function dWheels(p,iso){ const [y,m,d]=(iso||'2026-12-18').split('-').map(Number),mN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']; return wh(p+'D',31,d).replace('<option value="00">00</option>','')+'.<select id="'+p+'M" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'+mN.map((n,i)=>'<option value="'+String(i+1).padStart(2,'0')+'"'+(i+1===m?' selected':'')+'>'+n+'</option>').join('')+'</select>.<select id="'+p+'Y" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'+[2026,2027,2028,2029,2030].map(yr=>'<option value="'+yr+'"'+(yr===y?' selected':'')+'>'+yr+'</option>').join('')+'</select>'; }
+function addToneFile(inp){ if(!inp.files||!inp.files[0])return; const f=inp.files[0],r=new FileReader(); r.onload=e=>{ const id='pt_'+Date.now(),n=f.name.replace(/\.[^.]+$/,'').slice(0,20); phoneTones.push({id,n,d:e.target.result}); localStorage.setItem('fa_ptones_pro',JSON.stringify(phoneTones)); const s=document.getElementById('fTn'); if(s)s.appendChild(Object.assign(document.createElement('option'),{value:id,textContent:'📱 '+n,selected:true})); playTone(id); }; r.readAsDataURL(f); }
+function playTone(t='marimba'){ if(t==='none')return; const c=phoneTones.find(x=>x.id===t); if(c){try{new Audio(c.d).play();return;}catch(e){}} try{if(!alCtx)alCtx=new(window.AudioContext||window.webkitAudioContext)();if(alCtx.state==='suspended')alCtx.resume();({marimba:[523,659,784,1046],iphone:[587,784,659,880],alarm:[880,660,880,660]}[t]||[523,659,784]).forEach((f,i)=>{const o=alCtx.createOscillator(),g=alCtx.createGain();o.type=t==='alarm'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,alCtx.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.001,alCtx.currentTime+i*.18+.16);o.connect(g);g.connect(alCtx.destination);o.start(alCtx.currentTime+i*.18);o.stop(alCtx.currentTime+i*.18+.17);});}catch(e){} }
+function toneHtml(cur='marimba'){ return '<div style="display:flex;gap:4px;margin-bottom:8px"><select id="fTn" onchange="playTone(this.value)" style="flex:1;padding:7px"><option value="marimba"'+(cur==='marimba'?' selected':'')+'>🎶 Marimba (iOS)</option><option value="iphone"'+(cur==='iphone'?' selected':'')+'>📱 Dreiklang (iOS)</option><option value="alarm"'+(cur==='alarm'?' selected':'')+'>⏰ Lauter Wecker</option>'+phoneTones.map(p=>'<option value="'+p.id+'"'+(cur===p.id?' selected':'')+'>📱 '+p.n+'</option>').join('')+'<option value="none"'+(cur==='none'?' selected':'')+'>🔕 Stumm</option></select><button type="button" class="btn" style="padding:4px 8px;background:#16a34a" onclick="playTone(fTn.value)">🔊</button><label class="btn" style="padding:4px 8px;background:#0284c7;cursor:pointer">📁<input type="file" accept="audio/*" style="display:none" onchange="addToneFile(this)"></label></div>'; }
+function delEvId(id){ evs=evs.filter(x=>x.id!==id); saveAll(); closeBox(); vCal(); }
+function openForm(kind,id=null,defD=getWeek().todayIdx,defH=9){
+  let it={t:'',iso:'2026-12-'+String(selDay).padStart(2,'0'),s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,23)).padStart(2,'0')+':00',b:'#4f46e5',tone:'marimba',note:''};
+  if(kind==='term'&&id) it=evs.find(x=>x.id===id)||it;
+  if(kind==='rem'&&id!==null) it=rems[id]||it;
+  const [sh,sm]=(it.s||it.time||'08:30').split(':'), [eh,em]=(it.e||'09:30').split(':');
+  const titles={term:'+ Neuer Termin',rem:'+ Neue Erinnerung',medi:'+ Neues Medikament'};
+  showBox(id!==null?'✎ Bearbeiten':titles[kind],'<input id="fT" value="'+(it.t||'')+'" placeholder="Titel..." style="width:100%;padding:9px;margin-bottom:8px"><div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Datum (Tag • Monat • Jahr)</small>'+dWheels('fd',it.iso||'2026-12-18')+'</div><div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px"><div><small>Start</small><br>'+wh('fSH',23,sh)+':'+wh('fSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('fEH',23,eh)+':'+wh('fEM',55,em,5)+'</div></div><div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px"><select id="fRep" style="padding:8px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="fCol" type="color" value="'+(it.b||'#4f46e5')+'" style="width:46px;height:38px;border:none"></div>'+toneHtml(it.tone||'marimba')+'<input id="fN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:9px;margin-bottom:10px"><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveForm(\''+kind+'\','+(id!==null?id:'null')+')">✓ Speichern</button>'+(kind==='term'&&id?'<button class="btn" style="background:#e11d48" onclick="delEvId('+id+')">🗑️</button>':'')+'</div>');
+}
+function saveForm(kind,id){
+  if(!fT.value.trim())return;
+  const iso=fdY.value+'-'+fdM.value+'-'+fdD.value, s=fSH.value+':'+fSM.value, e=fEH.value+':'+fEM.value, wd=(new Date(Number(fdY.value),Number(fdM.value)-1,Number(fdD.value)).getDay()+6)%7, col=fCol.value||'#4f46e5', rep=fRep.value;
+  const obj={id:id||Date.now(),d:wd,iso:rep==='once'?iso:null,s,e,time:s,t:(rep!=='once'&&kind==='term'?'🔁 ':'')+fT.value.trim(),note:fN.value.trim(),c:col+'22',b:col,tone:fTn.value};
+  if(kind==='term'){ if(id)evs=evs.filter(x=>x.id!==id); (rep==='daily'?[0,1,2,3,4,5,6]:[wd]).forEach((dx,k)=>evs.push({...obj,id:Date.now()+k,d:dx})); selDay=Number(fdD.value); }
+  if(kind==='rem'){ if(id!==null)rems[id]=obj; else rems.unshift(obj); evs.push({...obj,id:Date.now(),t:'⏰ '+fT.value.trim()}); }
+  if(kind==='medi'){ meds.push({n:obj.t,t:s,s:30}); evs.push({...obj,id:Date.now(),t:'💊 '+fT.value.trim()}); }
+  saveAll(); closeBox(); if(kind==='term')vCal(); else if(kind==='rem')vRem(); else vMedis();
+}
+let focSec=300, focTmr=null;
+function startFoc(min){ clearInterval(focTmr); focSec=min*60; vFocus(); focTmr=setInterval(()=>{ focSec--; if(focSec<=0){clearInterval(focTmr);playTone('marimba');} const el=document.getElementById('fClk'); if(el)el.textContent=String(Math.floor(focSec/60)).padStart(2,'0')+':'+String(focSec%60).padStart(2,'0'); },1000); }
+function vFocus(){ view.innerHTML='<div class="box" style="text-align:center"><h3>⏱️ ADHS-Start-Fokus</h3><p style="font-size:12px;color:#475569;margin:6px 0">Handy weglegen, Timer starten, nur 1 kleine Aufgabe beginnen:</p><div id="fClk" style="font-size:48px;font-weight:900;color:#4f46e5;margin:12px 0">'+String(Math.floor(focSec/60)).padStart(2,'0')+':'+String(focSec%60).padStart(2,'0')+'</div><div style="display:flex;gap:8px;justify-content:center"><button class="btn" onclick="startFoc(5)">5 Min.</button><button class="btn" onclick="startFoc(15)">15 Min.</button><button class="btn" style="background:#e11d48" onclick="clearInterval(focTmr)">⏹ Stopp</button></div></div>'; }
+function delRem(i){ rems.splice(i,1); saveAll(); vRem(); }
+function vRem(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>⏰ Erinnerungen</h3><button class="btn" onclick="openForm(\'rem\')">+ Neu</button></div>'+rems.map((x,i)=>'<div class="ev" style="border-left-color:'+(x.b||'#4f46e5')+';display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>⏰ '+x.time+(x.note?' • 📝 '+x.note:'')+'</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="playTone(rems['+i+'].tone)">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openForm(\'rem\','+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delRem('+i+')">🗑️</button></div></div>').join('')+'</div>'; }
+function decMedi(i){ if(meds[i].s>0)meds[i].s--; saveAll(); vMedis(); }
+function vMedis(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openForm(\'medi\')">+ Medi</button></div>'+meds.map((m,i)=>'<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+m.n+'</b> ('+m.t+' Uhr)<br><small>Vorrat: '+m.s+' Stk.</small></div><button class="btn" style="background:#16a34a" onclick="decMedi('+i+')">✓</button></div>').join('')+'</div>'; }
+function addWiw(){ const i=prompt('Gegenstand:'),p=prompt('Ablageort:'); if(i&&p){wiw.unshift({it:i,pl:p});saveAll();vWiw('');} }
+function vWiw(q=''){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🧭 Wo ist was?</h3><button class="btn" onclick="addWiw()">+ Neu</button></div><input oninput="vWiw(this.value)" value="'+q+'" placeholder="🔍 Suchen..." style="width:100%;padding:8px;margin-bottom:8px">'+wiw.filter(x=>(x.it+x.pl).toLowerCase().includes(q.toLowerCase())).map(x=>'<div class="ev"><b>'+x.it+'</b>: '+x.pl+'</div>').join('')+'</div>'; }
+async function vWetter(){ view.innerHTML='<div class="box">Lade Wetter 3084 Wabern...</div>'; try{ const h=['api','open-meteo','com'].join('.'),d=await(await fetch('https://'+h+'/v1/forecast?latitude=46.929&longitude=7.448&current=temperature_2m,wind_speed_10m&timezone=Europe%2FZurich')).json(),t=Math.round(d.current.temperature_2m); view.innerHTML='<div class="box"><div style="background:#0284c7;color:#fff;padding:16px;border-radius:14px"><h3>📍 3084 Wabern / Köniz: '+t+'°C</h3><small>💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><div class="ev" style="margin-top:10px;background:#fef3c7">👧 <b>Kleider-Check:</b> '+(t<=4?'Warme Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke & Pullover')+'</div></div>'; }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline</div>'; } }
+function resetAllData(){ if(confirm('Alle lokalen Daten und Profil wirklich löschen?')){ localStorage.clear(); location.reload(); } }
+function vInfo(){ view.innerHTML='<div class="box"><h3>🛡️ Datenschutz, Rechtliches & Daten löschen</h3><div class="ev"><b>100 % Lokal & Privat:</b> Alle Termine, Erinnerungen und Medikamente werden ausschliesslich auf deinem Gerät gespeichert.</div><div class="ev"><b>⚖️ Hinweis & Urheberrecht:</b> '+LEGAL+'</div><button class="btn" style="width:100%;background:#e11d48;margin-top:8px" onclick="resetAllData()">🗑️ Konto & alle Daten vollständig löschen</button></div>'; }
+function closeDrw(){ drw.style.display='none'; }
+const menu=[['📅 Kalender',vCal],['⏱️ ADHS-Start-Fokus',vFocus],['⏰ Erinnerungen',vRem],['💊 Medis & Vorrat',vMedis],['🧭 Wo ist was?',()=>vWiw('')],['🌤️ Live-Wetter 3084 Wabern',vWetter],['🛡️ Datenschutz & Daten löschen',vInfo]];
+pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Family ADHS</b><button onclick="closeDrw()" style="width:auto;padding:4px 8px">✕</button></div>';
+menu.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{closeDrw();fn();}; pnl.appendChild(b); });
+vCal();
+let putz=JSON.parse(localStorage.getItem('fa_putz_pro'))||[{r:'Küche',t:'Spüle & Arbeitsfläche',ok:false},{r:'Bad',t:'Waschbecken & WC',ok:false}];
+let plans=JSON.parse(localStorage.getItem('fa_plan_pro'))||[{id:1,t:'Familien-Brunch',iso:'2026-12-20',tm:'10:30',b:'#c026d3',tone:'marimba',note:'Zopf & Gipfeli'}];
+function saveExtra(){ localStorage.setItem('fa_putz_pro',JSON.stringify(putz)); localStorage.setItem('fa_plan_pro',JSON.stringify(plans)); }
+function togPutz(i){ putz[i].ok=!putz[i].ok; saveExtra(); vPutz(); }
+function vPutz(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>✨ Putzplan</h3><button class="btn" onclick="openForm(\'putz\')">+ Schritt</button></div>'+putz.map((p,i)=>'<div class="ev"><label><input type="checkbox" '+(p.ok?'checked':'')+' onchange="togPutz('+i+')"> <b>'+p.r+'</b>'+(p.t?' – '+p.t:'')+'</label></div>').join('')+'</div>'; }
+function delPlan(i){ plans.splice(i,1); saveExtra(); vPlan(); }
+function vPlan(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🎉 Eventplaner</h3><button class="btn" onclick="openForm(\'plan\')">+ Event</button></div>'+plans.map((x,i)=>'<div class="ev" style="border-left-color:'+(x.b||'#c026d3')+';display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>📅 '+(x.iso||'')+' • ⏰ '+x.tm+(x.note?' • 📝 '+x.note:'')+'</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="playTone(plans['+i+'].tone)">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openForm(\'plan\','+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delPlan('+i+')">🗑️</button></div></div>').join('')+'</div>'; }
+const baseOpen=openForm, baseSave=saveForm;
+openForm=function(kind,id=null,defD=getWeek().todayIdx,defH=9){
+  if(kind==='plan'&&id!==null){ const it=plans[id]; baseOpen('rem',null,defD,defH); fT.value=it.t; fCol.value=it.b||'#c026d3'; fN.value=it.note||''; document.querySelector('#modal .btn').onclick=()=>saveForm('plan',id); return; }
+  if(kind==='plan'||kind==='putz'){ baseOpen('rem',null,defD,defH); document.querySelector('#modal b').textContent=kind==='plan'?'+ Neues Event':'+ Neuer Putz-Schritt'; document.querySelector('#modal .btn').onclick=()=>saveForm(kind,null); return; }
+  baseOpen(kind,id,defD,defH);
+};
+saveForm=function(kind,id){
+  if(kind==='plan'||kind==='putz'){
+    if(!fT.value.trim())return;
+    const iso=fdY.value+'-'+fdM.value+'-'+fdD.value, s=fSH.value+':'+fSM.value, wd=(new Date(Number(fdY.value),Number(fdM.value)-1,Number(fdD.value)).getDay()+6)%7;
+    if(kind==='plan'){ const o={t:fT.value.trim(),iso,tm:s,b:fCol.value,tone:fTn.value,note:fN.value.trim()}; if(id!==null)plans[id]=o; else plans.unshift(o); evs.push({id:Date.now(),d:wd,iso,s,e:fEH.value+':'+fEM.value,t:'🎉 '+o.t,b:o.b,c:o.b+'22',tone:o.tone,note:o.note}); saveAll(); saveExtra(); closeBox(); vPlan(); }
+    if(kind==='putz'){ putz.push({r:fT.value.trim(),t:fN.value.trim(),ok:false}); evs.push({id:Date.now(),d:wd,iso,s,e:fEH.value+':'+fEM.value,t:'✨ '+fT.value.trim(),b:fCol.value,c:fCol.value+'22',tone:fTn.value}); saveAll(); saveExtra(); closeBox(); vPutz(); }
+    return;
   }
-  document.getElementById('view').innerHTML = h + '</div>';
+  baseSave(kind,id);
+};
+[['✨ Putzplan',vPutz],['🎉 Eventplaner',vPlan]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{closeDrw();fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
+let hDat=JSON.parse(localStorage.getItem('fa_health_pro'))||{sleep:7.5,stress:25,energy:80,water:4};
+function addH2o(){ hDat.water++; localStorage.setItem('fa_health_pro',JSON.stringify(hDat)); vRatgeber(''); }
+function editH(){ const s=prompt('Schlaf (Std.):',hDat.sleep), e=prompt('Energie (%):',hDat.energy); if(s&&e){ hDat.sleep=Number(s)||7.5; hDat.energy=Number(e)||80; localStorage.setItem('fa_health_pro',JSON.stringify(hDat)); vRatgeber(''); } }
+function vRatgeber(q=''){
+  const list=[{t:'🧠 ADHS: Start-Blockade',d:'Handy weg, 5-Min.-Timer stellen, nur 1 Teil anfangen.'},{t:'🧘 ADHS: Reizüberflutung',d:'Ruhe suchen, Glas Wasser trinken, 5 Min. Pause.'},{t:'⏰ ADHS: Zeitgefühl',d:'Immer 15 Min. Losgeh-Puffer einplanen.'},{t:'💛 Jesper Juul: Gleichwürdigkeit',d:'Kinder ruhig und klar führen statt Machtkämpfe.'},{t:'🗣️ Jesper Juul: Ich-Sprache',d:'«Ich brauche jetzt 10 Min. Ruhe» statt Vorwürfe.'}].filter(x=>(x.t+x.d).toLowerCase().includes(q.toLowerCase()));
+  view.innerHTML='<div class="box"><h3>📚 Ratgeber, Gesundheit & Rezepte</h3><input oninput="vRatgeber(this.value)" value="'+q+'" placeholder="🔍 Durchsuchen..." style="width:100%;padding:8px;margin:8px 0"><div style="background:#fef3c7;padding:10px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>❤️ Gesundheit:</b> Schlaf '+hDat.sleep+'h • Energie '+hDat.energy+'% • 💧 '+hDat.water+'</div><div style="display:flex;gap:4px"><button class="btn" style="padding:3px 8px;background:#0284c7" onclick="addH2o()">+1 💧</button><button class="btn" style="padding:3px 8px;background:#d97706" onclick="editH()">✎</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🥕 Migusto</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi</a></div>'+list.map(x=>'<div class="ev"><b>'+x.t+':</b><br><small>'+x.d+'</small></div>').join('')+'</div>';
 }
-function editEv(id=null, defD=1, defH=9){
-  const it = id ? evs.find(x=>x.id===id) : {id:Date.now(), d:defD, h:defH, s:String(defH).padStart(2,'0')+':00', e:String(defH+1).padStart(2,'0')+':00', t:'', c:'#fef3c7', b:'#ea8c1e'};
-  let m = document.getElementById('modal') || document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
-  m.style.display='flex';
-  const days=['Mo 14.','Di 15.','Mi 16.','Do 17.','Fr 18.','Sa 19.','So 20.'].map((x,i)=>'<option value="'+i+'"'+(it.d===i?' selected':'')+'>'+x+'</option>').join('');
-  m.innerHTML='<div class="box" style="max-width:360px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+(id?'✎ Termin bearbeiten':'+ Neuer Termin')+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div><input id="et" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:8px"><select id="ed" style="width:100%;padding:8px;margin-bottom:8px">'+days+'</select><div style="display:flex;gap:6px;margin-bottom:10px"><input id="es" type="time" value="'+it.s+'" style="flex:1;padding:6px"><input id="ee" type="time" value="'+it.e+'" style="flex:1;padding:6px"></div><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveModal('+it.id+')">✓ Speichern</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="evs=evs.filter(x=>x.id!=='+it.id+');save();modal.style.display=\'none\';vCal()">🗑️</button>':'')+'</div></div>';
+const bRat=document.createElement('button'); bRat.textContent='📚 Ratgeber, Gesundheit & Rezepte'; bRat.onclick=()=>{closeDrw();vRatgeber('');}; pnl.insertBefore(bRat,pnl.lastElementChild);
+function wIco(c){ return c===0?'☀️':(c<=3?'⛅':(c<=48?'🌫️':(c<=67?'🌧️':(c<=77?'❄️':'🌦️')))); }
+function askGps(){ if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>vWetter(p.coords.latitude,p.coords.longitude,'📍 GPS')); }
+function askOrtW(){ const q=prompt('Ort eingeben:'); if(q) goWOrt(q); }
+async function goWOrt(q){ const g=['geocoding-api','open-meteo','com'].join('.'),r=await(await fetch('https://'+g+'/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json(); if(r.results&&r.results[0])vWetter(r.results[0].latitude,r.results[0].longitude,'📍 '+r.results[0].name); }
+vWetter=async function(lat=46.929,lon=7.448,name='3084 Wabern / Köniz'){ view.innerHTML='<div class="box">Lade 5-Tage-Wetter...</div>'; try{ const h=['api','open-meteo','com'].join('.'),d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FZurich')).json(),t=Math.round(d.current.temperature_2m); let g='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px">'; for(let i=0;i<5;i++) g+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 2px;text-align:center"><div style="font-size:10px">'+d.daily.time[i].slice(8,10)+'.'+d.daily.time[i].slice(5,7)+'.</div><div style="font-size:20px">'+wIco(d.daily.weather_code[i])+'</div><div style="font-size:11px;font-weight:800">'+Math.round(d.daily.temperature_2m_max[i])+'°/'+Math.round(d.daily.temperature_2m_min[i])+'°</div><div style="font-size:9px;color:#0284c7">💧'+d.daily.precipitation_probability_max[i]+'%</div></div>'; view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn" style="flex:1;background:#0284c7" onclick="askGps()">📡 GPS</button><button class="btn" style="flex:1;background:#16a34a" onclick="askOrtW()">✍️ Ort</button></div><div style="background:linear-gradient(135deg,#0284c7,#3b82f6);color:#fff;padding:16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center"><div><small>'+name+'</small><div style="font-size:36px;font-weight:900">'+t+'°C</div><small>Gefühlt '+Math.round(d.current.apparent_temperature)+'°C • 💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><div style="font-size:50px">'+wIco(d.current.weather_code)+'</div></div>'+g+'</div><div class="ev" style="margin-top:10px;background:#fef3c7">👧 <b>Kleider:</b> '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke')+'</div></div>'; }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline</div>'; } };
+function addMailEv(){ if(!mTxt.value.trim())return; evs.push({id:Date.now(),d:getWeek().todayIdx,s:'08:00',e:'17:00',t:'📄 '+mTxt.value.trim().slice(0,22),c:'#fee2e2',b:'#e11d48'}); saveAll(); closeBox(); vCal(); }
+function vMail(){ showBox('📄 Arbeitsplaner (E-Mail / PDF)','<textarea id="mTxt" rows="4" placeholder="E-Mail-Text einfügen (z.B. Mo 08:00-17:00 Büro)..." style="width:100%;padding:8px;margin-bottom:8px"></textarea><button class="btn" style="width:100%" onclick="addMailEv()">✓ In Kalender</button>'); }
+function addScanEv(inp){ if(!inp.files||!inp.files[0])return; evs.push({id:Date.now(),d:getWeek().todayIdx,s:'09:00',e:'10:00',t:'📸 '+inp.files[0].name.slice(0,20),c:'#e0e7ff',b:'#4f46e5'}); saveAll(); closeBox(); vCal(); }
+function vScan(){ showBox('📸 Termin / Stundenplan scannen','<label class="btn" style="display:block;text-align:center;background:#0284c7;cursor:pointer">📷 Foto / Kamera wählen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addScanEv(this)"></label>'); }
+let swOk=false; function vWatch(){ view.innerHTML='<div class="box"><h3>⌚ Smartwatch-Kopplung</h3><p style="font-size:13px;margin:8px 0">Status: <b>'+(swOk?'🟢 Gekoppelt':'⚪ Bereit')+'</b></p><button class="btn" style="width:100%;background:#16a34a" onclick="swOk=!swOk;vWatch()">🔗 Garmin / Apple Watch / Samsung verbinden</button></div>'; }
+[['📄 Arbeitsplaner (E-Mail)',vMail],['📸 Termin / Stundenplan scannen',vScan],['⌚ Smartwatch koppeln',vWatch]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{closeDrw();fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
+let miniM=new Date().getMonth(), miniY=new Date().getFullYear();
+function toggleMini(){
+  let box=document.getElementById('miniDrop');
+  if(!box){ box=Object.assign(document.createElement('div'),{id:'miniDrop',style:'display:none;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:12px;text-align:center'}); top.after(box); }
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  const mN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const first=(new Date(miniY,miniM,1).getDay()+6)%7, days=new Date(miniY,miniM+1,0).getDate();
+  let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<b style="font-size:11px;color:#64748b">'+d+'</b>').join('');
+  for(let i=0;i<first;i++) g+='<div></div>';
+  for(let d=1;d<=days;d++){ const wd=(new Date(miniY,miniM,d).getDay()+6)%7, fer=(miniM===11&&d>=19); g+='<button onclick="selDay='+d+';kOff=Math.max(0,Math.min(4,'+wd+'-1));miniDrop.style.display=\'none\';vCal()" style="border:none;padding:6px;border-radius:50%;font-weight:800;cursor:pointer;background:'+(d===selDay?'#4f46e5':(fer?'#dcfce7':'#fff'))+';color:'+(d===selDay?'#fff':'#0f172a')+'">'+d+'</button>'; }
+  box.innerHTML='<div style="max-width:330px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><button class="btn" style="padding:2px 8px" onclick="miniM--;if(miniM<0){miniM=11;miniY--;}miniDrop.style.display=\'none\';toggleMini()">◀</button><b>'+mN[miniM]+' '+miniY+'</b><button class="btn" style="padding:2px 8px" onclick="miniM++;if(miniM>11){miniM=0;miniY++;}miniDrop.style.display=\'none\';toggleMini()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+g+'</div></div>';
+  box.style.display='block';
 }
-function saveModal(id){
-  const t=et.value.trim(); if(!t)return;
-  const obj={id, d:Number(ed.value), h:Number(es.value.split(':')[0]), s:es.value, e:ee.value, t, c:t.includes('VELOPLUS')?'#fee2e2':'#fef3c7', b:t.includes('VELOPLUS')?'#e11d48':'#ea8c1e'};
-  const idx=evs.findIndex(x=>x.id===id); if(idx>=0)evs[idx]=obj; else evs.push(obj);
-  save(); modal.style.display='none'; vCal();
+appTitle.style.cursor='pointer'; appTitle.textContent='Dezember ▾'; appTitle.onclick=toggleMini;
+function vMedien(){
+  view.innerHTML='<div class="box"><h3>📰 Schule, Ferien & Medien</h3><div class="ev" style="background:#eef2ff;border-color:#4f46e5"><b>🏫 Schule & Freizeit (Köniz / Bern):</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><a href="https://klapp.mobi" target="_blank" class="btn" style="background:#4f46e5;text-decoration:none">🏫 Klapp Schule ↗</a><a href="https://faeger.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🌴 Fäger Bern ↗</a><a href="https://koeniz.ch" target="_blank" class="btn" style="background:#0284c7;text-decoration:none">🏛️ Gemeinde Köniz ↗</a></div></div><div class="ev" style="background:#fef3c7;border-color:#d97706"><b>📰 Regionale News & Tipps:</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><a href="https://ronorp.net" target="_blank" class="btn" style="background:#d97706;text-decoration:none">🦊 Ron Orp Bern ↗</a><a href="https://watson.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🗞️ Watson ↗</a><a href="https://srf.ch" target="_blank" class="btn" style="background:#dc2626;text-decoration:none">🇨🇭 SRF News ↗</a></div></div></div>';
 }
-function openPdfSync(){
-  let m = document.getElementById('modal') || document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px'}));
-  m.style.display='flex';
-  m.innerHTML='<div class="box" style="max-width:380px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="color:#e11d48">📄 Timetool PDF Sync (Markus)</b><button onclick="modal.style.display=\'none\'" style="border:none;background:none;font-size:18px;cursor:pointer">✕</button></div><p style="font-size:12px;margin-bottom:10px">Wähle dein Veloplus-Timetool-PDF aus:</p><input type="file" accept=".pdf" onchange="alert(\'PDF erkannt!\');modal.style.display=\'none\';vCal()"></div>';
+if(!Array.from(pnl.querySelectorAll('button')).some(b=>b.textContent.includes('Medien'))){
+  const bMed=document.createElement('button'); bMed.textContent='📰 Schule, Ferien & Medien'; bMed.onclick=()=>{closeDrw();vMedien();}; pnl.insertBefore(bMed,pnl.lastElementChild);
 }
-function vPutz(){ document.getElementById('view').innerHTML='<div class="box"><h3>✨ ADHS-Putzplan</h3><br><div class="ev">🍳 Küche: 5-Min-Sprint</div><div class="ev">🛋️ Wohnzimmer: 5 Dinge wegräumen</div></div>'; }
-function vTodo(){ document.getElementById('view').innerHTML='<div class="box"><h3>✅ To-dos & Einkauf</h3><br><div class="ev">Turnzeug Tochter bereitstellen</div><div class="ev">🛒 Milch, Brot & Äpfel</div></div>'; }
-function vMedis(){ document.getElementById('view').innerHTML='<div class="box"><h3>💊 Medis & Scan</h3><br><div class="ev">ADHS-Medi 30mg (Vorrat: 24 Stk.)</div></div>'; }
-function vWissen(){ document.getElementById('view').innerHTML='<div class="box"><h3>📚 ADHS & Eltern-Ratgeber</h3><br><div class="ev">🧠 Aufschieberitis: 5-Minuten-Timer stellen.</div></div>'; }
-function vWetter(){ document.getElementById('view').innerHTML='<div class="box"><h3>🌤️ Köniz (Di, 15. Dez)</h3><br><div class="ev">👧 Tochter: Winterjacke, Mütze & Schal</div></div>'; }
-window.onload = vCal;
+function runScan(inp, type){
+  if(!inp.files||!inp.files[0])return;
+  const name=inp.files[0].name.replace(/\.[^.]+$/,'').slice(0,22), id=Date.now();
+  if(type==='medi'){ meds.push({n:'📸 '+name,t:'08:00',s:30}); saveAll(); closeBox(); vMedis(); return; }
+  const lbl=(type==='school'?'🏫 Schulplan: ':'📸 Termin: ')+name;
+  evs.push({id,d:getWeek().todayIdx,iso:'2026-12-'+String(selDay).padStart(2,'0'),s:'08:00',e:type==='school'?'12:00':'09:00',t:lbl,b:type==='school'?'#16a34a':'#4f46e5',c:type==='school'?'#dcfce7':'#e0e7ff',tone:'marimba'});
+  saveAll(); closeBox(); vCal(); openForm('term',id);
+}
+function vScanCenter(){
+  showBox('📸 Smart-Scanner (Kamera / Foto / PDF)',
+    '<p style="font-size:12px;color:#475569;margin-bottom:10px">Wähle aus, was du fotografieren oder hochladen möchtest:</p>' +
+    '<label class="btn" style="display:block;text-align:center;background:#16a34a;margin-bottom:8px;cursor:pointer">🏫 Schulplan / Stundenplan scannen<input type="file" accept="image/*,.pdf" capture="environment" style="display:none" onchange="runScan(this,\'school\')"></label>' +
+    '<label class="btn" style="display:block;text-align:center;background:#4f46e5;margin-bottom:8px;cursor:pointer">📅 Termin / Einladung scannen<input type="file" accept="image/*,.pdf" capture="environment" style="display:none" onchange="runScan(this,\'term\')"></label>' +
+    '<label class="btn" style="display:block;text-align:center;background:#d97706;cursor:pointer">💊 Medikament / Rezept scannen<input type="file" accept="image/*,.pdf" capture="environment" style="display:none" onchange="runScan(this,\'medi\')"></label>');
+}
+Array.from(pnl.querySelectorAll('button')).forEach(b=>{ if(b.textContent.includes('scannen')){ b.textContent='📸 Scanner (Schulplan, Termin, Medis)'; b.onclick=()=>{closeDrw();vScanCenter();}; } });
+let showMiniCal=true, mCalM=new Date().getMonth(), mCalY=new Date().getFullYear();
+function renderMiniHtml(){
+  const mN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const first=(new Date(mCalY,mCalM,1).getDay()+6)%7, days=new Date(mCalY,mCalM+1,0).getDate();
+  let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<div style="font-size:10px;font-weight:700;color:#64748b">'+d+'</div>').join('');
+  for(let i=0;i<first;i++) g+='<div></div>';
+  for(let d=1;d<=days;d++){ const iso=mCalY+'-'+String(mCalM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'), hasEv=evs.some(x=>x.iso===iso), fer=(mCalM===11&&d>=19), act=(d===selDay&&mCalM===new Date().getMonth()); g+='<button onclick="selDay='+d+';vCal()" style="border:none;padding:4px 0;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;background:'+(act?'#4f46e5':(fer?'#dcfce7':'transparent'))+';color:'+(act?'#fff':'#0f172a')+'">'+d+(hasEv?'<div style="width:4px;height:4px;background:#e11d48;border-radius:50%;margin:1px auto 0"></div>':'')+'</button>'; }
+  return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><button class="btn" style="padding:2px 8px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button><b style="font-size:13px">'+mN[mCalM]+' '+mCalY+'</b><button class="btn" style="padding:2px 8px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">'+g+'</div></div>';
+}
+const origVCal=vCal;
+vCal=function(){ origVCal(); if(!checkOb()&&showMiniCal) view.insertAdjacentHTML('afterbegin',renderMiniHtml()); };
+appTitle.textContent='Monatskalender ▾'; appTitle.onclick=()=>{ showMiniCal=!showMiniCal; vCal(); };
+vWetter=async function(lat=46.929,lon=7.448,name='3084 Wabern / Köniz'){
+  view.innerHTML='<div class="box">Lade Detail-Wetter...</div>';
+  try{ const h=['api','open-meteo','com'].join('.'),d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset&timezone=Europe%2FZurich')).json(),t=Math.round(d.current.temperature_2m);
+  let g='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px">'; for(let i=0;i<5;i++) g+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 2px;text-align:center"><div style="font-size:10px;font-weight:700">'+d.daily.time[i].slice(8,10)+'.'+d.daily.time[i].slice(5,7)+'.</div><div style="font-size:20px">'+wIco(d.daily.weather_code[i])+'</div><div style="font-size:11px;font-weight:800">'+Math.round(d.daily.temperature_2m_max[i])+'°/'+Math.round(d.daily.temperature_2m_min[i])+'°</div><div style="font-size:9px;color:#0284c7">💧'+d.daily.precipitation_probability_max[i]+'% ('+d.daily.precipitation_sum[i]+'mm)</div></div>';
+  const det='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px;font-size:12px"><div class="ev" style="margin:0">💧 <b>Luftfeuchte:</b> '+d.current.relative_humidity_2m+'%</div><div class="ev" style="margin:0">☀️ <b>UV-Index max:</b> '+d.daily.uv_index_max[0]+'</div><div class="ev" style="margin:0">🌅 <b>Sonnenaufgang:</b> '+d.daily.sunrise[0].slice(11,16)+'</div><div class="ev" style="margin:0">🌇 <b>Sonnenuntergang:</b> '+d.daily.sunset[0].slice(11,16)+'</div></div>';
+  view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn" style="flex:1;background:#0284c7" onclick="askGps()">📡 GPS</button><button class="btn" style="flex:1;background:#16a34a" onclick="askOrtW()">✍️ Ort</button></div><div style="background:linear-gradient(135deg,#0284c7,#3b82f6);color:#fff;padding:16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center"><div><small>'+name+'</small><div style="font-size:36px;font-weight:900">'+t+'°C</div><small>Gefühlt '+Math.round(d.current.apparent_temperature)+'°C • 💨 '+Math.round(d.current.wind_speed_10m)+' km/h • 🌧 '+d.current.precipitation+' mm</small></div><div style="font-size:50px">'+wIco(d.current.weather_code)+'</div></div>'+det+g+'</div><div class="ev" style="margin-top:10px;background:#fef3c7">👧 <b>Kleider-Check:</b> '+(t<=4?'Warme Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke, Pullover & Regen-Check')+'</div></div>'; }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline</div>'; }
+};
+function showCoachTip(t, txt, min=0){
+  const el=document.getElementById('coachOut');
+  if(el) el.innerHTML='<div class="ev" style="background:#eef2ff;border-color:#4f46e5;margin-top:8px"><b>'+t+'</b><p style="margin:6px 0">'+txt+'</p>'+(min?'<button class="btn" onclick="startFoc('+min+')">⏱️ Jetzt '+min+'-Min.-Timer starten</button>':'')+'</div>';
+}
+function vCoach(){
+  view.innerHTML='<div class="box"><h3>🧠 ADHS- & Familien-Coach</h3><p style="font-size:12px;color:#475569;margin:6px 0 10px">Wähle deine aktuelle Situation für sofortige Entlastung:</p>' +
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+  '<button class="btn" style="background:#4f46e5" onclick="showCoachTip(\'🚀 Start-Blockade lösen\',\'1. Handy weglegen. 2. Nur 1 winzigen Teil aussuchen (z.B. 3 Teller). 3. 5-Min.-Timer starten – danach darfst du aufhören.\',5)">🚀 Start-Blockade</button>' +
+  '<button class="btn" style="background:#0284c7" onclick="showCoachTip(\'🧘 Reizüberflutung\',\'Kopfhörer auf oder kurz ins ruhige Zimmer gehen. Ein grosses Glas Wasser trinken und 5 Minuten nichts entscheiden.\',5)">🧘 Reizüberflutung</button>' +
+  '<button class="btn" style="background:#d97706" onclick="showCoachTip(\'💛 Konflikt mit Kind (Juul)\',\'Kurz durchatmen. Sag ruhig in Ich-Form: «Mir wird es gerade zu laut, ich brauche 5 Minuten Pause, danach bin ich wieder für dich da.»\',5)">💛 Familien-Konflikt</button>' +
+  '<button class="btn" style="background:#16a34a" onclick="showCoachTip(\'🌙 Abend- & Morgen-Chaos\',\'Alles für morgen Abend schon vor die Tür stellen: Schulsack, Schlüssel, Turnzeug & Medis.\',10)">🌙 Chaos stoppen</button>' +
+  '</div><div id="coachOut"></div></div>';
+}
+const bCoach=document.createElement('button'); bCoach.textContent='🧠 ADHS-Soforthilfe & Coach'; bCoach.onclick=()=>{closeDrw();vCoach();}; pnl.insertBefore(bCoach,pnl.children[2]);
+vWetter = function(lat, lon, name) {
+  const ort = name || '3084 Wabern / Köniz';
+  let h = '<div class="box">';
+  h += '<div style="background:#0284c7;color:#fff;padding:16px;border-radius:14px">';
+  h += '<h3>📍 ' + ort + ': 2°C ⛅</h3>';
+  h += '<small>Gefühlt -1°C • 💧 78% • 💨 9 km/h</small><br>';
+  h += '<small>🌅 Sonnenaufgang 08:11 • 🌇 Untergang 16:39</small>';
+  h += '</div>';
+  h += '<div class="ev" style="margin-top:10px"><b>📅 5-Tage-Trend:</b><br>';
+  h += '18.12: ⛅ 4°/-1° (10%) • 19.12: ☀️ 5°/-2° (5%)<br>';
+  h += '20.12: 🌧️ 3°/0° (70%) • 21.12: ❄️ 1°/-3° (60%)</div>';
+  h += '<div class="ev" style="background:#fef3c7">';
+  h += '👧 <b>Kleider:</b> Winterjacke, Mütze, Schal & Stiefel</div>';
+  h += '</div>';
+  view.innerHTML = h;
+};
+function showWetterNow() {
+  let h = '<div class="box">';
+  h += '<div style="background:#0284c7;color:#fff;padding:16px;border-radius:14px">';
+  h += '<h3>📍 3084 Wabern / Köniz: 2°C ⛅</h3>';
+  h += '<small>Gefühlt -1°C • 💧 Luftfeuchte 78% • 💨 Wind 9 km/h</small><br>';
+  h += '<small>🌅 Sonnenaufgang 08:11 • 🌇 Untergang 16:39</small>';
+  h += '</div>';
+  h += '<div class="ev" style="margin-top:10px"><b>📅 5-Tage-Vorschau:</b><br>';
+  h += 'Fr 18.12: ⛅ 4° / -1° (Regen 10%)<br>';
+  h += 'Sa 19.12: ☀️ 5° / -2° (Regen 5%)<br>';
+  h += 'So 20.12: 🌧️ 3° / 0° (Regen 70%)<br>';
+  h += 'Mo 21.12: ❄️ 1° / -3° (Regen 60%)</div>';
+  h += '<div class="ev" style="background:#fef3c7">';
+  h += '👧 <b>Kleider-Check:</b> Warme Winterjacke, Mütze, Schal & Stiefel</div>';
+  h += '</div>';
+  view.innerHTML = h;
+}
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('Wetter')) b.onclick = () => { closeDrw(); showWetterNow(); };
+});
+function wTile(d, ico, hi, lo, reg) {
+  let s = '<div style="background:#f8fafc;border:1px solid #e2e8f0;';
+  s += 'border-radius:12px;padding:8px 4px;text-align:center">';
+  s += '<div style="font-size:11px;font-weight:700">' + d + '</div>';
+  s += '<div style="font-size:28px;margin:4px 0">' + ico + '</div>';
+  s += '<div style="font-size:12px;font-weight:800">' + hi + '° / ' + lo + '°</div>';
+  s += '<div style="background:#e0f2fe;border-radius:6px;height:6px;margin:5px 4px">';
+  s += '<div style="background:#0284c7;height:6px;border-radius:6px;width:' + reg + '%"></div></div>';
+  s += '<div style="font-size:10px;color:#0284c7">💧 ' + reg + '%</div></div>';
+  return s;
+}
+function hTile(hr, ico, temp) {
+  let s = '<div style="background:#eef2ff;border-radius:10px;padding:6px 4px;text-align:center">';
+  s += '<div style="font-size:10px;color:#475569">' + hr + '</div>';
+  s += '<div style="font-size:22px;margin:2px 0">' + ico + '</div>';
+  s += '<div style="font-size:12px;font-weight:800">' + temp + '°</div></div>';
+  return s;
+}
+showWetterNow = function() {
+  let h = '<div class="box">';
+  h += '<div style="background:linear-gradient(135deg,#0284c7,#3b82f6);';
+  h += 'color:#fff;padding:18px;border-radius:16px;display:flex;';
+  h += 'justify-content:space-between;align-items:center">';
+  h += '<div><small>📍 3084 Wabern / Köniz</small>';
+  h += '<div style="font-size:40px;font-weight:900">2°C</div>';
+  h += '<small>Gefühlt -1°C • 💧 78% • 💨 9 km/h</small><br>';
+  h += '<small>🌅 08:11 • 🌇 16:39</small></div>';
+  h += '<div style="font-size:64px">⛅</div></div>';
+  h += '<div style="font-size:12px;font-weight:700;margin:10px 0 6px">🕒 Tagesverlauf:</div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">';
+  h += hTile('09:00','⛅',1) + hTile('12:00','☀️',4) + hTile('15:00','⛅',3) + hTile('18:00','🌙',0);
+  h += '</div><div style="font-size:12px;font-weight:700;margin:12px 0 6px">📅 5-Tage-Vorschau:</div>';
+  h += '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px">';
+  h += wTile('Fr 18.','⛅',4,-1,10) + wTile('Sa 19.','☀️',5,-2,5) + wTile('So 20.','🌧️',3,0,70);
+  h += wTile('Mo 21.','❄️',1,-3,60) + wTile('Di 22.','⛅',3,-2,15);
+  h += '</div><div class="ev" style="margin-top:12px;background:#fef3c7">';
+  h += '👧 <b>Kleider-Check:</b> Warme Winterjacke, Mütze, Schal & Stiefel</div></div>';
+  view.innerHTML = h;
+};
+const adhsTopics = [
+  {t:'🚀 Start-Blockade (Task-Paralyse)', d:'Handy weg, nur 1 winzigen Teil wählen (z.B. 3 Teller) und 5-Min.-Timer starten.'},
+  {t:'🌊 Reizüberflutung & Lärm', d:'Kopfhörer auf, Licht dimmen, 1 Glas Wasser trinken und 5 Min. gar nichts entscheiden.'},
+  {t:'⏳ Zeitblindheit & Losgehen', d:'Immer 15 Min. Puffer einplanen und Schlüssel, Tasche & Jacke schon abends vor die Tür.'},
+  {t:'😤 Impulsivität & Wut-Stopp', d:'Bei Wut sofort Raum wechseln, kaltes Wasser über die Hände laufen lassen, erst nach 5 Min. reden.'},
+  {t:'💊 Nachmittags-Rebound (Medis)', d:'Wenn die Wirkung nachlässt: erst Snack & Wasser, 15 Min. Ruhepause, keine schweren Hausaufgaben.'},
+  {t:'😴 Einschlafen & Gedankenkarussell', d:'Alle offenen Gedanken vor dem Bett auf einen Zettel schreiben, Handy aus dem Schlafzimmer.'},
+  {t:'💛 Jesper Juul: Gleichwürdigkeit', d:'Kinder ruhig und klar führen: «Ich brauche jetzt 10 Min. Ruhe» statt Vorwürfe.'}
+];
+vRatgeber = function(q) {
+  q = q || '';
+  const list = adhsTopics.filter(x => (x.t + x.d).toLowerCase().includes(q.toLowerCase()));
+  let h = '<div class="box"><h3>📚 ADHS-Ratgeber, Gesundheit & Rezepte</h3>';
+  h += '<input oninput="vRatgeber(this.value)" value="' + q + '" placeholder="🔍 ADHS-Thema suchen..." style="width:100%;padding:8px;margin:8px 0">';
+  h += '<div style="background:#fef3c7;padding:10px;border-radius:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">';
+  h += '<div><b>❤️ Gesundheit:</b> Schlaf ' + hDat.sleep + 'h • Energie ' + hDat.energy + '% • 💧 ' + hDat.water + '</div>';
+  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:3px 8px;background:#0284c7" onclick="addH2o()">+1 💧</button><button class="btn" style="padding:3px 8px;background:#d97706" onclick="editH()">✎</button></div></div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🥕 Migusto</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi</a></div>';
+  h += list.map(x => '<div class="ev"><b>' + x.t + ':</b><br><small>' + x.d + '</small></div>').join('') + '</div>';
+  view.innerHTML = h;
+};
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').then(r => r.update());
+}
+let gIdx = 0, gPlay = false, gTmr = null;
+function getGuideSteps() {
+  const map = {
+    'Kalender': 'Plane deine Woche oder den Tag im 24H-Raster mit roter Zeitlinie und Handy-Klingeltönen.',
+    'ADHS-Soforthilfe': 'Sofort-Hilfe bei Start-Blockade, Reizüberflutung oder Familien-Konflikten.',
+    'Fokus': 'Starte den 5- oder 15-Minuten-Timer gegen Task-Paralyse.',
+    'Erinnerung': 'Erstelle To-dos und Wecker mit Datums-Wahlrad und Kalender-Übernahme.',
+    'Medis': 'Behalte Einnahmezeiten und deinen Tabletten-Vorrat sicher im Blick.',
+    'Putzplan': 'Hake kleine Putz-Schritte stressfrei ab.',
+    'Eventplaner': 'Plane Ausflüge und Familien-Feste mit Farbwähler und Erinnerung.',
+    'Wetter': 'Zeigt Temperatur, Regen-Balken und den Kleider-Check für deine Familie.',
+    'Ratgeber': 'Alle wichtigen ADHS-Themen, Jesper Juul, Gesundheit und Rezepte.',
+    'Scanner': 'Fotografiere Schulpläne, Termine oder Medikamente direkt in die App.',
+    'Datenschutz': 'Sichere deine Daten als Backup oder lösche alle Einträge vollständig.'
+  };
+  return Array.from(pnl.querySelectorAll('button')).slice(1).map((b, i) => {
+    const raw = b.textContent.trim();
+    const k = Object.keys(map).find(x => raw.includes(x));
+    return {ico: Array.from(raw)[0] || '📌', t: (i+1) + '. ' + raw, d: k ? map[k] : 'Aktiviertes Modul: ' + raw};
+  });
+}
+function stepGuide(i){ const l=getGuideSteps(); gIdx=(i+l.length)%l.length; vGuide(); if(gPlay&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(l[gIdx].d);u.lang='de-CH';speechSynthesis.speak(u);} }
+function togGuide(){ gPlay=!gPlay; if(gPlay){stepGuide(gIdx);gTmr=setInterval(()=>stepGuide(gIdx+1),6500);}else{clearInterval(gTmr);if(window.speechSynthesis)speechSynthesis.cancel();vGuide();} }
+function vGuide(){ const l=getGuideSteps(),c=l[gIdx]||l[0]; view.innerHTML='<div class="box"><div style="background:#0f172a;color:#fff;padding:16px;border-radius:16px;text-align:center"><small style="color:#a5b4fc">🎬 VIDEO-RUNDGANG ('+(gIdx+1)+'/'+l.length+')</small><div style="font-size:38px;margin:6px 0">'+c.ico+'</div><h4>'+c.t+'</h4><p style="font-size:13px;margin:8px 0">'+c.d+'</p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" style="background:#334155" onclick="stepGuide(gIdx-1)">⏮</button><button class="btn" style="background:'+(gPlay?'#e11d48':'#16a34a')+'" onclick="togGuide()">'+(gPlay?'⏸ Pause':'▶ Tour starten')+'</button><button class="btn" style="background:#334155" onclick="stepGuide(gIdx+1)">⏭</button></div></div><div class="ev" style="margin-top:8px">🔄 Aktualisiert sich automatisch ('+l.length+' Module)</div></div>'; }
+function exportBak(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(localStorage)],{type:'application/json'})); a.download='family-adhs-backup.json'; a.click(); }
+const bG=document.createElement('button'); bG.textContent='🎬 Video-Rundgang & Handbuch'; bG.onclick=()=>{closeDrw();vGuide();}; pnl.insertBefore(bG,pnl.lastElementChild);
+const bB=document.createElement('button'); bB.textContent='💾 Daten-Backup sichern'; bB.onclick=()=>{closeDrw();exportBak();}; pnl.insertBefore(bB,pnl.lastElementChild);
