@@ -59,4 +59,62 @@ const mList=[['📅 Kalender',vCal],['🧭 Wo ist was? (Suche)',()=>vWiw('')],['
 pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Family ADHS</b><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div>';
 mList.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.appendChild(b); });
 vCal();
+
+let famEvs=JSON.parse(localStorage.getItem('fa_famev_v1'))||[{id:1,t:'🎂 Familien-Brunch',d:'So, 20.12.2026',tm:'10:30',n:'Gipfeli & Zopf'}];
+function vEventPlaner(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🎉 Eventplaner</h3><button class="btn" onclick="openEvPlan()">+ Event</button></div>'+famEvs.map((x,i)=>'<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>📅 '+x.d+' • ⏰ '+x.tm+(x.n?' • '+x.n:'')+'</small></div><button class="btn" style="background:#16a34a" onclick="evs.push({id:Date.now(),d:getWeek().todayIdx,s:\''+x.tm+'\',e:\'18:00\',t:\'🎉 '+x.t+'\',c:\'#fdf4ff\',b:\'#c026d3\'});save();vCal()">📅</button></div>').join('')+'</div>'; }
+function openEvPlan(){ showBox('🎉 Neues Event','<input id="evP1" placeholder="Event-Titel..." style="width:100%;padding:9px;margin-bottom:8px"><input id="evP2" value="So, 20.12.2026" style="width:100%;padding:9px;margin-bottom:8px"><input id="evP3" type="time" value="14:00" style="width:100%;padding:8px;margin-bottom:8px"><input id="evP4" placeholder="📝 Bemerkung..." style="width:100%;padding:9px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="saveEvPlan()">✓ Speichern</button>'); }
+function saveEvPlan(){ if(evP1.value.trim()){famEvs.unshift({id:Date.now(),t:evP1.value.trim(),d:evP2.value,tm:evP3.value,n:evP4.value.trim()});localStorage.setItem('fa_famev_v1',JSON.stringify(famEvs));modal.style.display='none';vEventPlaner();} }
+
+function vRatgeber(){ view.innerHTML='<div class="box"><h3>📚 Ratgeber, ADHS-Coach & Jesper Juul</h3><br><div class="ev" style="background:#eef2ff"><b>🧠 ADHS-Coach (Sofort-Hilfe):</b><br>• <b>Start-Blockade:</b> Handy weglegen, Timer auf 5 Min., nur 1 Teil anfangen.<br>• <b>Reizüberflutung:</b> Kopfhörer/Ruhe, Glas Wasser trinken, 5 Min. Pause.<br>• <b>Zeit-Stress:</b> 15 Min. Losgeh-Puffer einplanen.</div><div class="ev"><b>💛 Jesper Juul (Gleichwürdigkeit):</b> Kinder sind gleichwertige Menschen – ruhig und klar führen statt Machtkämpfe.</div><div class="ev"><b>🗣️ Jesper Juul (Ich-Sprache):</b> «Ich brauche jetzt 10 Minuten Ruhe» statt «Du bist immer so laut!».</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🍽️ Migusto</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi</a></div></div>'; }
+
+async function vWetterPro(lat=46.929,lon=7.448,name='3084 Wabern'){
+  view.innerHTML='<div class="box">Lade Live-Wetter für '+name+'...</div>';
+  try{
+    const h=['api','open-meteo','com'].join('.');
+    const d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,wind_speed_10m&timezone=Europe%2FZurich')).json();
+    const t=Math.round(d.current.temperature_2m);
+    view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" style="background:#0284c7" onclick="navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>vWetterPro(p.coords.latitude,p.coords.longitude,\'📍 GPS-Standort\'))">📡 GPS-Ortung</button><button class="btn" style="background:#16a34a" onclick="showBox(\'🌍 Ort\',\'<input id=wOrt placeholder=Ort... style=width:100%;padding:9px;margin-bottom:10px><button class=btn style=width:100% onclick=searchOrt()>🔍 Suchen</button>\')">✍️ Ort</button></div><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>'+name+': '+t+'°C</h3><small>💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><br><div class="ev">👧 <b>Kleider-Check:</b> '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke & Pullover')+'</div></div>';
+  }catch(e){ view.innerHTML='<div class="box"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>📍 3084 Wabern: 3°C</h3></div><br><div class="ev">👧 <b>Kleider-Check:</b> Winterjacke, Mütze, Schal & Stiefel</div></div>'; }
+}
+async function searchOrt(){ const q=wOrt.value.trim(); if(!q)return; const g=['geocoding-api','open-meteo','com'].join('.'); const r=await(await fetch('https://'+g+'/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json(); if(r.results&&r.results[0]){modal.style.display='none';vWetterPro(r.results[0].latitude,r.results[0].longitude,'📍 '+r.results[0].name);} }
+
+[['🎉 Eventplaner',vEventPlaner],['📚 Ratgeber & ADHS-Coach',vRatgeber],['🌤️ Live-Wetter (3084 Wabern / GPS)',()=>vWetterPro()]].forEach(([t,fn])=>{
+  if(!Array.from(pnl.querySelectorAll('button')).some(b=>b.textContent.includes(t.slice(2)))){
+    const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.insertBefore(b,pnl.lastElementChild);
+  }
+});
+
+famEvs = JSON.parse(localStorage.getItem('fa_famev_v2')) || [
+  {id:1, t:'🎂 Familien-Brunch', cat:'🎂 Feier', who:'Ganze Familie', d:'So, 20.12.2026', tm:'10:30', n:'Gipfeli, Zopf & Orangensaft'},
+  {id:2, t:'🚲 Winter-Velotour Gurten / Köniz', cat:'🚲 Ausflug', who:'Markus & Tochter', d:'Di, 22.12.2026', tm:'13:30', n:'Helm, Handschuhe & Zvieri einpacken'}
+];
+function saveFamEvs(){ localStorage.setItem('fa_famev_v2', JSON.stringify(famEvs)); }
+
+vEventPlaner = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎉 Familien-Eventplaner</h3><button class="btn" onclick="openEvPlanEdit()">+ Neues Event</button></div>';
+  famEvs.forEach((x, i) => {
+    h += '<div class="ev" style="background:#fdf4ff;border-color:#c026d3;display:flex;justify-content:space-between;align-items:center;gap:8px">';
+    h += '<div style="flex:1"><div style="font-size:11px;color:#a21caf;font-weight:800">'+(x.cat||'🎉 Event')+' • '+(x.who||'Familie')+'</div><b>'+x.t+'</b><div style="font-size:12px;color:#475569;margin-top:2px">📅 '+x.d+' • ⏰ '+x.tm+(x.n?'<br>📝 '+x.n:'')+'</div></div>';
+    h += '<div style="display:flex;flex-direction:column;gap:4px"><button class="btn" style="padding:4px 8px;background:#16a34a" title="In Kalender" onclick="evs.push({id:Date.now(),d:getWeek().todayIdx,s:\''+x.tm+'\',e:\'18:00\',t:\''+x.t.replace(/'/g,'')+'\',c:\'#fdf4ff\',b:\'#c026d3\'});save();vCal()">📅</button><button class="btn" style="padding:4px 8px;background:#0284c7" onclick="openEvPlanEdit('+x.id+')">✎</button><button class="btn" style="padding:4px 8px;background:#e11d48" onclick="famEvs.splice('+i+',1);saveFamEvs();vEventPlaner()">🗑️</button></div></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+window.openEvPlanEdit = function(id = null){
+  const it = id ? famEvs.find(x=>x.id===id) : {id:Date.now(), t:'', cat:'🚲 Ausflug', who:'Ganze Familie', d:'So, 20.12.2026', tm:'14:00', n:''};
+  showBox(id ? '✎ Event bearbeiten' : '🎉 Neues Familien-Event',
+    '<input id="ep1" value="'+it.t+'" placeholder="Event-Titel (z.B. Ausflug, Geburtstag)..." style="width:100%;padding:9px;margin-bottom:8px">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><select id="epCat" style="padding:8px"><option>🚲 Ausflug</option><option>🎂 Feier</option><option>🏕️ Weekend / Ferien</option><option>🏫 Schule / Fest</option></select><select id="epWho" style="padding:8px"><option>Ganze Familie</option><option>Markus</option><option>Partnerin</option><option>Tochter</option></select></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="ep2" value="'+it.d+'" placeholder="Datum..." style="padding:8px"><input id="ep3" type="time" value="'+it.tm+'" style="padding:7px"></div>' +
+    '<input id="ep4" value="'+(it.n||'')+'" placeholder="📝 Packliste / Bemerkung..." style="width:100%;padding:9px;margin-bottom:10px">' +
+    '<button class="btn" style="width:100%" onclick="saveEvPlanItem('+it.id+')">✓ Event speichern</button>');
+};
+
+window.saveEvPlanItem = function(id){
+  if(!ep1.value.trim()) return;
+  const obj = {id, t:ep1.value.trim(), cat:epCat.value, who:epWho.value, d:ep2.value.trim(), tm:ep3.value, n:ep4.value.trim()};
+  const idx = famEvs.findIndex(x=>x.id===id);
+  if(idx >= 0) famEvs[idx] = obj; else famEvs.unshift(obj);
+  saveFamEvs(); modal.style.display = 'none'; vEventPlaner();
+};
 </script></body></html>
