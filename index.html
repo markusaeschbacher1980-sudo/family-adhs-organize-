@@ -343,7 +343,7 @@ vCal = function(){
   mHdr.textContent = w.month + ' ▾'; dHdr.textContent = String(w.todayNum);
 
   let h = '<div style="background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px;gap:6px">';
-  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='week'?'#fff':'#0f172a')+'" onclick="calViewMode=\'week\';vCal()">📅 Woche</button><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='day'?'#fff':'#0f172a')+'" onclick="calViewMode=\'day\';vCal()">1️⃣ Tag</button></div>';
+  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='week'?'#fff':'#0f172a')+'" onclick="calViewMode=\'week\';vCal()">📅 Wochenansicht</button><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='day'?'#fff':'#0f172a')+'" onclick="calViewMode=\'day\';vCal()">1️⃣ Tagesansicht</button></div>';
   h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.max(1,selDay-1);}else{kOff=Math.max(0,kOff-1);}vCal()">◀</button><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.min(31,selDay+1);}else{kOff=Math.min(4,kOff+1);}vCal()">▶</button></div></div>';
 
   h += '<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
@@ -482,6 +482,138 @@ window.saveRemPro = function(idx){
   localStorage.setItem('fa_remlist_v1', JSON.stringify(rems));
   if(rToCal.checked){ const wd=(new Date(Number(rdY.value),Number(rdM.value)-1,Number(rdD.value)).getDay()+6)%7; evs.push({id:Date.now(),d:wd,iso:rRep.value==='once'?iso:null,s:time,e:String(Math.min(Number(rH.value)+1,23)).padStart(2,'0')+':'+rM.value,t:'⏰ '+obj.t,note:obj.note,c:obj.col+'22',b:obj.col,tone:obj.tone}); save(); }
   modal.style.display = 'none'; vRem();
+};
+vCal();
+function wIco(c){ return c===0?'☀️':(c<=3?'⛅':(c<=48?'🌫️':(c<=67?'🌧️':(c<=77?'❄️':'🌦️')))); }
+vWetterPro = async function(lat=46.929, lon=7.448, name='3084 Wabern / Köniz'){
+  view.innerHTML='<div class="box">Lade Wetterbericht für '+name+'...</div>';
+  try{
+    const h=['api','open-meteo','com'].join('.');
+    const d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FZurich')).json();
+    const t=Math.round(d.current.temperature_2m), fl=Math.round(d.current.apparent_temperature), ico=wIco(d.current.weather_code);
+    let daysH='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px">';
+    for(let i=0;i<5;i++){ const dt=d.daily.time[i].slice(8,10)+'.'+d.daily.time[i].slice(5,7)+'.'; daysH+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center"><div style="font-size:11px;font-weight:700;color:#64748b">'+dt+'</div><div style="font-size:22px;margin:4px 0">'+wIco(d.daily.weather_code[i])+'</div><div style="font-size:12px;font-weight:800">'+Math.round(d.daily.temperature_2m_max[i])+'° <span style="color:#94a3b8">'+Math.round(d.daily.temperature_2m_min[i])+'°</span></div><div style="font-size:10px;color:#0284c7">💧'+d.daily.precipitation_probability_max[i]+'%</div></div>'; }
+    daysH+='</div>';
+    view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" style="flex:1;background:#0284c7" onclick="navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>vWetterPro(p.coords.latitude,p.coords.longitude,\'📍 GPS-Standort\'))">📡 GPS-Ortung</button><button class="btn" style="flex:1;background:#16a34a" onclick="showBox(\'🌍 Ort wählen\',\'<input id=wOrt placeholder=z.B. Bern, Thun, Grindelwald... style=width:100%;padding:9px;margin-bottom:10px><button class=btn style=width:100% onclick=searchOrt()>🔍 Wetter laden</button>\')">✍️ Ort suchen</button></div><div style="background:linear-gradient(135deg,#0284c7,#3b82f6);color:#fff;padding:18px;border-radius:18px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;opacity:.9">'+name+'</div><div style="font-size:40px;font-weight:900;line-height:1.1">'+t+'°C</div><div style="font-size:12px;margin-top:4px">Gefühlt '+fl+'°C • 💨 '+Math.round(d.current.wind_speed_10m)+' km/h</div></div><div style="font-size:56px">'+ico+'</div></div>'+daysH+'<div class="ev" style="margin-top:12px;background:#fef3c7;border-color:#d97706">👧 <b>Kleider-Check:</b> '+(t<=4?'Warme Winterjacke, Mütze, Schal & gefütterte Stiefel':'Übergangsjacke, Pullover & Regen-Check')+'</div></div>';
+  }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline. <button class="btn" onclick="vWetterPro()">🔄 Neu laden</button></div>'; }
+};
+vRem = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
+  rems.forEach((x, i) => {
+    const col = x.col || '#4f46e5';
+    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
+    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
+    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+window.openRemEx = function(idx = null){
+  const it = idx !== null ? rems[idx] : {t:'', iso:'2026-12-18', time:'08:30', rep:'once', col:'#4f46e5', tone:'marimba', note:''};
+  const [hh, mm] = (it.time || '08:30').split(':');
+  showBox(idx !== null ? '✎ Erinnerung bearbeiten' : '+ Neue Erinnerung / To-do',
+    '<input id="rT" value="'+it.t+'" placeholder="Erinnerung / To-do..." style="width:100%;padding:9px;margin-bottom:6px">' +
+    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('rd', it.iso || '2026-12-18')+'</div>' +
+    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Wecker-Zeit</small><br>'+wh('rH',23,hh)+':'+wh('rM',55,mm,5)+'</div><div style="display:flex;flex-direction:column;justify-content:center;gap:4px"><select id="rRep" style="padding:6px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="rCol" type="color" value="'+(it.col||'#4f46e5')+'" style="width:100%;height:32px;border:none"></div></div>' +
+    toneSelectHtml('rTn', it.tone || 'marimba') +
+    '<input id="rN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
+    '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:8px"><input id="rToCal" type="checkbox" checked> 📅 Auch im 24H-Kalender anzeigen</label>' +
+    '<button class="btn" style="width:100%" onclick="saveRemPro('+idx+')">✓ Speichern</button>');
+};
+
+window.saveRemPro = function(idx){
+  if(!rT.value.trim()) return;
+  const iso = rdY.value+'-'+rdM.value+'-'+rdD.value, time = rH.value+':'+rM.value;
+  const obj = {t:rT.value.trim(), iso, dateStr:rdD.value+'.'+rdM.value+'.'+rdY.value, time, rep:rRep.value, col:rCol.value, tone:rTn.value, note:rN.value.trim(), ok:false};
+  if(idx !== null) rems[idx] = obj; else rems.unshift(obj);
+  localStorage.setItem('fa_remlist_v1', JSON.stringify(rems));
+  if(rToCal.checked){ const wd=(new Date(Number(rdY.value),Number(rdM.value)-1,Number(rdD.value)).getDay()+6)%7; evs.push({id:Date.now(),d:wd,iso:rRep.value==='once'?iso:null,s:time,e:String(Math.min(Number(rH.value)+1,23)).padStart(2,'0')+':'+rM.value,t:'⏰ '+obj.t,note:obj.note,c:obj.col+'22',b:obj.col,tone:obj.tone}); save(); }
+  modal.style.display = 'none'; vRem();
+};
+vCal();
+window.openUniversalCard = function(cfg){
+  const [sh,sm]=(cfg.s||'08:30').split(':'), [eh,em]=(cfg.e||'09:30').split(':');
+  showBox(cfg.title,
+    '<input id="uT" value="'+(cfg.t||'')+'" placeholder="'+(cfg.ph||'Titel...')+'" style="width:100%;padding:9px;margin-bottom:8px;font-size:15px">' +
+    '<div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('ud', cfg.iso||'2026-12-18')+'</div>' +
+    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px"><div><small>Start</small><br>'+wh('uSH',23,sh)+':'+wh('uSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('uEH',23,eh)+':'+wh('uEM',55,em,5)+'</div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px"><select id="uRep" style="padding:8px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="uCol" type="color" value="'+(cfg.col||'#4f46e5')+'" style="width:46px;height:38px;border:none"></div>' +
+    toneSelectHtml('uTn', cfg.tone||'marimba') +
+    '<input id="uN" value="'+(cfg.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:9px;margin-bottom:10px">' +
+    '<button class="btn" style="width:100%;padding:10px" onclick="saveUniversalCard(\''+cfg.kind+'\','+(cfg.idx!==undefined&&cfg.idx!==null?cfg.idx:'null')+')">✓ Speichern</button>');
+};
+
+window.saveUniversalCard = function(kind, idx){
+  if(!uT.value.trim()) return;
+  const iso=udY.value+'-'+udM.value+'-'+udD.value, s=uSH.value+':'+uSM.value, e=uEH.value+':'+uEM.value;
+  const dStr=udD.value+'.'+udM.value+'.'+udY.value, wd=(new Date(Number(udY.value),Number(udM.value)-1,Number(udD.value)).getDay()+6)%7;
+  const item={t:uT.value.trim(), iso, dateStr:dStr, d:dStr, time:s, tm:s, s, e, rep:uRep.value, col:uCol.value, tone:uTn.value, note:uN.value.trim(), n:uN.value.trim(), ok:false};
+  if(kind==='rem'){ if(idx!==null)rems[idx]=item; else rems.unshift(item); localStorage.setItem('fa_remlist_v1',JSON.stringify(rems)); }
+  if(kind==='plan'){ if(idx!==null)famEvs[idx]={...famEvs[idx],...item}; else famEvs.unshift({id:Date.now(),...item}); saveFamEvs(); }
+  if(kind==='medi'){ if(idx!==null)meds[idx]={...meds[idx],n:item.t,t:s,col:item.col,tone:item.tone,note:item.note}; else meds.push({n:item.t,t:s,s:30,col:item.col,tone:item.tone,note:item.note}); localStorage.setItem('fa_meds_v1',JSON.stringify(meds)); }
+  if(kind==='putz'){ putz.push({r:item.t,t:item.note||'Aufgabe',time:s,col:item.col,tone:item.tone,ok:false}); localStorage.setItem('fa_pt_c1',JSON.stringify(putz)); }
+  const ico = kind==='rem'?'⏰ ':kind==='plan'?'🎉 ':kind==='medi'?'💊 ':'✨ ';
+  evs.push({id:Date.now(), d:wd, iso:uRep.value==='once'?iso:null, s, e, t:ico+item.t, note:item.note, c:item.col+'22', b:item.col, tone:item.tone});
+  save(); modal.style.display='none';
+  if(kind==='rem') vRem(); else if(kind==='plan') vEventPlaner(); else if(kind==='medi') vMedis(); else vPutz();
+};
+
+openRemEx = function(idx=null){ const x=idx!==null?rems[idx]:{}; openUniversalCard({kind:'rem', idx, title:idx!==null?'✎ Erinnerung bearbeiten':'+ Neue Erinnerung', ph:'Erinnerung / To-do...', t:x.t, iso:x.iso, s:x.time||'08:30', e:x.e||'09:00', col:x.col||'#4f46e5', tone:x.tone, note:x.note}); };
+openEvPlanEdit = function(id=null){ const idx=id?famEvs.findIndex(x=>x.id===id):null, x=idx!==null&&idx>=0?famEvs[idx]:{}; openUniversalCard({kind:'plan', idx:idx>=0?idx:null, title:id?'✎ Event bearbeiten':'+ Neues Event', ph:'Event-Titel...', t:x.t, iso:x.iso, s:x.tm||'14:00', e:x.e||'17:00', col:x.col||'#c026d3', tone:x.tone, note:x.n}); };
+openMediC = function(){ openUniversalCard({kind:'medi', title:'+ Neues Medikament', ph:'Medikament & Dosierung...', s:'08:00', e:'08:15', col:'#d97706'}); };
+openPutzC = function(){ openUniversalCard({kind:'putz', title:'+ Neuer Putz-Schritt', ph:'Raum & Aufgabe...', s:'09:00', e:'10:00', col:'#16a34a'}); };
+vCal();
+vCal = function(){
+  const w = getWeek(), mob = window.innerWidth <= 820;
+  const selObj = w.days.find(x => Number(x.n) === selDay) || w.days[w.todayIdx];
+  const vis = calViewMode === 'day' ? [selObj] : (mob ? w.days.slice(kOff, kOff + 3) : w.days);
+  const now = new Date(), nowTop = (now.getHours() + now.getMinutes()/60) * 46;
+  mHdr.textContent = w.month + ' ▾'; dHdr.textContent = String(w.todayNum);
+
+  let h = '<div style="background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px;gap:6px">';
+  h += '<div style="display:flex;gap:5px"><button class="btn" style="padding:5px 11px;background:'+(calViewMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='week'?'#fff':'#0f172a')+'" onclick="calViewMode=\'week\';vCal()">📅 Wochenansichtnansicht</button><button class="btn" style="padding:5px 11px;background:'+(calViewMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='day'?'#fff':'#0f172a')+'" onclick="calViewMode=\'day\';vCal()">1️⃣ Tagesansichtesansicht</button></div>';
+  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:5px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.max(1,selDay-1);}else{kOff=Math.max(0,kOff-1);}vCal()">◀</button><button class="btn" style="padding:5px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.min(31,selDay+1);}else{kOff=Math.min(4,kOff+1);}vCal()">▶</button></div></div>';
+
+  h += '<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
+  vis.forEach(d => { const act = Number(d.n) === selDay; h += '<div onclick="selDay='+Number(d.n)+';vCal()" style="text-align:center;cursor:pointer"><div style="font-size:11px;font-weight:600;color:'+(act?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(act?'#4f46e5':'transparent')+';color:'+(act?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; });
+  h += '</div><div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>';
+  for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>';
+  h += '</div>';
+  vis.forEach(d => {
+    const iso = '2026-12-' + String(d.n).padStart(2,'0');
+    h += '<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
+    for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openEvModal(null,'+d.i+','+hr+')"></div>';
+    if(Number(d.n) === now.getDate()) h += '<div style="position:absolute;left:0;right:0;top:'+nowTop+'px;border-top:2px solid #e11d48;z-index:20;pointer-events:none"><span style="background:#e11d48;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;position:relative;top:-9px">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</span></div>';
+    evs.filter(x => x.iso ? x.iso === iso : x.d === d.i).forEach(x => { const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h += '<div onclick="openEvModal('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; });
+    h += '</div>';
+  });
+  view.innerHTML = h + '</div></div>';
+};
+vRem = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
+  rems.forEach((x, i) => {
+    const col = x.col || '#4f46e5';
+    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
+    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
+    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+vMedis = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediC()">+ Medi</button></div>';
+  meds.forEach((m, i) => {
+    h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+m.n+'</b> ('+m.t+' Uhr)<br><small>Vorrat: '+m.s+' Stk.'+(m.note?' • 📝 '+m.note:'')+'</small></div><button class="btn" style="background:#16a34a" onclick="if(meds['+i+'].s>0)meds['+i+'].s--;localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()">✓</button></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+vPutz = function(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>✨ Putzplan</h3><button class="btn" onclick="openPutzC()">+ Schritt</button></div>';
+  putz.forEach((p, i) => {
+    h += '<div class="ev"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putz));vPutz()"><div><b>'+p.r+'</b>'+(p.time?' ('+p.time+' Uhr)':'')+(p.t?' – '+p.t:'')+'</div></label></div>';
+  });
+  view.innerHTML = h + '</div>';
 };
 vCal();
 </script></body></html>
