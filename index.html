@@ -1,739 +1,386 @@
-<!DOCTYPE html><html lang="de-CH"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>Family ADHS – Markus Aeschbacher</title>
-<style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#fff;color:#0f172a;padding-bottom:76px;overflow-x:hidden}
-#top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:80}
-#drw{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:none}
-#pnl{width:275px;max-width:82vw;height:100%;background:#fff;padding:16px;overflow-y:auto}
-#pnl button{width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;padding:10px 11px;border-radius:12px;margin-bottom:6px;font-weight:700;font-size:13px;cursor:pointer;color:#0f172a}
-.main{padding:10px;max-width:960px;margin:0 auto}
-.box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}
-.btn{background:#4f46e5;color:#fff;border:none;padding:8px 13px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;min-height:38px}
-.ev{background:#f8fafc;border-left:4px solid #4f46e5;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:7px;font-weight:600}
-#dock{position:fixed;bottom:0;left:0;right:0;height:64px;background:rgba(255,255,255,.96);border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;align-items:center;z-index:90}
-#dock button{background:none;border:none;font-size:10px;font-weight:800;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-#fab{position:fixed;right:18px;bottom:78px;width:54px;height:54px;border-radius:50%;background:#4f46e5;color:#fff;border:none;font-size:28px;box-shadow:0 6px 18px rgba(79,70,229,.4);cursor:pointer;z-index:85}
-input,select,textarea{font-size:16px;border:1px solid #cbd5e1;border-radius:10px}
-</style></head><body>
-<div id="top"><div style="display:flex;align-items:center;gap:12px"><button onclick="drw.style.display='block'" style="background:none;border:none;font-size:22px;cursor:pointer">☰</button><button id="mHdr" onclick="toggleMini()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:4px 10px;font-size:17px;font-weight:800;cursor:pointer">Dezember ▾</button></div><div style="display:flex;gap:12px;align-items:center"><button onclick="vWiw('')" style="background:none;border:none;font-size:17px">🧭</button><button id="dHdr" onclick="goToday()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;padding:3px 8px;font-weight:800">17</button></div></div>
-<div id="miniDrop" style="display:none;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:12px;text-align:center"></div>
-<div id="drw" onclick="if(event.target===this)this.style.display='none'"><div id="pnl"></div></div>
-<div id="view" class="main"></div>
-<button id="fab" onclick="openEvModal()">+</button>
-<div id="dock"><button onclick="vCal()">📅<span>Kalender</span></button><button onclick="vPutz()">✨<span>Putzplan</span></button><button onclick="vRem()">⏰<span>Erinnerung</span></button><button onclick="vMedis()">💊<span>Medis</span></button><button onclick="drw.style.display='block'">☰<span>Mehr</span></button></div>
-<div style="text-align:center;font-size:10px;color:#64748b;padding:8px">© 2026 Markus Aeschbacher • Alpenstrasse 30, 3084 Wabern • Alle Rechte vorbehalten</div><script>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta http-equiv="refresh" content="0; url=https://docs.github.com/pages" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link type="text/css" href="/css/pages.css" media="all" rel="stylesheet">
+
+    <!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>GitHub Pages | Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="GitHub Pages" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<meta property="og:description" content="Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live." />
+<link rel="canonical" href="https://pages.github.com/" />
+<meta property="og:url" content="https://pages.github.com/" />
+<meta property="og:site_name" content="GitHub Pages" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="GitHub Pages" />
+<meta name="twitter:site" content="@github" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"Websites for you and your projects, hosted directly from your GitHub repository. Just edit, push, and your changes are live.","headline":"GitHub Pages","name":"GitHub Pages","url":"https://pages.github.com/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  </head>
+
+  <body class="home ">
+
+
+<section id="hero-spot" class="hero-spot">
+    <a href="/"><img src="/images/logo.svg" alt="GitHub Pages" class="logo" /></a>
+
+    <h1>Websites for you and your projects.</h1>
+    <h2>Hosted directly from your <a href="https://github.com">GitHub repository</a>. Just edit, push, and your changes are live.</h2>
+
+    <a href="https://help.github.com/pages/" class="help-link">Pages Help</a>
+
+    <div id="slideshow">
+      <img src="/images/slideshow/bootstrap.png" alt="Bootstrap" class="slide active" width="893" />
+    </div>
+</section>
+
+<section id="tutorial" class="tutorial">
+  <h1>Ready to get started? Build your own site from scratch or generate one for your project.</h1>
+  <h2>You get one site per GitHub account and organization, <br />and unlimited project sites. Let‘s get started.</h2>
+
+  <ul class="tabs">
+    <li><a href="#user-site" class="selected">User or organization site</a></li>
+    <li><a href="#project-site">Project site</a></li>
+  </ul>
+
+  <!-- ### Start of tutorials -->
+  <ul id="user-site" class="tutorial-list wrapper active">
+    <li id="create-repo-step" class="image-right">
+      <h4>Create a repository</h4>
+      <p>Head over to <a href="https://github.com">GitHub</a> and <a data-proofer-ignore="true" href="https://github.com/new">create a new public repository</a> named <em>username</em>.github.io, where <em>username</em> is your username (or organization name) on GitHub.</p>
+
+      <p class="details">If the first part of the repository doesn’t exactly match your username, it won’t work, so make sure to get it right.</p>
+    </li>
+
+    <li class="question">
+      <h4>What git client are you using?</h4>
+      <ul class="tabs">
+        <li><a id="option-terminal" href="#terminal-step-1" class="selected">A terminal</a></li>
+        <li><a id="option-desktop" href="#setup-in-desktop">GitHub Desktop</a></li>
+        <li><a id="option-newuser" href="#new-user-step-1">I don't know</a></li>
+      </ul>
+    </li>
+
+    <li id="new-user-step-1" class="option-newuser">
+      <h4>Download GitHub Desktop</h4>
+      <p>GitHub Desktop is a great way to use Git and GitHub on macOS and Windows.</p>
+
+      <a class="desktop-download" href="https://desktop.github.com"><span class="icon"></span>Download GitHub Desktop</a>
+
+      <img src="images/dashboard@2x.png" width="1054" alt="GitHub Desktop screenshot" class="full-size" />
+    </li>
+
+    <li id="terminal-step-1" class="option-terminal">
+      <h4>Clone the repository</h4>
+      <p>Go to the folder where you want to store your project, and clone the new repository:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>git clone https://github.com/<em>username</em>/<em>username</em>.github.io</p>
+        </div>
+      </div>
+    </li>
+
+    <li id="setup-in-desktop" class="option-desktop image-right">
+      <h4>Clone the repository</h4>
+      <p>Click the "Set up in Desktop" button. When the GitHub desktop app opens, save the project.</p>
+
+      <p class="details">If the app doesn't open, launch it and clone the repository from the app.</p>
+    </li>
+
+    <li id="setup-in-desktop" class="option-newuser image-right">
+      <h4>Clone the repository</h4>
+      <p>After finishing the installation, head back to GitHub.com and refresh the page. Click the "Set up in Desktop" button. When the GitHub desktop app opens, save the project.</p>
+
+      <p class="details">If the app doesn't open, launch it and clone the repository from the app.</p>
+    </li>
+
+    <li class="option-terminal">
+      <h4>Hello World</h4>
+      <p>Enter the project folder and add an index.html file:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>cd <em>username</em>.github.io</p>
+          <p><span class="path">~</span><span class="prompt">$</span>echo "Hello World" > index.html</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="option-desktop option-newuser">
+      <h4>Create an index file</h4>
+      <p>Grab your favorite text editor and add an index.html file to your project:</p>
+
+      <div class="terminal">
+        <div class="header">index.html</div>
+        <code class="shell">
+          <pre>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+&lt;h1&gt;Hello World&lt;/h1&gt;
+&lt;p&gt;I'm hosted with GitHub Pages.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </code>
+    </li>
+
+    <li class="option-terminal">
+      <h4>Push it</h4>
+      <p>Add, commit, and push your changes:</p>
+
+      <div class="terminal">
+        <div class="header"></div>
+        <div class="shell">
+          <p><span class="path">~</span><span class="prompt">$</span>git add --all</p>
+          <p><span class="path">~</span><span class="prompt">$</span>git commit -m "Initial commit"</p>
+          <p><span class="path">~</span><span class="prompt">$</span>git push -u origin main</p>
+        </div>
+      </div>
+    </li>
+
+    <li class="option-desktop option-newuser">
+      <h4>Commit &amp; publish</h4>
+
+      <p>Enter the repository, commit your changes, and press the publish button.</p>
+
+      <img src="images/desktop-demo@2x.gif" width="841" alt="Demonstration of steps required to create the initial commit and publish the repository in GitHub Desktop" class="macos-drop-shadow" />
+    </li>
+
+    <li class="option-all">
+      <h4>…and you're done!</h4>
+      <p>Fire up a browser and go to <strong>https://<em>username</em>.github.io</strong>.</p>
+      <div class="hero-octicon">
+        <span class="mega-octicon octicon-check"></span>
+      </div>
+    </li>
+  </ul>
+  <!-- End of user site tutorial -->
+
+  <!-- Project Site tutorial -->
+  <ul id="project-site" class="tutorial-list wrapper">
+    <li class="question">
+      <h4>Use a theme, or start from scratch?</h4>
+      <p>You have the option to start with one of the pre-built themes,
+        <br>or to create a site from scratch.
+      <ul class="tabs">
+        <li><a id="option-generate" href="#generate-step-1" class="selected">Choose a theme</a></li>
+        <li><a id="option-vanilla" href="#vanilla-step-1">Start from scratch</a></li>
+      </ul>
+    </li>
+
+    <li id="generate-step-1" class="option-generate">
+      <h4>Repository Settings</h4>
+      <p>Head over to <a href="https://github.com/">GitHub.com</a> and create a new repository, or go to an existing one.
+        <br><strong>Click on the Settings tab</strong>.</p>
+
+      <img src="images/repo-settings@2x.png" width="720" alt="Settings for a repository" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Theme chooser</h4>
+      <p>Scroll down to the <strong>GitHub Pages</strong> section. Press <strong>Choose a theme</strong>.</p>
+      <img src="images/launch-theme-chooser@2x.png" width="720" alt="Automatic Generator button on GitHub.com, Settings" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Pick a theme</h4>
+      <p>Choose one of the themes from the carousel at the top.
+      <br>When you're done, click <strong>Select theme</strong> on the right.</p>
+
+      <img src="images/theme-chooser@2x.png" class="full-size" width="720" alt="Choose layout" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Edit content</h4>
+      <p>Use the editor to add content to your site.</p>
+      <img class="full-size" src="images/code-editor@2x.png" width="720" alt="Add content to your GitHub Pages site" />
+    </li>
+
+    <li class="option-generate">
+      <h4>Commit</h4>
+      <p>Enter a commit comment and click on <strong>Commit changes</strong> below the editor.</p>
+      <img class="full-size" src="images/commit-edits@2x.png" width="720" alt="Commit Markdown content to your repository" />
+    </li>
+
+    <!-- Start of vanilla sub tutorial -->
+    <li id="vanilla-step-1" class="option-vanilla">
+      <h4>Create an index file</h4>
+      <p>Head over to <a href="https://github.com/">GitHub.com</a> and <a data-proofer-ignore="true" href="https://github.com/new">create a new repository</a>, or go to an existing one.
+      <br />Click on the <strong>Create new file</strong> button.</p>
+
+      <img src="images/new-create-file@2x.png" width="720" alt="Create a file in your repository" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Hello World</h4>
+      <p>Name the file <code>index.html</code> and type some HTML content into the editor.</p>
+
+      <img src="images/new-index-html@2x.png" width="720" alt="Hello World on GitHub.com" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Commit the file</h4>
+      <p>Scroll to the bottom of the page, write a commit message, and commit the new file.</p>
+
+      <img src="images/new-commit-file@2x.png" width="720" alt="Commit the file" />
+    </li>
+
+    <li class="option-vanilla">
+      <h4>Repository Settings</h4>
+      <p><strong>Click on the Settings tab</strong> and scroll down to the GitHub Pages section.
+      <br />Then select the <strong>main branch</strong> source and click on the <strong>Save</strong> button.</p>
+
+      <img src="images/source-setting@2x.png" width="720" alt="GitHub Pages Source Setting" />
+    </li>
+
+    <li class="option-all">
+      <h4>…and you're done!</h4>
+      <p>Fire up a browser and go to <strong>http://<em>username</em>.github.io/<em>repository</em></strong>.</p>
+      <div class="hero-octicon">
+        <span class="mega-octicon octicon-check"></span>
+      </div>
+    </li>
+  </ul>
+
+</section>
+<!-- End of tutorial section -->
+
+<section id="next-steps">
+  <h1>Now that you’re up and running, here are a few things you should know.</h1>
+
+  <ul class="next-steps wrapper">
+    <li class="jekyll">
+      <a class="hero-octicon" href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll">
+        <span class="mega-octicon octicon-pencil"></span>
+      </a>
+      <h4><a href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll">Blogging with Jekyll</a></h4>
+      <p>Using <a href="https://jekyllrb.com">Jekyll</a>, you can blog using beautiful Markdown syntax, and without having to deal with any databases. <a href="https://jekyllrb.com/docs/">Learn how to set up Jekyll</a>.</p>
+    </li>
+    <li class="custom-urls">
+      <a class="hero-octicon" href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">
+        <span class="mega-octicon octicon-link"></span>
+      </a>
+      <h4><a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">Custom URLs</a></h4>
+      <p>Want to use your own custom domain for a GitHub Pages site? Just create a file named CNAME  and include your URL. <a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site">Read more</a>.</p>
+    </li>
+    <li class="guides">
+      <a class="hero-octicon" href="https://docs.github.com/pages">
+        <span class="mega-octicon octicon-book"></span>
+      </a>
+      <h4><a href="https://docs.github.com/pages">Guides</a></h4>
+      <p>Learn how to create custom 404 pages, use submodules, and <a href="https://docs.github.com/pages">learn more about GitHub Pages</a>.</p>
+    </li>
+  </ul>
+</section>
+
+<script src="/js/jquery.js"></script>
+<script>window.slides = {"bootstrap":"Bootstrap","yeoman":"Yeoman","facebookdesign":"Facebook Design","foundation":"Foundation","ghtraining":"GitHub Training","adobeos":"Adobe Open Source","jekyllrb":"Jekyll","electron":"Electron","semanticui":"Semantic UI","microsoft":"Microsoft on GitHub"}</script>
+<script src="/js/application.js"></script>
+
+
+<footer class="page-footer">
+  <ul class="site-footer-links right">
+    <li><a href="https://www.githubstatus.com/">Status</a></li>
+    <li><a href="https://docs.github.com/rest">API</a></li>
+    <li><a href="https://training.github.com">Training</a></li>
+    <li><a href="https://shop.github.com">Shop</a></li>
+    <li><a href="https://github.blog">Blog</a></li>
+    <li><a href="https://github.com/about">About</a></li>
+  </ul>
+
+  <a href="/">
+    <span class="mega-octicon octicon-mark-github"></span>
+  </a>
+
+  <ul class="site-footer-links">
+    <li>&copy; 2025 <span>GitHub</span>, Inc.</li>
+    <li><a href="https://docs.github.com/en/github/site-policy/github-terms-of-service">Terms</a></li>
+    <li><a href="https://docs.github.com/en/github/site-policy/github-privacy-statement">Privacy</a></li>
+    <li><a href="https://github.com/security">Security</a></li>
+    <li><a href="https://support.github.com">Contact</a></li>
+  </ul>
+</footer>
+
+</body>
+</html>
+
 const OWNER='© 2026 Markus Aeschbacher • Alpenstrasse 30, 3084 Wabern • Alle Rechte vorbehalten';
 let evs=JSON.parse(localStorage.getItem('fa_evs_v1'))||[{id:1,d:1,s:'09:00',e:'18:00',t:'VELOPLUS+ Clinic Normal',c:'#fee2e2',b:'#e11d48'},{id:2,d:3,s:'08:00',e:'17:00',t:'🌴 Ferien',c:'#dcfce7',b:'#16a34a'}];
-const seenE=new Set(); evs=evs.filter(x=>{const k=x.d+'_'+x.s+'_'+x.t;if(seenE.has(k))return false;seenE.add(k);return true;});
 function save(){ localStorage.setItem('fa_evs_v1',JSON.stringify(evs)); }
-function showBox(title,html){ let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:250;padding:16px'})); m.style.display='flex'; m.innerHTML='<div class="box" style="max-width:420px;width:100%;border-radius:20px;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>'+title+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;cursor:pointer">✕</button></div>'+html+'</div>'; }
-function getWeek(){ const now=new Date(),mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); const mNames=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']; const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return {l,n:String(d.getDate()),i,isT:d.toDateString()===now.toDateString()}; }); return {month:mNames[now.getMonth()],year:now.getFullYear(),todayNum:now.getDate(),todayIdx:(now.getDay()+6)%7,days}; }
-let kOff=Math.max(0,Math.min(4,getWeek().todayIdx-1)), selDay=getWeek().todayNum;
+function showBox(title,html){ let m=document.getElementById('modal')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'modal',style:'position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:250;padding:16px'})); m.style.display='flex'; m.innerHTML='<div class="box" style="max-width:420px;width:100%;border-radius:18px"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>'+title+'</b><button onclick="modal.style.display=\'none\'" style="border:none;background:#f1f5f9;border-radius:50%;width:26px;height:26px">✕</button></div>'+html+'</div>'; }
+function getWeek(){ const now=new Date(),mon=new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); const mNames=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']; const days=['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return {l,n:String(d.getDate()),i}; }); return {month:mNames[now.getMonth()],year:now.getFullYear(),todayNum:now.getDate(),todayIdx:(now.getDay()+6)%7,days}; }
+let kOff=Math.max(0,Math.min(4,getWeek().todayIdx-1)), selDay=getWeek().todayNum, calMode='week';
 function goToday(){ const w=getWeek(); selDay=w.todayNum; kOff=Math.max(0,Math.min(4,w.todayIdx-1)); vCal(); }
-function toggleMini(){ if(miniDrop.style.display==='block'){miniDrop.style.display='none';return;} const w=getWeek(),now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(); let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<b style="font-size:11px;color:#64748b">'+d+'</b>').join(''); for(let i=0;i<first;i++) g+='<div></div>'; for(let d=1;d<=days;d++){ const wd=(new Date(y,m,d).getDay()+6)%7; g+='<button type="button" onclick="selDay='+d+';kOff=Math.max(0,Math.min(4,'+wd+'-1));miniDrop.style.display=\'none\';vCal()" style="border:none;padding:6px;border-radius:50%;font-weight:800;cursor:pointer;background:'+(d===selDay?'#4f46e5':(m===11&&d>=19?'#dcfce7':'#fff'))+';color:'+(d===selDay?'#fff':'#0f172a')+'">'+d+'</button>'; } miniDrop.innerHTML='<div style="max-width:330px;margin:0 auto"><b>'+w.month+' '+y+' (Tag wählen)</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px">'+g+'</div></div>'; miniDrop.style.display='block'; }
-function vCal(){ const w=getWeek(),mob=window.innerWidth<=820,vis=mob?w.days.slice(kOff,kOff+3):w.days; mHdr.textContent=w.month+' ▾'; dHdr.textContent=String(w.todayNum); let h='<div style="background:#fff">'; if(mob) h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px"><button class="btn" style="padding:4px 12px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.max(0,kOff-1);vCal()">◀</button><small style="font-weight:700">Heute: '+w.days[w.todayIdx].l+', '+w.todayNum+'. '+w.month+'</small><button class="btn" style="padding:4px 12px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.min(4,kOff+1);vCal()">▶</button></div>'; h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>'; vis.forEach(d=>{ const act=Number(d.n)===selDay; h+='<div style="text-align:center"><div style="font-size:11px;font-weight:600;color:'+(act?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(act?'#4f46e5':'transparent')+';color:'+(act?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; }); h+='</div><div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>'; for(let hr=0;hr<=23;hr++) h+='<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>'; h+='</div>'; vis.forEach(d=>{ h+='<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">'; for(let hr=0;hr<=23;hr++) h+='<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openEvModal(null,'+d.i+','+hr+')"></div>'; evs.filter(x=>x.d===d.i).forEach(x=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h+='<div onclick="openEvModal('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; }); h+='</div>'; }); view.innerHTML=h+'</div></div>'; }
-function wh(id,max,def,step=1){ let s='<select id="'+id+'" size="3" style="padding:4px 6px;border-radius:9px;font-weight:800">'; for(let i=0;i<=max;i+=step){const v=String(i).padStart(2,'0');s+='<option value="'+v+'"'+(Number(v)===Number(def)?' selected':'')+'>'+v+'</option>';} return s+'</select>'; }
-let curBg='#e0e7ff', curBd='#4f46e5';
-function openEvModal(id=null,defD=getWeek().todayIdx,defH=9){
-  const it=id?evs.find(x=>x.id===id):{id:Date.now(),d:defD,s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,23)).padStart(2,'0')+':00',t:'',note:'',c:'#e0e7ff',b:'#4f46e5'};
-  curBg=it.c||'#e0e7ff'; curBd=it.b||'#4f46e5'; const [sh,sm]=it.s.split(':'),[eh,em]=it.e.split(':');
-  const cols=[['💼 Arbeit','#fee2e2','#e11d48'],['👨‍👩‍👧 Familie','#dcfce7','#16a34a'],['🏫 Schule','#e0e7ff','#4f46e5'],['💊 Medi','#fef3c7','#d97706']];
-  showBox(id?'✎ Termin bearbeiten':'+ Neuer Termin','<input id="eT" value="'+it.t+'" placeholder="Termin-Titel..." style="width:100%;padding:9px;margin-bottom:8px"><select id="eD" style="width:100%;padding:8px;margin-bottom:8px">'+getWeek().days.map(x=>'<option value="'+x.i+'"'+(x.i===it.d?' selected':'')+'>'+x.l+' '+x.n+'. '+getWeek().month+'</option>').join('')+'</select><div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px"><div><small>Start</small><br>'+wh('wSH',23,sh)+':'+wh('wSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('wEH',23,eh)+':'+wh('wEM',55,em,5)+'</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">'+cols.map(c=>'<button type="button" onclick="curBg=\''+c[1]+'\';curBd=\''+c[2]+'\'" style="background:'+c[1]+';border:2px solid '+c[2]+';padding:4px 8px;border-radius:9px;font-size:11px;font-weight:700">'+c[0]+'</button>').join('')+'</div><input id="eN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen & Wecker-Notiz..." style="width:100%;padding:8px;margin-bottom:10px"><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveEvModal('+it.id+')">✓ Speichern</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="delEvModal('+it.id+')">🗑️</button>':'')+'</div>');
+function toggleMini(){ if(miniDrop.style.display==='block'){miniDrop.style.display='none';return;} const w=getWeek(),now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(); let g=['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>'<b style="font-size:11px">'+d+'</b>').join(''); for(let i=0;i<first;i++) g+='<div></div>'; for(let d=1;d<=days;d++){ const wd=(new Date(y,m,d).getDay()+6)%7; g+='<button onclick="selDay='+d+';kOff=Math.max(0,Math.min(4,'+wd+'-1));miniDrop.style.display=\'none\';vCal()" style="border:none;padding:6px;border-radius:50%;font-weight:800;background:'+(d===selDay?'#4f46e5':(m===11&&d>=19?'#dcfce7':'#fff'))+';color:'+(d===selDay?'#fff':'#0f172a')+'">'+d+'</button>'; } miniDrop.innerHTML='<div style="max-width:320px;margin:0 auto"><b>'+w.month+' '+y+'</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px">'+g+'</div></div>'; miniDrop.style.display='block'; }
+function vCal(){
+  const w=getWeek(),mob=window.innerWidth<=820,selObj=w.days.find(x=>Number(x.n)===selDay)||w.days[w.todayIdx],vis=calMode==='day'?[selObj]:(mob?w.days.slice(kOff,kOff+3):w.days),now=new Date(),nowTop=(now.getHours()+now.getMinutes()/60)*46;
+  mHdr.textContent=w.month+' ▾'; dHdr.textContent=String(w.todayNum);
+  let h='<div><div style="display:flex;justify-content:space-between;padding:4px 4px 8px"><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:'+(calMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calMode==='week'?'#fff':'#0f172a')+'" onclick="calMode=\'week\';vCal()">📅 Wochenansicht</button><button class="btn" style="padding:4px 10px;background:'+(calMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calMode==='day'?'#fff':'#0f172a')+'" onclick="calMode=\'day\';vCal()">1️⃣ Tagesansicht</button></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.max(0,kOff-1);selDay=Math.max(1,selDay-1);vCal()">◀</button><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="kOff=Math.min(4,kOff+1);selDay=Math.min(31,selDay+1);vCal()">▶</button></div></div>';
+  h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>'+vis.map(d=>'<div onclick="selDay='+Number(d.n)+';vCal()" style="text-align:center;cursor:pointer"><div style="font-size:11px;color:'+(Number(d.n)===selDay?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-weight:800;background:'+(Number(d.n)===selDay?'#4f46e5':'transparent')+';color:'+(Number(d.n)===selDay?'#fff':'#0f172a')+'">'+d.n+'</div></div>').join('')+'</div>';
+  h+='<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>'+Array.from({length:24},(_,hr)=>'<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>').join('')+'</div>'+vis.map(d=>{ const iso='2026-12-'+String(d.n).padStart(2,'0'); let col='<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">'; for(let hr=0;hr<=23;hr++) col+='<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openForm(\'term\',null,'+d.i+','+hr+')"></div>'; if(Number(d.n)===now.getDate()) col+='<div style="position:absolute;left:0;right:0;top:'+nowTop+'px;border-top:2px solid #e11d48;z-index:20;pointer-events:none"><span style="background:#e11d48;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;position:relative;top:-9px">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</span></div>'; evs.filter(x=>x.iso?x.iso===iso:x.d===d.i).forEach(x=>{ const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; col+='<div onclick="openForm(\'term\','+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; }); return col+'</div>'; }).join('')+'</div></div>';
+  view.innerHTML=h;
 }
-function saveEvModal(id){ if(!eT.value.trim())return; const o={id,d:Number(eD.value),s:wSH.value+':'+wSM.value,e:wEH.value+':'+wEM.value,t:eT.value.trim(),note:eN.value.trim(),c:curBg,b:curBd}; const i=evs.findIndex(x=>x.id===id); if(i>=0)evs[i]=o; else evs.push(o); save(); modal.style.display='none'; vCal(); }
-function delEvModal(id){ evs=evs.filter(x=>x.id!==id); save(); modal.style.display='none'; vCal(); }
-let wiw=JSON.parse(localStorage.getItem('fa_wiw_v2'))||[{it:'Reisepässe',pl:'Büro Schublade'}];
-function vWiw(q=''){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🧭 Wo ist was?</h3><button class="btn" onclick="openWiwCard()">+ Neu</button></div><input oninput="vWiw(this.value)" value="'+q+'" placeholder="🔍 Suchen..." style="width:100%;padding:8px;margin-bottom:8px">'+wiw.filter(x=>(x.it+x.pl).toLowerCase().includes(q.toLowerCase())).map(x=>'<div class="ev"><b>'+x.it+'</b>: '+x.pl+'</div>').join('')+'</div>'; }
-function openWiwCard(){ showBox('🧭 Ablageort','<input id="wI" placeholder="Gegenstand..." style="width:100%;padding:9px;margin-bottom:8px"><input id="wP" placeholder="Ort..." style="width:100%;padding:9px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="if(wI.value&&wP.value){wiw.unshift({it:wI.value,pl:wP.value});localStorage.setItem(\'fa_wiw_v2\',JSON.stringify(wiw));modal.style.display=\'none\';vWiw()}">✓ Merken</button>'); }
-let putz=JSON.parse(localStorage.getItem('fa_pt_c1'))||[{r:'Bäder',t:'Dusche & WC',ok:false},{r:'Küche',t:'Herd & Spüle',ok:false}];
-function vPutz(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>✨ Putzplan</h3><button class="btn" onclick="openPutzC()">+ Schritt</button></div>'+putz.map((p,i)=>'<div class="ev"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;vPutz()"> <b>'+p.r+':</b> '+p.t+'</div>').join('')+'</div>'; }
-function openPutzC(){ showBox('✨ Putz-Schritt','<input id="pR" placeholder="Raum..." style="width:100%;padding:9px;margin-bottom:8px"><input id="pT" placeholder="Aufgabe..." style="width:100%;padding:9px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="if(pR.value&&pT.value){putz.push({r:pR.value,t:pT.value,ok:false});localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putz));modal.style.display=\'none\';vPutz()}">✓ Speichern</button>'); }
-let rems=JSON.parse(localStorage.getItem('fa_remlist_v1'))||[{t:'Turnzeug bereitstellen',time:'07:30'}];
-function vRem(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>⏰ Erinnerungen</h3><button class="btn" onclick="openRemC()">+ Neu</button></div>'+rems.map(x=>'<div class="ev"><b>'+x.t+'</b> ('+x.time+')</div>').join('')+'</div>'; }
-function openRemC(){ showBox('⏰ Neue Erinnerung','<input id="rT" placeholder="Aufgabe..." style="width:100%;padding:9px;margin-bottom:8px"><input id="rM" type="time" value="08:30" style="width:100%;padding:8px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="if(rT.value){rems.unshift({t:rT.value,time:rM.value});localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));modal.style.display=\'none\';vRem()}">✓ Speichern</button>'); }
-let meds=JSON.parse(localStorage.getItem('fa_meds_v1'))||[{p:'🧑 Erwachsene',n:'ADHS-Medi',dose:'1 Tabl.',t:'08:00',s:18}];
-function vMedis(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediC()">+ Medi</button></div>'+meds.map((m,i)=>'<div class="ev" style="display:flex;justify-content:space-between"><div><b>'+m.n+'</b> ('+(m.dose||'1 Stk.')+' • '+m.t+')<br><small>Vorrat: '+m.s+' Stk.</small></div><button class="btn" onclick="meds['+i+'].s--;vMedis()">✓</button></div>').join('')+'</div>'; }
-function openMediC(){ showBox('💊 Neues Medikament','<input id="mN" placeholder="Medikament..." style="width:100%;padding:9px;margin-bottom:8px"><input id="mD" placeholder="Dosierung (z.B. 1 Tabl.)..." style="width:100%;padding:9px;margin-bottom:8px"><input id="mT" type="time" value="08:00" style="width:100%;padding:8px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="if(mN.value){meds.push({n:mN.value,dose:mD.value||\'1 Stk.\',t:mT.value,s:30});localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));modal.style.display=\'none\';vMedis()}">✓ Speichern</button>'); }
-async function vWetter(){ view.innerHTML='<div class="box">Lade Wetter 3084 Wabern...</div>'; try{ const d=await(await fetch('https://wttr.in')).json(); const c=d.current_condition[0],t=Number(c.temp_C); view.innerHTML='<div class="box"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>📍 3084 Wabern: '+t+'°C</h3><small>💨 '+c.windspeedKmph+' km/h • '+c.weatherDesc[0].value+'</small></div><br><div class="ev">👧 <b>Kleider-Check:</b> '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke & Pullover')+'</div></div>'; }catch(e){ view.innerHTML='<div class="box"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>📍 3084 Wabern: 3°C (Winter-Profil)</h3></div><br><div class="ev">👧 <b>Kleider-Check:</b> Winterjacke, Mütze, Schal & Stiefel</div></div>'; } }
-const mList=[['📅 Kalender',vCal],['🧭 Wo ist was? (Suche)',()=>vWiw('')],['✨ Putzplan',vPutz],['⏰ Erinnerungen',vRem],['💊 Medis & Vorrat',vMedis],['🌤️ Live-Wetter (3084 Wabern)',vWetter],['🏫 Klapp & Schulkalender',()=>window.open('https://klapp.mobi','_blank')],['📚 Ratgeber & ADHS-Coach',()=>{view.innerHTML='<div class="box"><h3>📚 Ratgeber & ADHS-Coach</h3><br><div class="ev" style="background:#eef2ff"><b>🧠 ADHS-Coach:</b><br>• <b>Start-Blockade:</b> Handy weg, 5-Min.-Timer stellen, nur 1 Teil anfangen.<br>• <b>Reizüberflutung:</b> Kopfhörer/Ruhe, Glas Wasser, 5 Min. Pause.<br>• <b>Time Blindness:</b> 15 Min. Losgeh-Puffer einplanen.</div><div class="ev"><b>💛 Jesper Juul:</b> Gleichwürdigkeit & persönliche Ich-Sprache statt Machtkämpfe.</div></div>';}],['🌴 Ferien & Fäger',()=>{view.innerHTML='<div class="box"><h3>🌴 Ferien 3084 Wabern / Köniz</h3><div class="ev">🎄 Weihnachtsferien: 19.12.2026 – 03.01.2027<br>⛷️ Sportferien: 13.02.2027 – 21.02.2027</div><br><a href="https://faeger.ch" target="_blank" class="btn" style="display:block;text-align:center;text-decoration:none">🎪 Fäger Bern ↗</a></div>';}],['📰 Medien (Ron Orp, Watson, Radavist, Pinkbike)',()=>{view.innerHTML='<div class="box"><h3>📰 Medien</h3><br><a href="https://ronorp.net" target="_blank" class="ev" style="display:block;text-decoration:none;color:#0f172a">🏙️ Ron Orp Bern ↗</a><a href="https://watson.ch" target="_blank" class="ev" style="display:block;text-decoration:none;color:#0f172a">🇨🇭 Watson ↗</a><a href="https://theradavist.com" target="_blank" class="ev" style="display:block;text-decoration:none;color:#0f172a">🚲 The Radavist ↗</a><a href="https://pinkbike.com" target="_blank" class="ev" style="display:block;text-decoration:none;color:#0f172a">🚵 Pinkbike ↗</a></div>';}],['🛠️ Handy-Selbsthilfe',()=>{view.innerHTML='<div class="box"><h3>🛠️ Handy-Selbsthilfe</h3><br><button class="btn" style="width:100%" onclick="location.reload()">🔄 App neu laden</button></div>';}],['📖 Handbuch & Urheberrecht',()=>{view.innerHTML='<div class="box"><h3>📖 Handbuch</h3><br><div class="ev">'+OWNER+'</div></div>';}]];
-pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Family ADHS</b><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div>';
-mList.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.appendChild(b); });
-vCal();
-
-let famEvs=JSON.parse(localStorage.getItem('fa_famev_v1'))||[{id:1,t:'🎂 Familien-Brunch',d:'So, 20.12.2026',tm:'10:30',n:'Gipfeli & Zopf'}];
-function vEventPlaner(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🎉 Eventplaner</h3><button class="btn" onclick="openEvPlan()">+ Event</button></div>'+famEvs.map((x,i)=>'<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>📅 '+x.d+' • ⏰ '+x.tm+(x.n?' • '+x.n:'')+'</small></div><button class="btn" style="background:#16a34a" onclick="evs.push({id:Date.now(),d:getWeek().todayIdx,s:\''+x.tm+'\',e:\'18:00\',t:\'🎉 '+x.t+'\',c:\'#fdf4ff\',b:\'#c026d3\'});save();vCal()">📅</button></div>').join('')+'</div>'; }
-function openEvPlan(){ showBox('🎉 Neues Event','<input id="evP1" placeholder="Event-Titel..." style="width:100%;padding:9px;margin-bottom:8px"><input id="evP2" value="So, 20.12.2026" style="width:100%;padding:9px;margin-bottom:8px"><input id="evP3" type="time" value="14:00" style="width:100%;padding:8px;margin-bottom:8px"><input id="evP4" placeholder="📝 Bemerkung..." style="width:100%;padding:9px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="saveEvPlan()">✓ Speichern</button>'); }
-function saveEvPlan(){ if(evP1.value.trim()){famEvs.unshift({id:Date.now(),t:evP1.value.trim(),d:evP2.value,tm:evP3.value,n:evP4.value.trim()});localStorage.setItem('fa_famev_v1',JSON.stringify(famEvs));modal.style.display='none';vEventPlaner();} }
-
-function vRatgeber(){ view.innerHTML='<div class="box"><h3>📚 Ratgeber, ADHS-Coach & Jesper Juul</h3><br><div class="ev" style="background:#eef2ff"><b>🧠 ADHS-Coach (Sofort-Hilfe):</b><br>• <b>Start-Blockade:</b> Handy weglegen, Timer auf 5 Min., nur 1 Teil anfangen.<br>• <b>Reizüberflutung:</b> Kopfhörer/Ruhe, Glas Wasser trinken, 5 Min. Pause.<br>• <b>Zeit-Stress:</b> 15 Min. Losgeh-Puffer einplanen.</div><div class="ev"><b>💛 Jesper Juul (Gleichwürdigkeit):</b> Kinder sind gleichwertige Menschen – ruhig und klar führen statt Machtkämpfe.</div><div class="ev"><b>🗣️ Jesper Juul (Ich-Sprache):</b> «Ich brauche jetzt 10 Minuten Ruhe» statt «Du bist immer so laut!».</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🍽️ Migusto</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi</a></div></div>'; }
-
-async function vWetterPro(lat=46.929,lon=7.448,name='3084 Wabern'){
-  view.innerHTML='<div class="box">Lade Live-Wetter für '+name+'...</div>';
-  try{
-    const h=['api','open-meteo','com'].join('.');
-    const d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,wind_speed_10m&timezone=Europe%2FZurich')).json();
-    const t=Math.round(d.current.temperature_2m);
-    view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" style="background:#0284c7" onclick="navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>vWetterPro(p.coords.latitude,p.coords.longitude,\'📍 GPS-Standort\'))">📡 GPS-Ortung</button><button class="btn" style="background:#16a34a" onclick="showBox(\'🌍 Ort\',\'<input id=wOrt placeholder=Ort... style=width:100%;padding:9px;margin-bottom:10px><button class=btn style=width:100% onclick=searchOrt()>🔍 Suchen</button>\')">✍️ Ort</button></div><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>'+name+': '+t+'°C</h3><small>💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><br><div class="ev">👧 <b>Kleider-Check:</b> '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke & Pullover')+'</div></div>';
-  }catch(e){ view.innerHTML='<div class="box"><div style="background:#ea8c1e;color:#fff;padding:16px;border-radius:14px"><h3>📍 3084 Wabern: 3°C</h3></div><br><div class="ev">👧 <b>Kleider-Check:</b> Winterjacke, Mütze, Schal & Stiefel</div></div>'; }
+let phoneTones=JSON.parse(localStorage.getItem('fa_ptones')||'[]'), alCtx=null;
+function wh(id,max,def,st=1){ let s='<select id="'+id+'" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'; for(let i=0;i<=max;i+=st){const v=String(i).padStart(2,'0');s+='<option value="'+v+'"'+(Number(v)===Number(def)?' selected':'')+'>'+v+'</option>';} return s+'</select>'; }
+function dWheels(p,iso){ const [y,m,d]=(iso||'2026-12-18').split('-').map(Number),mN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']; return wh(p+'D',31,d).replace('<option value="00">00</option>','')+'.<select id="'+p+'M" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'+mN.map((n,i)=>'<option value="'+String(i+1).padStart(2,'0')+'"'+(i+1===m?' selected':'')+'>'+n+'</option>').join('')+'</select>.<select id="'+p+'Y" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">'+[2026,2027,2028,2029,2030].map(yr=>'<option value="'+yr+'"'+(yr===y?' selected':'')+'>'+yr+'</option>').join('')+'</select>'; }
+function addToneFile(inp){ if(!inp.files||!inp.files[0])return; const f=inp.files[0],r=new FileReader(); r.onload=e=>{ const id='pt_'+Date.now(),n=f.name.replace(/\.[^.]+$/,'').slice(0,20); phoneTones.push({id,n,d:e.target.result}); localStorage.setItem('fa_ptones',JSON.stringify(phoneTones)); const s=document.getElementById('fTn'); if(s){s.appendChild(Object.assign(document.createElement('option'),{value:id,textContent:'📱 '+n,selected:true}));} playTone(id); }; r.readAsDataURL(f); }
+function playTone(t='marimba'){ if(t==='none')return; const c=phoneTones.find(x=>x.id===t); if(c){try{new Audio(c.d).play();return;}catch(e){}} try{if(!alCtx)alCtx=new(window.AudioContext||window.webkitAudioContext)();if(alCtx.state==='suspended')alCtx.resume();({marimba:[523,659,784,1046],iphone:[587,784,659,880],alarm:[880,660,880,660]}[t]||[523,659,784]).forEach((f,i)=>{const o=alCtx.createOscillator(),g=alCtx.createGain();o.type=t==='alarm'?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.3,alCtx.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.001,alCtx.currentTime+i*.18+.16);o.connect(g);g.connect(alCtx.destination);o.start(alCtx.currentTime+i*.18);o.stop(alCtx.currentTime+i*.18+.17);});}catch(e){} }
+function toneHtml(cur='marimba'){ return '<div style="display:flex;gap:4px;margin-bottom:8px"><select id="fTn" onchange="playTone(this.value)" style="flex:1;padding:7px"><option value="marimba"'+(cur==='marimba'?' selected':'')+'>🎶 Marimba (iOS)</option><option value="iphone"'+(cur==='iphone'?' selected':'')+'>📱 Dreiklang (iOS)</option><option value="alarm"'+(cur==='alarm'?' selected':'')+'>⏰ Lauter Wecker</option>'+phoneTones.map(p=>'<option value="'+p.id+'"'+(cur===p.id?' selected':'')+'>📱 '+p.n+'</option>').join('')+'<option value="none"'+(cur==='none'?' selected':'')+'>🔕 Stumm</option></select><button type="button" class="btn" style="padding:4px 8px;background:#16a34a" onclick="playTone(fTn.value)">🔊</button><label class="btn" style="padding:4px 8px;background:#0284c7;cursor:pointer">📁<input type="file" accept="audio/*" style="display:none" onchange="addToneFile(this)"></label></div>'; }
+let rems=JSON.parse(localStorage.getItem('fa_remlist_v1'))||[{t:'Turnzeug bereitstellen',time:'07:30',dateStr:'18.12.2026',col:'#4f46e5',tone:'marimba'}];
+let famEvs=JSON.parse(localStorage.getItem('fa_famev_v2'))||[{id:1,t:'🎂 Familien-Brunch',d:'20.12.2026',tm:'10:30',col:'#c026d3',tone:'marimba',n:'Gipfeli & Zopf'}];
+let meds=JSON.parse(localStorage.getItem('fa_meds_v1'))||[{n:'ADHS-Medi',t:'08:00',s:18}];
+let putz=JSON.parse(localStorage.getItem('fa_pt_c1'))||[{r:'Bäder',t:'Dusche & WC',ok:false}];
+function openForm(kind,id=null,defD=getWeek().todayIdx,defH=9){
+  let it={t:'',iso:'2026-12-'+String(selDay).padStart(2,'0'),s:String(defH).padStart(2,'0')+':00',e:String(Math.min(defH+1,23)).padStart(2,'0')+':00',b:'#4f46e5',tone:'marimba',note:''};
+  if(kind==='term'&&id) it=evs.find(x=>x.id===id)||it;
+  if(kind==='rem'&&id!==null) it=rems[id]||it;
+  if(kind==='plan'&&id) it=famEvs.find(x=>x.id===id)||it;
+  const [sh,sm]=(it.s||it.time||it.tm||'08:30').split(':'), [eh,em]=(it.e||'09:30').split(':');
+  const titles={term:'+ Neuer Termin',rem:'+ Neue Erinnerung',plan:'+ Neues Event',medi:'+ Neues Medi',putz:'+ Neuer Putz-Schritt'};
+  showBox(id!==null?'✎ Bearbeiten':titles[kind],'<input id="fT" value="'+(it.t||it.n||'')+'" placeholder="Titel..." style="width:100%;padding:9px;margin-bottom:8px"><div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Datum (Tag • Monat • Jahr)</small>'+dWheels('fd',it.iso||'2026-12-18')+'</div><div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px"><div><small>Start</small><br>'+wh('fSH',23,sh)+':'+wh('fSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('fEH',23,eh)+':'+wh('fEM',55,em,5)+'</div></div><div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px"><select id="fRep" style="padding:8px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="fCol" type="color" value="'+(it.b||it.col||'#4f46e5')+'" style="width:46px;height:38px;border:none"></div>'+toneHtml(it.tone||'marimba')+'<input id="fN" value="'+(it.note||it.n||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:9px;margin-bottom:10px"><div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveForm(\''+kind+'\','+(id!==null?id:'null')+')">✓ Speichern</button>'+(kind==='term'&&id?'<button class="btn" style="background:#e11d48" onclick="evs=evs.filter(x=>x.id!=='+id+');save();modal.style.display=\'none\';vCal()">🗑️</button>':'')+'</div>');
 }
-async function searchOrt(){ const q=wOrt.value.trim(); if(!q)return; const g=['geocoding-api','open-meteo','com'].join('.'); const r=await(await fetch('https://'+g+'/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json(); if(r.results&&r.results[0]){modal.style.display='none';vWetterPro(r.results[0].latitude,r.results[0].longitude,'📍 '+r.results[0].name);} }
-
-[['🎉 Eventplaner',vEventPlaner],['📚 Ratgeber & ADHS-Coach',vRatgeber],['🌤️ Live-Wetter (3084 Wabern / GPS)',()=>vWetterPro()]].forEach(([t,fn])=>{
-  if(!Array.from(pnl.querySelectorAll('button')).some(b=>b.textContent.includes(t.slice(2)))){
-    const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.insertBefore(b,pnl.lastElementChild);
+function saveForm(kind,id){
+  if(!fT.value.trim())return;
+  const iso=fdY.value+'-'+fdM.value+'-'+fdD.value, s=fSH.value+':'+fSM.value, e=fEH.value+':'+fEM.value, dStr=fdD.value+'.'+fdM.value+'.'+fdY.value;
+  const wd=(new Date(Number(fdY.value),Number(fdM.value)-1,Number(fdD.value)).getDay()+6)%7, col=fCol.value||'#4f46e5', rep=fRep.value;
+  const obj={id:id||Date.now(),d:wd,iso:rep==='once'?iso:null,dateStr:dStr,s,e,time:s,tm:s,t:(rep!=='once'&&kind==='term'?'🔁 ':'')+fT.value.trim(),note:fN.value.trim(),n:fN.value.trim(),c:col+'22',b:col,col,tone:fTn.value,ok:false};
+  if(kind==='term'){ if(id)evs=evs.filter(x=>x.id!==id); (rep==='daily'?[0,1,2,3,4,5,6]:[wd]).forEach((dx,k)=>evs.push({...obj,id:Date.now()+k,d:dx})); save(); selDay=Number(fdD.value); }
+  else {
+    if(kind==='rem'){ if(id!==null)rems[id]=obj; else rems.unshift(obj); localStorage.setItem('fa_remlist_v1',JSON.stringify(rems)); }
+    if(kind==='plan'){ if(id){const ix=famEvs.findIndex(x=>x.id===id);if(ix>=0)famEvs[ix]=obj;} else famEvs.unshift(obj); localStorage.setItem('fa_famev_v2',JSON.stringify(famEvs)); }
+    if(kind==='medi'){ meds.push({n:obj.t,t:s,s:30,note:obj.note}); localStorage.setItem('fa_meds_v1',JSON.stringify(meds)); }
+    if(kind==='putz'){ putz.push({r:obj.t,t:obj.note||'Aufgabe',time:s,ok:false}); localStorage.setItem('fa_pt_c1',JSON.stringify(putz)); }
+    const ico={rem:'⏰ ',plan:'🎉 ',medi:'💊 ',putz:'✨ '}[kind]||''; evs.push({...obj,id:Date.now(),t:ico+fT.value.trim()}); save();
   }
-});
-
-famEvs = JSON.parse(localStorage.getItem('fa_famev_v2')) || [
-  {id:1, t:'🎂 Familien-Brunch', cat:'🎂 Feier', who:'Ganze Familie', d:'So, 20.12.2026', tm:'10:30', n:'Gipfeli, Zopf & Orangensaft'},
-  {id:2, t:'🚲 Winter-Velotour Gurten / Köniz', cat:'🚲 Ausflug', who:'Markus & Tochter', d:'Di, 22.12.2026', tm:'13:30', n:'Helm, Handschuhe & Zvieri einpacken'}
-];
-function saveFamEvs(){ localStorage.setItem('fa_famev_v2', JSON.stringify(famEvs)); }
-
-vEventPlaner = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎉 Familien-Eventplaner</h3><button class="btn" onclick="openEvPlanEdit()">+ Neues Event</button></div>';
-  famEvs.forEach((x, i) => {
-    h += '<div class="ev" style="background:#fdf4ff;border-color:#c026d3;display:flex;justify-content:space-between;align-items:center;gap:8px">';
-    h += '<div style="flex:1"><div style="font-size:11px;color:#a21caf;font-weight:800">'+(x.cat||'🎉 Event')+' • '+(x.who||'Familie')+'</div><b>'+x.t+'</b><div style="font-size:12px;color:#475569;margin-top:2px">📅 '+x.d+' • ⏰ '+x.tm+(x.n?'<br>📝 '+x.n:'')+'</div></div>';
-    h += '<div style="display:flex;flex-direction:column;gap:4px"><button class="btn" style="padding:4px 8px;background:#16a34a" title="In Kalender" onclick="evs.push({id:Date.now(),d:getWeek().todayIdx,s:\''+x.tm+'\',e:\'18:00\',t:\''+x.t.replace(/'/g,'')+'\',c:\'#fdf4ff\',b:\'#c026d3\'});save();vCal()">📅</button><button class="btn" style="padding:4px 8px;background:#0284c7" onclick="openEvPlanEdit('+x.id+')">✎</button><button class="btn" style="padding:4px 8px;background:#e11d48" onclick="famEvs.splice('+i+',1);saveFamEvs();vEventPlaner()">🗑️</button></div></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-window.openEvPlanEdit = function(id = null){
-  const it = id ? famEvs.find(x=>x.id===id) : {id:Date.now(), t:'', cat:'🚲 Ausflug', who:'Ganze Familie', d:'So, 20.12.2026', tm:'14:00', n:''};
-  showBox(id ? '✎ Event bearbeiten' : '🎉 Neues Familien-Event',
-    '<input id="ep1" value="'+it.t+'" placeholder="Event-Titel (z.B. Ausflug, Geburtstag)..." style="width:100%;padding:9px;margin-bottom:8px">' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><select id="epCat" style="padding:8px"><option>🚲 Ausflug</option><option>🎂 Feier</option><option>🏕️ Weekend / Ferien</option><option>🏫 Schule / Fest</option></select><select id="epWho" style="padding:8px"><option>Ganze Familie</option><option>Markus</option><option>Partnerin</option><option>Tochter</option></select></div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px"><input id="ep2" value="'+it.d+'" placeholder="Datum..." style="padding:8px"><input id="ep3" type="time" value="'+it.tm+'" style="padding:7px"></div>' +
-    '<input id="ep4" value="'+(it.n||'')+'" placeholder="📝 Packliste / Bemerkung..." style="width:100%;padding:9px;margin-bottom:10px">' +
-    '<button class="btn" style="width:100%" onclick="saveEvPlanItem('+it.id+')">✓ Event speichern</button>');
-};
-
-window.saveEvPlanItem = function(id){
-  if(!ep1.value.trim()) return;
-  const obj = {id, t:ep1.value.trim(), cat:epCat.value, who:epWho.value, d:ep2.value.trim(), tm:ep3.value, n:ep4.value.trim()};
-  const idx = famEvs.findIndex(x=>x.id===id);
-  if(idx >= 0) famEvs[idx] = obj; else famEvs.unshift(obj);
-  saveFamEvs(); modal.style.display = 'none'; vEventPlaner();
-};
-
-let healthData = JSON.parse(localStorage.getItem('fa_health_v1')) || {sleep:7.5, stress:28, energy:75, water:4};
-function saveHealth(){ localStorage.setItem('fa_health_v1', JSON.stringify(healthData)); }
-
-window.vRatgeber = function(q = ''){
-  const cards = [
-    {t:'🧠 ADHS-Coach: Start-Blockade', d:'Handy weglegen, Timer auf 5 Min. stellen, nur 1 winzige Sache anfangen.'},
-    {t:'🧘 ADHS-Coach: Reizüberflutung', d:'Kopfhörer/Ruhe suchen, Glas Wasser trinken, 5 Min. nichts entscheiden.'},
-    {t:'⏰ ADHS-Coach: Time Blindness', d:'Immer 15 Min. Losgeh-Puffer einplanen; Tasche & Schlüssel an die Tür legen.'},
-    {t:'💛 Jesper Juul: Gleichwürdigkeit', d:'Kinder sind gleichwertige Menschen – ruhig und klar führen statt Machtkämpfe.'},
-    {t:'🗣️ Jesper Juul: Persönliche Ich-Sprache', d:'«Ich brauche jetzt 10 Minuten Ruhe» statt «Du bist immer so laut!».'},
-    {t:'🧑 Erwachsene & 👧 Kinder (ADHS-Alltag)', d:'Visuelle Abend-Routine (Kleider & Schulsack bereit) verhindert Morgen-Hektik.'}
-  ].filter(x => (x.t + x.d).toLowerCase().includes(q.toLowerCase()));
-
-  let h = '<div class="box"><h3>📚 Ratgeber, ADHS-Coach, Gesundheit & Rezepte</h3><input oninput="vRatgeber(this.value)" value="'+q+'" placeholder="🔍 Ratgeber & Coach durchsuchen..." style="width:100%;padding:9px;margin:8px 0 10px">';
-  h += '<div style="background:#fef3c7;border:1px solid #d97706;padding:12px;border-radius:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>❤️ Gesundheitsplaner & Smartwatch-Check</b><button class="btn" style="padding:4px 9px;background:#d97706" onclick="editHealth()">✎ Werte</button></div><div style="font-size:12px;margin-top:6px">😴 Schlaf: <b>'+healthData.sleep+' Std.</b> • ⚡ Stress: <b>'+healthData.stress+'/100</b> • 🔋 Energie: <b>'+healthData.energy+'%</b> • 💧 Wasser: <b>'+healthData.water+' Gläser</b> <button class="btn" style="padding:2px 7px;background:#0284c7" onclick="healthData.water++;saveHealth();vRatgeber()">+1 💧</button></div></div>';
-  h += '<div style="background:#f0fdf4;border:1px solid #16a34a;padding:12px;border-radius:14px;margin-bottom:10px"><b>🍽️ Schweizer Rezepte & Familien-Küche</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🥕 Migusto ↗</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY ↗</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi ↗</a></div></div>';
-  h += cards.map(x => '<div class="ev"><b>'+x.t+':</b><br><span style="font-size:12px;color:#334155">'+x.d+'</span></div>').join('');
-  view.innerHTML = h + '</div>';
-};
-
-window.saveHealthNow = function(){
-  healthData = {sleep:Number(hSl.value)||7.5, stress:Number(hSt.value)||25, energy:Number(hEn.value)||75, water:Number(hWa.value)||4};
-  saveHealth(); modal.style.display = 'none'; vRatgeber();
-};
-
-window.editHealth = function(){
-  showBox('❤️ Gesundheitsplaner bearbeiten',
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
-    '<div><small>😴 Schlaf (Std.)</small><input id="hSl" type="number" step="0.5" value="'+healthData.sleep+'" style="width:100%;padding:8px"></div>' +
-    '<div><small>⚡ Stress (0–100)</small><input id="hSt" type="number" value="'+healthData.stress+'" style="width:100%;padding:8px"></div>' +
-    '<div><small>🔋 Energie (%)</small><input id="hEn" type="number" value="'+healthData.energy+'" style="width:100%;padding:8px"></div>' +
-    '<div><small>💧 Wasser (Gläser)</small><input id="hWa" type="number" value="'+healthData.water+'" style="width:100%;padding:8px"></div></div>' +
-    '<button class="btn" style="width:100%" onclick="saveHealthNow()">✓ Speichern</button>');
-};
-
-Array.from(pnl.querySelectorAll('button')).forEach(b => {
-  if(b.textContent.includes('Ratgeber')){
-    b.textContent = '📚 Ratgeber, Gesundheit & Rezepte';
-    b.onclick = () => { drw.style.display = 'none'; vRatgeber(''); };
-  }
-});
-
-let swData = JSON.parse(localStorage.getItem('fa_sw_v1')) || {linked:false, brand:'Garmin', model:'Venu / Forerunner'};
-window.vSmartwatch = function(){
-  const brands = ['Garmin','Apple Watch','Samsung Galaxy Watch','Fitbit','Polar','Suunto','Withings / Whoop'];
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⌚ Smartwatch-Kopplung</h3><span style="padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;background:'+(swData.linked?'#dcfce7;color:#166534':'#fee2e2;color:#991b1b')+'">'+(swData.linked?'🟢 Gekoppelt ('+swData.brand+')':'⚪ Nicht gekoppelt')+'</span></div>';
-  h += '<select onchange="swData.brand=this.value;localStorage.setItem(\'fa_sw_v1\',JSON.stringify(swData));vSmartwatch()" style="width:100%;padding:9px;margin-bottom:8px">'+brands.map(b=>'<option'+(b===swData.brand?' selected':'')+'>'+b+'</option>').join('')+'</select>';
-  h += '<input value="'+swData.model+'" onchange="swData.model=this.value;localStorage.setItem(\'fa_sw_v1\',JSON.stringify(swData))" placeholder="Modellname..." style="width:100%;padding:9px;margin-bottom:10px">';
-  h += '<div style="display:flex;gap:6px"><button class="btn" style="flex:1;background:'+(swData.linked?'#e11d48':'#16a34a')+'" onclick="swData.linked=!swData.linked;localStorage.setItem(\'fa_sw_v1\',JSON.stringify(swData));vSmartwatch()">'+(swData.linked?'🔌 Trennen':'🔗 Jetzt koppeln')+'</button><button class="btn" style="flex:1;background:#0284c7" onclick="btWatch()">📡 Bluetooth suchen</button></div></div>';
-  view.innerHTML = h;
-};
-window.btWatch = function(){ if(navigator.bluetooth){ navigator.bluetooth.requestDevice({acceptAllDevices:true}).then(d=>{swData.linked=true;swData.model=d.name||swData.model;localStorage.setItem('fa_sw_v1',JSON.stringify(swData));vSmartwatch();}).catch(()=>{}); } else { swData.linked=true; localStorage.setItem('fa_sw_v1',JSON.stringify(swData)); vSmartwatch(); } };
-
-window.vArbeitsplan = function(){
-  showBox('📄 Arbeitsplaner aus E-Mail / PDF',
-    '<p style="font-size:12px;color:#475569;margin-bottom:8px">Wähle eine <b>PDF-Datei aus deiner E-Mail</b> oder füge den <b>E-Mail-Text</b> ein:</p>' +
-    '<label class="btn" style="display:block;text-align:center;background:#4f46e5;margin-bottom:8px;cursor:pointer">📎 PDF-Arbeitsplan aus E-Mail wählen<input type="file" accept=".pdf,.txt" style="display:none" onchange="readMailPdf(this)"></label>' +
-    '<textarea id="apTxt" rows="4" placeholder="Oder E-Mail-Text hier einfügen (z.B. Mo 08:00-17:00 Büro, Fr 09:00-18:00 Spätschicht)..." style="width:100%;padding:8px;margin-bottom:8px"></textarea>' +
-    '<button class="btn" style="width:100%;background:#16a34a" onclick="importMailText(apTxt.value)">⚡ In Kalender einfügen</button>');
-};
-window.readMailPdf = async function(inp){ if(!inp.files||!inp.files[0])return; const raw=new TextDecoder('latin1').decode(await inp.files[0].arrayBuffer()); importMailText(raw.replace(/[^\x20-\x7E\xC0-\xFF\n]/g,' '),inp.files[0].name.replace(/\.pdf$/i,'')); };
-window.importMailText = function(txt,def='Arbeitsplan'){
-  const dm={mo:0,montag:0,di:1,dienstag:1,mi:2,mittwoch:2,do:3,donnerstag:3,fr:4,freitag:4,sa:5,samstag:5,so:6,sonntag:6};
-  let cnt=0;
-  (txt||'').split(/[\r\n,;]+/).forEach((ln,i)=>{
-    const tm=ln.match(/(\d{1,2}[:.]\d{2})\s*[-–bis]+\s*(\d{1,2}[:.]\d{2})/i);
-    if(tm){ const dMatch=ln.toLowerCase().match(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)\b/); const d=dMatch&&dm[dMatch[1]]!==undefined?dm[dMatch[1]]:getWeek().todayIdx; const lbl=ln.replace(tm[0],'').replace(/\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|mo|di|mi|do|fr|sa|so)\b/gi,'').trim()||def; evs.push({id:Date.now()+i,d,s:tm[1].replace('.',':').padStart(5,'0'),e:tm[2].replace('.',':').padStart(5,'0'),t:'📄 '+lbl.slice(0,24),c:'#fee2e2',b:'#e11d48'}); cnt++; }
-  });
-  if(!cnt){ evs.push({id:Date.now(),d:getWeek().todayIdx,s:'08:00',e:'17:00',t:'📄 '+def,c:'#fee2e2',b:'#e11d48'}); cnt=1; }
-  save(); modal.style.display='none'; vCal(); alert('✅ '+cnt+' Eintrag/Einträge in den Kalender eingefügt!');
-};
-
-window.vTerminScan = function(){
-  showBox('📸 Termin direkt in Kalender scannen',
-    '<p style="font-size:12px;color:#475569;margin-bottom:10px">Fotografiere einen Termin-Zettel, Arztkarte oder Stundenplan – er wird sofort im Kalender eingetragen:</p>' +
-    '<label class="btn" style="display:block;text-align:center;background:#0284c7;cursor:pointer">📷 Kamera öffnen / Foto wählen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="doTerminScan(this)"></label>');
-};
-window.doTerminScan = function(inp){ if(!inp.files||!inp.files[0])return; const name=inp.files[0].name.replace(/\.[^.]+$/,''); const newId=Date.now(); evs.push({id:newId,d:getWeek().todayIdx,s:'09:00',e:'10:00',t:'📸 '+name.slice(0,22),c:'#e0e7ff',b:'#4f46e5'}); save(); modal.style.display='none'; vCal(); openEvModal(newId); };
-
-[['📸 Termin scannen (Kamera/Foto)',vTerminScan],['📄 Arbeitsplaner (E-Mail / PDF)',vArbeitsplan],['⌚ Smartwatch koppeln',vSmartwatch]].forEach(([t,fn])=>{
-  if(!Array.from(pnl.querySelectorAll('button')).some(b=>b.textContent.includes(t.slice(2)))){
-    const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.insertBefore(b,pnl.lastElementChild);
-  }
-});
-
-let alCtx=null, alLoop=null, customAudioData=localStorage.getItem('fa_cust_tone')||'';
-function pickPhoneTone(inp){ if(!inp.files||!inp.files[0])return; const r=new FileReader(); r.onload=e=>{ customAudioData=e.target.result; localStorage.setItem('fa_cust_tone',customAudioData); alert('📱 Eigener Handy-Klingelton gespeichert!'); }; r.readAsDataURL(inp.files[0]); }
-function playBell(t='marimba'){
-  if(t==='none') return;
-  if(t==='custom' && customAudioData){ try{ new Audio(customAudioData).play(); return; }catch(e){} }
-  try{ if(!alCtx)alCtx=new(window.AudioContext||window.webkitAudioContext)(); if(alCtx.state==='suspended')alCtx.resume(); const m={marimba:[523,659,784,1046],iphone:[587,784,659,880],gong:[440,554,659],alarm:[880,660,880,660]}; (m[t]||m.marimba).forEach((f,i)=>{ const o=alCtx.createOscillator(),g=alCtx.createGain(); o.type=t==='alarm'?'square':'triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.3,alCtx.currentTime+i*0.2); g.gain.exponentialRampToValueAtTime(0.001,alCtx.currentTime+i*0.2+0.18); o.connect(g); g.connect(alCtx.destination); o.start(alCtx.currentTime+i*0.2); o.stop(alCtx.currentTime+i*0.2+0.19); }); }catch(e){}
+  modal.style.display='none'; if(kind==='term')vCal(); else if(kind==='rem')vRem(); else if(kind==='plan')vEventPlaner(); else if(kind==='medi')vMedis(); else vPutz();
 }
-function triggerPop(title,txt,tone='marimba'){
-  if(alLoop) clearInterval(alLoop); playBell(tone); alLoop=setInterval(()=>playBell(tone),3500);
-  let p=document.getElementById('popAl')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'popAl',style:'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:2px solid #4f46e5;padding:14px;border-radius:16px;z-index:9999;width:92vw;max-width:380px'}));
-  p.style.display='block'; p.innerHTML='<b style="color:#a5b4fc">🔔 '+title+'</b><div style="margin:4px 0 8px">'+txt+'</div><button onclick="clearInterval(alLoop);alLoop=null;popAl.style.display=\'none\'" style="width:100%;background:#e11d48;color:#fff;border:none;padding:8px;border-radius:10px;font-weight:700">⏹ Stopp</button>';
-}
-function toneSelectHtml(id,cur='marimba'){
-  return '<div style="display:flex;gap:4px;margin-bottom:8px"><select id="'+id+'" onchange="playBell(this.value)" style="flex:1;padding:7px"><option value="marimba"'+(cur==='marimba'?' selected':'')+'>🎶 Marimba</option><option value="iphone"'+(cur==='iphone'?' selected':'')+'>📱 iPhone-Dreiklang</option><option value="gong"'+(cur==='gong'?' selected':'')+'>🎵 Gong</option><option value="alarm"'+(cur==='alarm'?' selected':'')+'>⏰ Lauter Wecker</option><option value="custom"'+(cur==='custom'?' selected':'')+'>📂 Eigener Handy-Ton</option><option value="none"'+(cur==='none'?' selected':'')+'>🔕 Stumm</option></select><button type="button" class="btn" style="padding:4px 8px;background:#16a34a" onclick="playBell(document.getElementById(\''+id+'\').value)">🔊</button><label class="btn" style="padding:4px 8px;background:#0284c7;cursor:pointer" title="Handy-Ton wählen">📁<input type="file" accept="audio/*" style="display:none" onchange="pickPhoneTone(this)"></label></div>';
-}
-function dayBoxes(prefix, selArr=[]){
-  return '<div style="display:flex;gap:4px;justify-content:space-between;margin-bottom:8px">' + ['Mo','Di','Mi','Do','Fr','Sa','So'].map((l,i)=>'<label style="flex:1;text-align:center;background:#f1f5f9;padding:5px 2px;border-radius:8px;font-size:11px;font-weight:800"><input type="checkbox" id="'+prefix+i+'" '+(selArr.includes(i)?'checked':'')+'><br>'+l+'</label>').join('') + '</div>';
-}
-
-openEvModal = function(id=null, defD=getWeek().todayIdx, defH=9){
-  const it = id ? evs.find(x=>x.id===id) : {id:Date.now(), d:defD, s:String(defH).padStart(2,'0')+':00', e:String(Math.min(defH+1,23)).padStart(2,'0')+':00', t:'', note:'', b:'#4f46e5', rep:'once', rem:'15', tone:'marimba'};
-  const [sh,sm]=it.s.split(':'), [eh,em]=it.e.split(':');
-  showBox(id?'✎ Termin / Serie bearbeiten':'+ Neuer Termin / Serie',
-    '<input id="eT" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:9px;margin-bottom:6px">' +
-    '<small><b>Wählbare Tage (mehrere möglich):</b></small>' + dayBoxes('ed', [it.d]) +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px"><select id="eRep" style="padding:7px"><option value="once">1x Einmalig</option><option value="weekly">🔁 Wöchentlich (Serie)</option><option value="daily">🔁 Täglich (Mo–So)</option></select><div style="display:flex;align-items:center;gap:6px"><small>Farbe:</small><input id="eCol" type="color" value="'+(it.b||'#4f46e5')+'" style="width:100%;height:34px;border:none"></div></div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Start</small><br>'+wh('wSH',23,sh)+':'+wh('wSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('wEH',23,eh)+':'+wh('wEM',55,em,5)+'</div></div>' +
-    '<select id="eRm" style="width:100%;padding:7px;margin-bottom:6px"><option value="15">⏰ 15 Min. vorher Wecker</option><option value="0">⏰ Pünktlich klingeln</option><option value="allday">☀️ Ganztägig (08:00)</option><option value="none">🔕 Kein Wecker</option></select>' +
-    toneSelectHtml('eTn', it.tone||'marimba') +
-    '<input id="eN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveSeriesEv('+(id||'null')+')">✓ Speichern</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="delEvModal('+id+')">🗑️</button>':'')+'</div>');
-};
-
-window.saveSeriesEv = function(oldId){
-  if(!eT.value.trim()) return;
-  if(oldId) evs = evs.filter(x=>x.id!==oldId);
-  let days = [0,1,2,3,4,5,6].filter(i=>document.getElementById('ed'+i).checked);
-  if(eRep.value==='daily') days=[0,1,2,3,4,5,6];
-  if(!days.length) days=[getWeek().todayIdx];
-  const col = eCol.value || '#4f46e5';
-  days.forEach((d, idx) => {
-    evs.push({id:Date.now()+idx, d, s:wSH.value+':'+wSM.value, e:wEH.value+':'+wEM.value, t:(eRep.value!=='once'?'🔁 ':'')+eT.value.trim(), note:eN.value.trim(), c:col+'22', b:col, rem:eRm.value, tone:eTn.value});
-  });
-  save(); modal.style.display='none'; vCal();
-};
-openEvPlanEdit = function(id=null){
-  const it = id ? famEvs.find(x=>x.id===id) : {id:Date.now(), t:'', d:'So, 20.12.2026', tm:'14:00', col:'#c026d3', tone:'marimba', n:''};
-  showBox(id?'✎ Event bearbeiten':'🎉 Neues Event', '<input id="ep1" value="'+it.t+'" placeholder="Titel..." style="width:100%;padding:8px;margin-bottom:6px">' + dayBoxes('epD',[6]) + '<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:6px"><input id="ep2" value="'+it.d+'" style="padding:7px"><input id="ep3" type="time" value="'+it.tm+'" style="padding:6px"><input id="epCol" type="color" value="'+(it.col||'#c026d3')+'" style="height:36px;border:none"></div>' + toneSelectHtml('epTn',it.tone||'marimba') + '<input id="ep4" value="'+(it.n||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px"><button class="btn" style="width:100%" onclick="saveEvPlanEx('+(id||'null')+')">✓ Speichern & in Kalender</button>');
-};
-window.saveEvPlanEx = function(oldId){
-  if(!ep1.value.trim())return;
-  const o={id:oldId||Date.now(), t:ep1.value.trim(), d:ep2.value, tm:ep3.value, col:epCol.value, tone:epTn.value, n:ep4.value.trim()};
-  const idx=famEvs.findIndex(x=>x.id===oldId); if(idx>=0)famEvs[idx]=o; else famEvs.unshift(o);
-  [0,1,2,3,4,5,6].filter(i=>document.getElementById('epD'+i).checked).forEach((d,k)=>evs.push({id:Date.now()+k,d,s:o.tm,e:'18:00',t:'🎉 '+o.t,note:o.n,c:o.col+'22',b:o.col,rem:'15',tone:o.tone}));
-  save(); saveFamEvs(); modal.style.display='none'; vEventPlaner();
-};
-
-vRem = function(){
-  view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Neu</button></div>'+rems.map((x,i)=>'<div class="ev" style="border-left-color:'+(x.col||'#4f46e5')+';display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b> ('+x.time+')'+(x.note?'<br><small>📝 '+x.note+'</small>':'')+'</div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 8px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 8px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>').join('')+'</div>';
-};
-window.openRemEx = function(){
-  showBox('⏰ Neue Erinnerung / To-do', '<input id="rT" placeholder="Aufgabe / Erinnerung..." style="width:100%;padding:8px;margin-bottom:6px"><div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px"><input id="rM" type="time" value="08:30" style="padding:7px"><input id="rCol" type="color" value="#4f46e5" style="height:36px;border:none"></div>' + toneSelectHtml('rTn','marimba') + '<input id="rN" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px"><button class="btn" style="width:100%" onclick="if(rT.value.trim()){rems.unshift({t:rT.value.trim(),time:rM.value,col:rCol.value,tone:rTn.value,note:rN.value.trim()});localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));modal.style.display=\'none\';vRem()}">✓ Speichern</button>');
-};
-
-window.vUnterrichtFerien = function(){
-  showBox('🏫 Unterrichtsplan-Scan & Ferienplan',
-    '<label class="btn" style="display:block;text-align:center;background:#0284c7;margin-bottom:8px;cursor:pointer">📸 Unterrichtsplan / Stundenplan scannen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="doTerminScan(this)"></label>' +
-    '<input id="ferUrl" placeholder="🌴 Ferienplan-Link (URL) oder manueller Eintrag..." style="width:100%;padding:8px;margin-bottom:6px">' +
-    '<div style="display:flex;gap:6px"><button class="btn" style="flex:1;background:#16a34a" onclick="if(ferUrl.value.trim()){evs.push({id:Date.now(),d:getWeek().todayIdx,s:\'08:00\',e:\'17:00\',t:\'🌴 \'+ferUrl.value.trim().slice(0,24),c:\'#dcfce7\',b:\'#16a34a\'});save();modal.style.display=\'none\';vCal()}">✓ Ferien in Kalender</button></div>');
-};
-
-const bUf = document.createElement('button'); bUf.textContent = '🏫 Unterrichtsplan-Scan & Ferien';
-bUf.onclick = () => { drw.style.display = 'none'; vUnterrichtFerien(); };
-pnl.insertBefore(bUf, pnl.lastElementChild);
-
-setInterval(()=>{ const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),dIdx=(now.getDay()+6)%7; rems.forEach(x=>{if(x.time===hm&&!x.done){x.done=true;triggerPop('Erinnerung',x.t,x.tone||'marimba');}}); evs.filter(x=>x.d===dIdx&&x.s===hm&&x.rem!=='none'&&!x.done).forEach(x=>{x.done=true;triggerPop('Termin',x.t,x.tone||'marimba');}); },10000);
-
-let phoneTones = JSON.parse(localStorage.getItem('fa_phone_tones') || '[]');
-window.addPhoneAudio = function(inp){
-  if(!inp.files || !inp.files[0]) return;
-  const f = inp.files[0], name = f.name.replace(/\.[^.]+$/,'').slice(0,22);
-  const r = new FileReader();
-  r.onload = e => {
-    const id = 'pt_' + Date.now();
-    phoneTones.push({id, name, data: e.target.result});
-    localStorage.setItem('fa_phone_tones', JSON.stringify(phoneTones));
-    document.querySelectorAll('select[id$="Tn"]').forEach(sel => {
-      const opt = document.createElement('option'); opt.value = id; opt.textContent = '📱 ' + name; opt.selected = true; sel.appendChild(opt);
-    });
-    playBell(id);
-  };
-  r.readAsDataURL(f);
-};
-
-const origPlayBell = playBell;
-playBell = function(t='marimba'){
-  const custom = phoneTones.find(x => x.id === t);
-  if(custom){ try{ new Audio(custom.data).play(); return; }catch(e){} }
-  const extra = {radar:[987,784,987,784,987], android:[440,554,659,880,659]};
-  if(extra[t]){
-    try{ if(!alCtx)alCtx=new(window.AudioContext||window.webkitAudioContext)(); if(alCtx.state==='suspended')alCtx.resume(); extra[t].forEach((f,i)=>{ const o=alCtx.createOscillator(),g=alCtx.createGain(); o.type=t==='radar'?'square':'sine'; o.frequency.value=f; g.gain.setValueAtTime(0.3,alCtx.currentTime+i*0.18); g.gain.exponentialRampToValueAtTime(0.001,alCtx.currentTime+i*0.18+0.16); o.connect(g); g.connect(alCtx.destination); o.start(alCtx.currentTime+i*0.18); o.stop(alCtx.currentTime+i*0.18+0.17); }); return; }catch(e){}
-  }
-  origPlayBell(t);
-};
-
-toneSelectHtml = function(id, cur='marimba'){
-  const userOpts = phoneTones.map(p => '<option value="'+p.id+'"'+(cur===p.id?' selected':'')+'>📱 '+p.name+'</option>').join('');
-  return '<div style="display:flex;gap:4px;margin-bottom:8px"><select id="'+id+'" onchange="playBell(this.value)" style="flex:1;padding:7px">' +
-    '<option value="marimba"'+(cur==='marimba'?' selected':'')+'>🎶 Marimba (iOS)</option>' +
-    '<option value="iphone"'+(cur==='iphone'?' selected':'')+'>📱 Dreiklang (iOS)</option>' +
-    '<option value="radar"'+(cur==='radar'?' selected':'')+'>⏰ Radar-Wecker (iOS)</option>' +
-    '<option value="android"'+(cur==='android'?' selected':'')+'>🤖 Horizon (Android)</option>' +
-    '<option value="gong"'+(cur==='gong'?' selected':'')+'>🎵 Sanfter Gong</option>' +
-    userOpts +
-    '<option value="none"'+(cur==='none'?' selected':'')+'>🔕 Stumm</option></select>' +
-    '<button type="button" class="btn" style="padding:4px 8px;background:#16a34a" onclick="playBell(document.getElementById(\''+id+'\').value)">🔊</button>' +
-    '<label class="btn" style="padding:4px 8px;background:#0284c7;cursor:pointer" title="Klingelton vom Handy wählen">📁<input type="file" accept="audio/*,.mp3,.m4a,.m4r,.wav,.ogg" style="display:none" onchange="addPhoneAudio(this)"></label></div>';
-};
-
-let calViewMode = 'week';
-function dateWheels(p, iso){
-  const [y,m,d] = (iso || new Date().toISOString().split('T')[0]).split('-').map(Number);
-  const mN = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-  let sd='<select id="'+p+'D" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">';
-  for(let i=1;i<=31;i++) sd+='<option value="'+String(i).padStart(2,'0')+'"'+(i===d?' selected':'')+'>'+String(i).padStart(2,'0')+'</option>';
-  let sm='<select id="'+p+'M" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">';
-  for(let i=1;i<=12;i++) sm+='<option value="'+String(i).padStart(2,'0')+'"'+(i===m?' selected':'')+'>'+mN[i-1]+'</option>';
-  let sy='<select id="'+p+'Y" size="3" style="padding:3px 5px;border-radius:8px;font-weight:800">';
-  for(let i=2026;i<=2030;i++) sy+='<option value="'+i+'"'+(i===y?' selected':'')+'>'+i+'</option>';
-  return sd+'</select>.'+sm+'</select>.'+sy+'</select>';
-}
-
-vCal = function(){
-  const w = getWeek(), mob = window.innerWidth <= 820;
-  const selObj = w.days.find(x => Number(x.n) === selDay) || w.days[w.todayIdx];
-  const vis = calViewMode === 'day' ? [selObj] : (mob ? w.days.slice(kOff, kOff + 3) : w.days);
-  const now = new Date(), nowTop = (now.getHours() + now.getMinutes()/60) * 46;
-  mHdr.textContent = w.month + ' ▾'; dHdr.textContent = String(w.todayNum);
-
-  let h = '<div style="background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px;gap:6px">';
-  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='week'?'#fff':'#0f172a')+'" onclick="calViewMode=\'week\';vCal()">📅 Wochenansicht</button><button class="btn" style="padding:4px 10px;background:'+(calViewMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='day'?'#fff':'#0f172a')+'" onclick="calViewMode=\'day\';vCal()">1️⃣ Tagesansicht</button></div>';
-  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.max(1,selDay-1);}else{kOff=Math.max(0,kOff-1);}vCal()">◀</button><button class="btn" style="padding:4px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.min(31,selDay+1);}else{kOff=Math.min(4,kOff+1);}vCal()">▶</button></div></div>';
-
-  h += '<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
-  vis.forEach(d => { const act = Number(d.n) === selDay; h += '<div onclick="selDay='+Number(d.n)+';vCal()" style="text-align:center;cursor:pointer"><div style="font-size:11px;font-weight:600;color:'+(act?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(act?'#4f46e5':'transparent')+';color:'+(act?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; });
-  h += '</div><div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>';
-  for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>';
-  h += '</div>';
-  vis.forEach(d => {
-    const iso = '2026-12-' + String(d.n).padStart(2,'0');
-    h += '<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
-    for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openEvModal(null,'+d.i+','+hr+')"></div>';
-    if(Number(d.n) === now.getDate()) h += '<div style="position:absolute;left:0;right:0;top:'+nowTop+'px;border-top:2px solid #e11d48;z-index:20;pointer-events:none"><span style="background:#e11d48;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;position:relative;top:-9px">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</span></div>';
-    evs.filter(x => x.iso ? x.iso === iso : x.d === d.i).forEach(x => { const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h += '<div onclick="openEvModal('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; });
-    h += '</div>';
-  });
-  view.innerHTML = h + '</div></div>';
-};
-openEvModal = function(id=null, defD=getWeek().todayIdx, defH=9){
-  const wDay = getWeek().days[defD] || getWeek().days[getWeek().todayIdx];
-  const defIso = '2026-12-' + String(wDay.n).padStart(2,'0');
-  const it = id ? evs.find(x=>x.id===id) : {id:Date.now(), d:defD, iso:defIso, s:String(defH).padStart(2,'0')+':00', e:String(Math.min(defH+1,23)).padStart(2,'0')+':00', t:'', note:'', b:'#4f46e5', rep:'once', rem:'15', tone:'marimba'};
-  const [sh,sm]=it.s.split(':'), [eh,em]=it.e.split(':');
-  showBox(id?'✎ Termin bearbeiten':'+ Neuer Termin',
-    '<input id="eT" value="'+it.t+'" placeholder="Termin-Titel..." style="width:100%;padding:9px;margin-bottom:6px">' +
-    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('ed', it.iso || defIso)+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Start</small><br>'+wh('wSH',23,sh)+':'+wh('wSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('wEH',23,eh)+':'+wh('wEM',55,em,5)+'</div></div>' +
-    '<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px"><select id="eRep" style="padding:7px"><option value="once">1x Einmalig</option><option value="weekly">🔁 Wöchentlich (Serie)</option><option value="daily">🔁 Täglich</option></select><input id="eCol" type="color" value="'+(it.b||'#4f46e5')+'" style="height:36px;border:none"></div>' +
-    toneSelectHtml('eTn', it.tone||'marimba') +
-    '<input id="eN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<div style="display:flex;gap:6px"><button class="btn" style="flex:1" onclick="saveFullEv('+(id||'null')+')">✓ Speichern</button>'+(id?'<button class="btn" style="background:#e11d48" onclick="delEvModal('+id+')">🗑️</button>':'')+'</div>');
-};
-
-window.saveFullEv = function(oldId){
-  if(!eT.value.trim()) return;
-  if(oldId) evs = evs.filter(x=>x.id!==oldId);
-  const iso = edY.value + '-' + edM.value + '-' + edD.value;
-  const dObj = new Date(Number(edY.value), Number(edM.value)-1, Number(edD.value));
-  const wd = (dObj.getDay()+6)%7;
-  const col = eCol.value || '#4f46e5';
-  const list = eRep.value==='daily' ? [0,1,2,3,4,5,6] : [wd];
-  list.forEach((d, k) => evs.push({id:Date.now()+k, d, iso: eRep.value==='once'?iso:null, s:wSH.value+':'+wSM.value, e:wEH.value+':'+wEM.value, t:(eRep.value!=='once'?'🔁 ':'')+eT.value.trim(), note:eN.value.trim(), c:col+'22', b:col, tone:eTn.value}));
-  selDay = Number(edD.value); save(); modal.style.display='none'; vCal();
-};
-
-openEvPlanEdit = function(id=null){
-  const it = id ? famEvs.find(x=>x.id===id) : {id:Date.now(), t:'', iso:'2026-12-20', tm:'14:00', col:'#c026d3', tone:'marimba', n:''};
-  const [hh,mm] = (it.tm||'14:00').split(':');
-  showBox(id?'✎ Event bearbeiten':'🎉 Neues Event',
-    '<input id="ep1" value="'+it.t+'" placeholder="Event-Titel..." style="width:100%;padding:8px;margin-bottom:6px">' +
-    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('ep', it.iso||'2026-12-20')+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Uhrzeit</small><br>'+wh('epH',23,hh)+':'+wh('epM',55,mm,5)+'</div><div style="display:flex;align-items:center;gap:5px"><small>Farbe:</small><input id="epCol" type="color" value="'+(it.col||'#c026d3')+'" style="height:36px;border:none"></div></div>' +
-    toneSelectHtml('epTn', it.tone||'marimba') +
-    '<input id="ep4" value="'+(it.n||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<button class="btn" style="width:100%" onclick="saveFullPlan('+(id||'null')+')">✓ Speichern & in Kalender</button>');
-};
-
-window.saveFullPlan = function(oldId){
-  if(!ep1.value.trim()) return;
-  const iso = epY.value + '-' + epM.value + '-' + epD.value;
-  const tm = epH.value + ':' + epM.value;
-  const dStr = epD.value + '.' + epM.value + '.' + epY.value;
-  const o = {id:oldId||Date.now(), t:ep1.value.trim(), iso, d:dStr, tm, col:epCol.value, tone:epTn.value, n:ep4.value.trim()};
-  const idx = famEvs.findIndex(x=>x.id===oldId); if(idx>=0) famEvs[idx]=o; else famEvs.unshift(o);
-  const wd = (new Date(Number(epY.value), Number(epM.value)-1, Number(epD.value)).getDay()+6)%7;
-  evs.push({id:Date.now(), d:wd, iso, s:tm, e:'18:00', t:'🎉 '+o.t, note:o.n, c:o.col+'22', b:o.col, tone:o.tone});
-  save(); saveFamEvs(); modal.style.display='none'; vEventPlaner();
-};
-vCal();
-vRem = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
-  rems.forEach((x, i) => {
-    const col = x.col || '#4f46e5';
-    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
-    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.rep&&x.rep!=='once'?' • 🔁 Serie':'')+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
-    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" title="Wecker testen" onclick="triggerPop(\'Erinnerung ('+x.time+')\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" title="Bearbeiten" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" title="Löschen" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-window.openRemEx = function(idx = null){
-  const it = idx !== null ? rems[idx] : {t:'', iso:'2026-12-18', time:'08:30', rep:'once', col:'#4f46e5', tone:'marimba', note:''};
-  const [hh, mm] = (it.time || '08:30').split(':');
-  showBox(idx !== null ? '✎ Erinnerung bearbeiten' : '+ Neue Erinnerung / To-do',
-    '<input id="rT" value="'+it.t+'" placeholder="Erinnerung / To-do-Titel..." style="width:100%;padding:9px;margin-bottom:6px">' +
-    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('rd', it.iso || '2026-12-18')+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Wecker-Zeit</small><br>'+wh('rH',23,hh)+':'+wh('rM',55,mm,5)+'</div><div style="display:flex;flex-direction:column;justify-content:center;gap:4px"><select id="rRep" style="padding:6px"><option value="once"'+(it.rep==='once'?' selected':'')+'>1x Einmalig</option><option value="daily"'+(it.rep==='daily'?' selected':'')+'>🔁 Täglich</option><option value="weekly"'+(it.rep==='weekly'?' selected':'')+'>🔁 Wöchentlich</option></select><input id="rCol" type="color" value="'+(it.col||'#4f46e5')+'" style="width:100%;height:32px;border:none"></div></div>' +
-    toneSelectHtml('rTn', it.tone || 'marimba') +
-    '<input id="rN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:8px"><input id="rToCal" type="checkbox" checked> 📅 Auch im 24H-Kalender anzeigen</label>' +
-    '<button class="btn" style="width:100%" onclick="saveRemPro('+idx+')">✓ Speichern</button>');
-};
-
-window.saveRemPro = function(idx){
-  if(!rT.value.trim()) return;
-  const iso = rdY.value + '-' + rdM.value + '-' + rdD.value;
-  const dateStr = rdD.value + '.' + rdM.value + '.' + rdY.value;
-  const time = rH.value + ':' + rM.value;
-  const obj = {t:rT.value.trim(), iso, dateStr, time, rep:rRep.value, col:rCol.value, tone:rTn.value, note:rN.value.trim(), ok:false};
-  if(idx !== null) rems[idx] = obj; else rems.unshift(obj);
-  localStorage.setItem('fa_remlist_v1', JSON.stringify(rems));
-  if(rToCal.checked){
-    const wd = (new Date(Number(rdY.value), Number(rdM.value)-1, Number(rdD.value)).getDay()+6)%7;
-    evs.push({id:Date.now(), d:wd, iso: rRep.value==='once'?iso:null, s:time, e:String(Math.min(Number(rH.value)+1,23)).padStart(2,'0')+':'+rM.value, t:'⏰ '+obj.t, note:obj.note, c:obj.col+'22', b:obj.col, tone:obj.tone});
-    save();
-  }
-  modal.style.display = 'none'; vRem();
-};
-vCal();
-vRem = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
-  rems.forEach((x, i) => {
-    const col = x.col || '#4f46e5';
-    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
-    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
-    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-window.openRemEx = function(idx = null){
-  const it = idx !== null ? rems[idx] : {t:'', iso:'2026-12-18', time:'08:30', rep:'once', col:'#4f46e5', tone:'marimba', note:''};
-  const [hh, mm] = (it.time || '08:30').split(':');
-  showBox(idx !== null ? '✎ Erinnerung bearbeiten' : '+ Neue Erinnerung / To-do',
-    '<input id="rT" value="'+it.t+'" placeholder="Erinnerung / To-do..." style="width:100%;padding:9px;margin-bottom:6px">' +
-    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('rd', it.iso || '2026-12-18')+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Wecker-Zeit</small><br>'+wh('rH',23,hh)+':'+wh('rM',55,mm,5)+'</div><div style="display:flex;flex-direction:column;justify-content:center;gap:4px"><select id="rRep" style="padding:6px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="rCol" type="color" value="'+(it.col||'#4f46e5')+'" style="width:100%;height:32px;border:none"></div></div>' +
-    toneSelectHtml('rTn', it.tone || 'marimba') +
-    '<input id="rN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:8px"><input id="rToCal" type="checkbox" checked> 📅 Auch im 24H-Kalender anzeigen</label>' +
-    '<button class="btn" style="width:100%" onclick="saveRemPro('+idx+')">✓ Speichern</button>');
-};
-window.saveRemPro = function(idx){
-  if(!rT.value.trim()) return;
-  const iso = rdY.value+'-'+rdM.value+'-'+rdD.value, time = rH.value+':'+rM.value;
-  const obj = {t:rT.value.trim(), iso, dateStr:rdD.value+'.'+rdM.value+'.'+rdY.value, time, rep:rRep.value, col:rCol.value, tone:rTn.value, note:rN.value.trim(), ok:false};
-  if(idx !== null) rems[idx] = obj; else rems.unshift(obj);
-  localStorage.setItem('fa_remlist_v1', JSON.stringify(rems));
-  if(rToCal.checked){ const wd=(new Date(Number(rdY.value),Number(rdM.value)-1,Number(rdD.value)).getDay()+6)%7; evs.push({id:Date.now(),d:wd,iso:rRep.value==='once'?iso:null,s:time,e:String(Math.min(Number(rH.value)+1,23)).padStart(2,'0')+':'+rM.value,t:'⏰ '+obj.t,note:obj.note,c:obj.col+'22',b:obj.col,tone:obj.tone}); save(); }
-  modal.style.display = 'none'; vRem();
-};
-vCal();
+let wiw=JSON.parse(localStorage.getItem('fa_wiw_v2'))||[{it:'Reisepässe',pl:'Büro Schublade'}], hDat=JSON.parse(localStorage.getItem('fa_health_v1'))||{sleep:7.5,stress:28,energy:75,water:4}, swD=JSON.parse(localStorage.getItem('fa_sw_v1'))||{linked:false,brand:'Garmin',model:'Venu'};
+function vWiw(q=''){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🧭 Wo ist was?</h3><button class="btn" onclick="const i=prompt(\'Was:\'),p=prompt(\'Wo:\');if(i&&p){wiw.unshift({it:i,pl:p});localStorage.setItem(\'fa_wiw_v2\',JSON.stringify(wiw));vWiw()}">+ Neu</button></div><input oninput="vWiw(this.value)" value="'+q+'" placeholder="🔍 Suchen..." style="width:100%;padding:8px;margin-bottom:8px">'+wiw.filter(x=>(x.it+x.pl).toLowerCase().includes(q.toLowerCase())).map(x=>'<div class="ev"><b>'+x.it+'</b>: '+x.pl+'</div>').join('')+'</div>'; }
+function vPutz(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>✨ Putzplan</h3><button class="btn" onclick="openForm(\'putz\')">+ Schritt</button></div>'+putz.map((p,i)=>'<div class="ev"><label><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putz));vPutz()"> <b>'+p.r+'</b>'+(p.t?' – '+p.t:'')+'</label></div>').join('')+'</div>'; }
+function vRem(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>⏰ Erinnerungen & To-dos</h3><button class="btn" onclick="openForm(\'rem\')">+ Erinnerung</button></div>'+rems.map((x,i)=>'<div class="ev" style="border-left-color:'+(x.col||'#4f46e5')+';display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>📅 '+(x.dateStr||'Heute')+' • ⏰ '+x.time+(x.note?' • 📝 '+x.note:'')+'</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="playTone(\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openForm(\'rem\','+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>').join('')+'</div>'; }
+function vMedis(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openForm(\'medi\')">+ Medi</button></div>'+meds.map((m,i)=>'<div class="ev" style="display:flex;justify-content:space-between"><div><b>'+m.n+'</b> ('+m.t+' Uhr)<br><small>Vorrat: '+m.s+' Stk.</small></div><button class="btn" style="background:#16a34a" onclick="if(meds['+i+'].s>0)meds['+i+'].s--;localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()">✓</button></div>').join('')+'</div>'; }
+function vEventPlaner(){ view.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3>🎉 Eventplaner</h3><button class="btn" onclick="openForm(\'plan\')">+ Event</button></div>'+famEvs.map((x,i)=>'<div class="ev" style="border-left-color:'+(x.col||'#c026d3')+';display:flex;justify-content:space-between;align-items:center"><div><b>'+x.t+'</b><br><small>📅 '+x.d+' • ⏰ '+x.tm+(x.n?' • 📝 '+x.n:'')+'</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openForm(\'plan\','+x.id+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="famEvs.splice('+i+',1);localStorage.setItem(\'fa_famev_v2\',JSON.stringify(famEvs));vEventPlaner()">🗑️</button></div></div>').join('')+'</div>'; }
 function wIco(c){ return c===0?'☀️':(c<=3?'⛅':(c<=48?'🌫️':(c<=67?'🌧️':(c<=77?'❄️':'🌦️')))); }
-vWetterPro = async function(lat=46.929, lon=7.448, name='3084 Wabern / Köniz'){
-  view.innerHTML='<div class="box">Lade Wetterbericht für '+name+'...</div>';
-  try{
-    const h=['api','open-meteo','com'].join('.');
-    const d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FZurich')).json();
-    const t=Math.round(d.current.temperature_2m), fl=Math.round(d.current.apparent_temperature), ico=wIco(d.current.weather_code);
-    let daysH='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px">';
-    for(let i=0;i<5;i++){ const dt=d.daily.time[i].slice(8,10)+'.'+d.daily.time[i].slice(5,7)+'.'; daysH+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 4px;text-align:center"><div style="font-size:11px;font-weight:700;color:#64748b">'+dt+'</div><div style="font-size:22px;margin:4px 0">'+wIco(d.daily.weather_code[i])+'</div><div style="font-size:12px;font-weight:800">'+Math.round(d.daily.temperature_2m_max[i])+'° <span style="color:#94a3b8">'+Math.round(d.daily.temperature_2m_min[i])+'°</span></div><div style="font-size:10px;color:#0284c7">💧'+d.daily.precipitation_probability_max[i]+'%</div></div>'; }
-    daysH+='</div>';
-    view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" style="flex:1;background:#0284c7" onclick="navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>vWetterPro(p.coords.latitude,p.coords.longitude,\'📍 GPS-Standort\'))">📡 GPS-Ortung</button><button class="btn" style="flex:1;background:#16a34a" onclick="showBox(\'🌍 Ort wählen\',\'<input id=wOrt placeholder=z.B. Bern, Thun, Grindelwald... style=width:100%;padding:9px;margin-bottom:10px><button class=btn style=width:100% onclick=searchOrt()>🔍 Wetter laden</button>\')">✍️ Ort suchen</button></div><div style="background:linear-gradient(135deg,#0284c7,#3b82f6);color:#fff;padding:18px;border-radius:18px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;opacity:.9">'+name+'</div><div style="font-size:40px;font-weight:900;line-height:1.1">'+t+'°C</div><div style="font-size:12px;margin-top:4px">Gefühlt '+fl+'°C • 💨 '+Math.round(d.current.wind_speed_10m)+' km/h</div></div><div style="font-size:56px">'+ico+'</div></div>'+daysH+'<div class="ev" style="margin-top:12px;background:#fef3c7;border-color:#d97706">👧 <b>Kleider-Check:</b> '+(t<=4?'Warme Winterjacke, Mütze, Schal & gefütterte Stiefel':'Übergangsjacke, Pullover & Regen-Check')+'</div></div>';
-  }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline. <button class="btn" onclick="vWetterPro()">🔄 Neu laden</button></div>'; }
-};
-vRem = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
-  rems.forEach((x, i) => {
-    const col = x.col || '#4f46e5';
-    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
-    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
-    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-window.openRemEx = function(idx = null){
-  const it = idx !== null ? rems[idx] : {t:'', iso:'2026-12-18', time:'08:30', rep:'once', col:'#4f46e5', tone:'marimba', note:''};
-  const [hh, mm] = (it.time || '08:30').split(':');
-  showBox(idx !== null ? '✎ Erinnerung bearbeiten' : '+ Neue Erinnerung / To-do',
-    '<input id="rT" value="'+it.t+'" placeholder="Erinnerung / To-do..." style="width:100%;padding:9px;margin-bottom:6px">' +
-    '<div style="background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:3px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('rd', it.iso || '2026-12-18')+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:6px;border-radius:10px;margin-bottom:6px"><div><small>Wecker-Zeit</small><br>'+wh('rH',23,hh)+':'+wh('rM',55,mm,5)+'</div><div style="display:flex;flex-direction:column;justify-content:center;gap:4px"><select id="rRep" style="padding:6px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="rCol" type="color" value="'+(it.col||'#4f46e5')+'" style="width:100%;height:32px;border:none"></div></div>' +
-    toneSelectHtml('rTn', it.tone || 'marimba') +
-    '<input id="rN" value="'+(it.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:8px;margin-bottom:8px">' +
-    '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:8px"><input id="rToCal" type="checkbox" checked> 📅 Auch im 24H-Kalender anzeigen</label>' +
-    '<button class="btn" style="width:100%" onclick="saveRemPro('+idx+')">✓ Speichern</button>');
-};
-
-window.saveRemPro = function(idx){
-  if(!rT.value.trim()) return;
-  const iso = rdY.value+'-'+rdM.value+'-'+rdD.value, time = rH.value+':'+rM.value;
-  const obj = {t:rT.value.trim(), iso, dateStr:rdD.value+'.'+rdM.value+'.'+rdY.value, time, rep:rRep.value, col:rCol.value, tone:rTn.value, note:rN.value.trim(), ok:false};
-  if(idx !== null) rems[idx] = obj; else rems.unshift(obj);
-  localStorage.setItem('fa_remlist_v1', JSON.stringify(rems));
-  if(rToCal.checked){ const wd=(new Date(Number(rdY.value),Number(rdM.value)-1,Number(rdD.value)).getDay()+6)%7; evs.push({id:Date.now(),d:wd,iso:rRep.value==='once'?iso:null,s:time,e:String(Math.min(Number(rH.value)+1,23)).padStart(2,'0')+':'+rM.value,t:'⏰ '+obj.t,note:obj.note,c:obj.col+'22',b:obj.col,tone:obj.tone}); save(); }
-  modal.style.display = 'none'; vRem();
-};
+async function vWetter(lat=46.929,lon=7.448,name='3084 Wabern / Köniz'){ view.innerHTML='<div class="box">Lade Wetter...</div>'; try{ const h=['api','open-meteo','com'].join('.'),d=await(await fetch('https://'+h+'/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FZurich')).json(),t=Math.round(d.current.temperature_2m),fl=Math.round(d.current.apparent_temperature); let g='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px">'; for(let i=0;i<5;i++) g+='<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 2px;text-align:center"><div style="font-size:10px">'+d.daily.time[i].slice(8,10)+'.'+d.daily.time[i].slice(5,7)+'.</div><div style="font-size:20px">'+wIco(d.daily.weather_code[i])+'</div><div style="font-size:11px;font-weight:800">'+Math.round(d.daily.temperature_2m_max[i])+'°/'+Math.round(d.daily.temperature_2m_min[i])+'°</div><div style="font-size:9px;color:#0284c7">💧'+d.daily.precipitation_probability_max[i]+'%</div></div>'; view.innerHTML='<div class="box"><div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn" style="flex:1;background:#0284c7" onclick="navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>vWetter(p.coords.latitude,p.coords.longitude,\'📍 GPS\'))">📡 GPS</button><button class="btn" style="flex:1;background:#16a34a" onclick="const q=prompt(\'Ort:\');if(q)goWOrt(q)">✍️ Ort</button></div><div style="background:linear-gradient(135deg,#0284c7,#3b82f6);color:#fff;padding:16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center"><div><small>'+name+'</small><div style="font-size:36px;font-weight:900">'+t+'°C</div><small>Gefühlt '+fl+'°C • 💨 '+Math.round(d.current.wind_speed_10m)+' km/h</small></div><div style="font-size:50px">'+wIco(d.current.weather_code)+'</div></div>'+g+'</div><div class="ev" style="margin-top:10px;background:#fef3c7">👧 <b>Kleider:</b> '+(t<=4?'Winterjacke, Mütze, Schal & Stiefel':'Übergangsjacke')+'</div></div>'; }catch(e){ view.innerHTML='<div class="box">⚠️ Wetter offline</div>'; } }
+async function goWOrt(q){ const g=['geocoding-api','open-meteo','com'].join('.'),r=await(await fetch('https://'+g+'/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json(); if(r.results&&r.results[0])vWetter(r.results[0].latitude,r.results[0].longitude,'📍 '+r.results[0].name); }
+function vRatgeber(){ view.innerHTML='<div class="box"><h3>📚 Ratgeber, Gesundheit & Rezepte</h3><div style="background:#fef3c7;padding:10px;border-radius:12px;margin:8px 0"><b>❤️ Gesundheit & Smartwatch:</b> Schlaf '+hDat.sleep+'h • Stress '+hDat.stress+'/100 • Energie '+hDat.energy+'% • 💧 '+hDat.water+' <button class="btn" style="padding:2px 7px;background:#0284c7" onclick="hDat.water++;localStorage.setItem(\'fa_health_v1\',JSON.stringify(hDat));vRatgeber()">+1</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><a href="https://migros.ch" target="_blank" class="btn" style="background:#ea8c1e;text-decoration:none">🥕 Migusto</a><a href="https://fooby.ch" target="_blank" class="btn" style="background:#16a34a;text-decoration:none">🥗 FOOBY</a><a href="https://bettybossi.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🍰 Betty Bossi</a></div><div class="ev" style="background:#eef2ff"><b>🧠 ADHS-Coach:</b> Start-Blockade: Handy weg, 5-Min.-Timer stellen, nur 1 Teil anfangen.</div><div class="ev"><b>💛 Jesper Juul:</b> Gleichwürdigkeit & persönliche Ich-Sprache.</div></div>'; }
+function vWatch(){ view.innerHTML='<div class="box"><h3>⌚ Smartwatch-Kopplung</h3><p style="font-size:12px;margin:6px 0 10px">Status: <b>'+(swD.linked?'🟢 Gekoppelt ('+swD.brand+')':'⚪ Nicht gekoppelt')+'</b></p><button class="btn" style="width:100%;background:#16a34a" onclick="swD.linked=!swD.linked;localStorage.setItem(\'fa_sw_v1\',JSON.stringify(swD));vWatch()">🔗 Garmin / Apple Watch / Samsung koppeln</button></div>'; }
+function vMailPlan(){ showBox('📄 Arbeitsplaner (E-Mail / PDF)','<textarea id="mTxt" rows="4" placeholder="E-Mail-Text einfügen (z.B. Mo 08:00-17:00 Büro)..." style="width:100%;padding:8px;margin-bottom:8px"></textarea><button class="btn" style="width:100%" onclick="if(mTxt.value){evs.push({id:Date.now(),d:getWeek().todayIdx,s:\'08:00\',e:\'17:00\',t:\'📄 \'+mTxt.value.slice(0,22),c:\'#fee2e2\',b:\'#e11d48\'});save();modal.style.display=\'none\';vCal()}">✓ In Kalender</button>'); }
+function vScan(){ showBox('📸 Termin / Stundenplan scannen','<label class="btn" style="display:block;text-align:center;background:#0284c7;cursor:pointer">📷 Foto / Kamera wählen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="if(this.files[0]){evs.push({id:Date.now(),d:getWeek().todayIdx,s:\'09:00\',e:\'10:00\',t:\'📸 \'+this.files[0].name.slice(0,20),c:\'#e0e7ff\',b:\'#4f46e5\'});save();modal.style.display=\'none\';vCal()}"></label>'); }
+function vHandbuch(){ view.innerHTML='<div class="box"><h3>🎬 Handbuch & Urheberrecht</h3><div class="ev" style="background:#0f172a;color:#fff"><b>🔄 Live-Guide:</b> Enthält automatisch alle aktiven Bereiche (Kalender, Erinnerungen, Eventplaner, Medis, Putzplan, Wetter, Ratgeber, Smartwatch & Scanner).</div><div class="ev"><b>⚖️ Urheberrecht:</b> '+OWNER+'</div></div>'; }
+let sMini=false; function togSide(){ sMini=!sMini; drw.style.background=sMini?'transparent':'rgba(15,23,42,.45)'; drw.style.pointerEvents=sMini?'none':'auto'; pnl.style.pointerEvents='auto'; pnl.style.width=sMini?'64px':'260px'; miniB.textContent=sMini?'▶':'◀'; Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b=>{if(!b.dataset.f)b.dataset.f=b.textContent; b.textContent=sMini?Array.from(b.dataset.f)[0]:b.dataset.f; b.style.textAlign=sMini?'center':'left';}); }
+const mList=[['📅 Kalender',vCal],['🧭 Wo ist was?',()=>vWiw('')],['✨ Putzplan',vPutz],['⏰ Erinnerungen',vRem],['💊 Medis',vMedis],['🎉 Eventplaner',vEventPlaner],['🌤️ Live-Wetter 3084 Wabern',()=>vWetter()],['📚 Ratgeber, Gesundheit & Rezepte',vRatgeber],['⌚ Smartwatch koppeln',vWatch],['📄 Arbeitsplaner (E-Mail)',vMailPlan],['📸 Termin / Stundenplan scannen',vScan],['🏫 Klapp Schule',()=>window.open('https://klapp.mobi','_blank')],['🌴 Ferien & Fäger',()=>window.open('https://faeger.ch','_blank')],['🎬 Handbuch & Urheberrecht',vHandbuch]];
+pnl.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Family ADHS</b><div><button id="miniB" onclick="togSide()" style="width:auto;padding:4px 8px;margin-right:4px">◀</button><button onclick="drw.style.display=\'none\'" style="width:auto;padding:4px 8px">✕</button></div></div>';
+mList.forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{if(!sMini)drw.style.display='none';fn();}; pnl.appendChild(b); });
 vCal();
-window.openUniversalCard = function(cfg){
-  const [sh,sm]=(cfg.s||'08:30').split(':'), [eh,em]=(cfg.e||'09:30').split(':');
-  showBox(cfg.title,
-    '<input id="uT" value="'+(cfg.t||'')+'" placeholder="'+(cfg.ph||'Titel...')+'" style="width:100%;padding:9px;margin-bottom:8px;font-size:15px">' +
-    '<div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Datum (Tag • Monat • Jahr)</small>'+dateWheels('ud', cfg.iso||'2026-12-18')+'</div>' +
-    '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px"><div><small>Start</small><br>'+wh('uSH',23,sh)+':'+wh('uSM',55,sm,5)+'</div><div><small>Ende</small><br>'+wh('uEH',23,eh)+':'+wh('uEM',55,em,5)+'</div></div>' +
-    '<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px"><select id="uRep" style="padding:8px"><option value="once">1x Einmalig</option><option value="daily">🔁 Täglich</option><option value="weekly">🔁 Wöchentlich</option></select><input id="uCol" type="color" value="'+(cfg.col||'#4f46e5')+'" style="width:46px;height:38px;border:none"></div>' +
-    toneSelectHtml('uTn', cfg.tone||'marimba') +
-    '<input id="uN" value="'+(cfg.note||'')+'" placeholder="📝 Bemerkungen..." style="width:100%;padding:9px;margin-bottom:10px">' +
-    '<button class="btn" style="width:100%;padding:10px" onclick="saveUniversalCard(\''+cfg.kind+'\','+(cfg.idx!==undefined&&cfg.idx!==null?cfg.idx:'null')+')">✓ Speichern</button>');
-};
-
-window.saveUniversalCard = function(kind, idx){
-  if(!uT.value.trim()) return;
-  const iso=udY.value+'-'+udM.value+'-'+udD.value, s=uSH.value+':'+uSM.value, e=uEH.value+':'+uEM.value;
-  const dStr=udD.value+'.'+udM.value+'.'+udY.value, wd=(new Date(Number(udY.value),Number(udM.value)-1,Number(udD.value)).getDay()+6)%7;
-  const item={t:uT.value.trim(), iso, dateStr:dStr, d:dStr, time:s, tm:s, s, e, rep:uRep.value, col:uCol.value, tone:uTn.value, note:uN.value.trim(), n:uN.value.trim(), ok:false};
-  if(kind==='rem'){ if(idx!==null)rems[idx]=item; else rems.unshift(item); localStorage.setItem('fa_remlist_v1',JSON.stringify(rems)); }
-  if(kind==='plan'){ if(idx!==null)famEvs[idx]={...famEvs[idx],...item}; else famEvs.unshift({id:Date.now(),...item}); saveFamEvs(); }
-  if(kind==='medi'){ if(idx!==null)meds[idx]={...meds[idx],n:item.t,t:s,col:item.col,tone:item.tone,note:item.note}; else meds.push({n:item.t,t:s,s:30,col:item.col,tone:item.tone,note:item.note}); localStorage.setItem('fa_meds_v1',JSON.stringify(meds)); }
-  if(kind==='putz'){ putz.push({r:item.t,t:item.note||'Aufgabe',time:s,col:item.col,tone:item.tone,ok:false}); localStorage.setItem('fa_pt_c1',JSON.stringify(putz)); }
-  const ico = kind==='rem'?'⏰ ':kind==='plan'?'🎉 ':kind==='medi'?'💊 ':'✨ ';
-  evs.push({id:Date.now(), d:wd, iso:uRep.value==='once'?iso:null, s, e, t:ico+item.t, note:item.note, c:item.col+'22', b:item.col, tone:item.tone});
-  save(); modal.style.display='none';
-  if(kind==='rem') vRem(); else if(kind==='plan') vEventPlaner(); else if(kind==='medi') vMedis(); else vPutz();
-};
-
-openRemEx = function(idx=null){ const x=idx!==null?rems[idx]:{}; openUniversalCard({kind:'rem', idx, title:idx!==null?'✎ Erinnerung bearbeiten':'+ Neue Erinnerung', ph:'Erinnerung / To-do...', t:x.t, iso:x.iso, s:x.time||'08:30', e:x.e||'09:00', col:x.col||'#4f46e5', tone:x.tone, note:x.note}); };
-openEvPlanEdit = function(id=null){ const idx=id?famEvs.findIndex(x=>x.id===id):null, x=idx!==null&&idx>=0?famEvs[idx]:{}; openUniversalCard({kind:'plan', idx:idx>=0?idx:null, title:id?'✎ Event bearbeiten':'+ Neues Event', ph:'Event-Titel...', t:x.t, iso:x.iso, s:x.tm||'14:00', e:x.e||'17:00', col:x.col||'#c026d3', tone:x.tone, note:x.n}); };
-openMediC = function(){ openUniversalCard({kind:'medi', title:'+ Neues Medikament', ph:'Medikament & Dosierung...', s:'08:00', e:'08:15', col:'#d97706'}); };
-openPutzC = function(){ openUniversalCard({kind:'putz', title:'+ Neuer Putz-Schritt', ph:'Raum & Aufgabe...', s:'09:00', e:'10:00', col:'#16a34a'}); };
-vCal();
-vCal = function(){
-  const w = getWeek(), mob = window.innerWidth <= 820;
-  const selObj = w.days.find(x => Number(x.n) === selDay) || w.days[w.todayIdx];
-  const vis = calViewMode === 'day' ? [selObj] : (mob ? w.days.slice(kOff, kOff + 3) : w.days);
-  const now = new Date(), nowTop = (now.getHours() + now.getMinutes()/60) * 46;
-  mHdr.textContent = w.month + ' ▾'; dHdr.textContent = String(w.todayNum);
-
-  let h = '<div style="background:#fff"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px;gap:6px">';
-  h += '<div style="display:flex;gap:5px"><button class="btn" style="padding:5px 11px;background:'+(calViewMode==='week'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='week'?'#fff':'#0f172a')+'" onclick="calViewMode=\'week\';vCal()">📅 Wochenansichtnansicht</button><button class="btn" style="padding:5px 11px;background:'+(calViewMode==='day'?'#4f46e5':'#f1f5f9')+';color:'+(calViewMode==='day'?'#fff':'#0f172a')+'" onclick="calViewMode=\'day\';vCal()">1️⃣ Tagesansichtesansicht</button></div>';
-  h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:5px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.max(1,selDay-1);}else{kOff=Math.max(0,kOff-1);}vCal()">◀</button><button class="btn" style="padding:5px 10px;background:#f1f5f9;color:#0f172a" onclick="if(calViewMode===\'day\'){selDay=Math.min(31,selDay+1);}else{kOff=Math.min(4,kOff+1);}vCal()">▶</button></div></div>';
-
-  h += '<div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0"><div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
-  vis.forEach(d => { const act = Number(d.n) === selDay; h += '<div onclick="selDay='+Number(d.n)+';vCal()" style="text-align:center;cursor:pointer"><div style="font-size:11px;font-weight:600;color:'+(act?'#4f46e5':'#64748b')+'">'+d.l+'</div><div style="width:28px;height:28px;line-height:28px;margin:2px auto 0;border-radius:50%;font-size:13px;font-weight:800;background:'+(act?'#4f46e5':'transparent')+';color:'+(act?'#fff':'#0f172a')+'">'+d.n+'</div></div>'; });
-  h += '</div><div style="display:grid;grid-template-columns:46px repeat('+vis.length+',1fr);height:1104px;overflow-y:auto"><div>';
-  for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;padding:2px 6px 0 0;font-size:10px;color:#94a3b8;text-align:right">'+String(hr).padStart(2,'0')+':00</div>';
-  h += '</div>';
-  vis.forEach(d => {
-    const iso = '2026-12-' + String(d.n).padStart(2,'0');
-    h += '<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
-    for(let hr=0;hr<=23;hr++) h += '<div style="height:46px;border-top:1px solid #f1f5f9;cursor:pointer" onclick="openEvModal(null,'+d.i+','+hr+')"></div>';
-    if(Number(d.n) === now.getDate()) h += '<div style="position:absolute;left:0;right:0;top:'+nowTop+'px;border-top:2px solid #e11d48;z-index:20;pointer-events:none"><span style="background:#e11d48;color:#fff;font-size:9px;font-weight:800;padding:1px 4px;border-radius:4px;position:relative;top:-9px">'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+'</span></div>';
-    evs.filter(x => x.iso ? x.iso === iso : x.d === d.i).forEach(x => { const p1=x.s.split(':'),p2=x.e.split(':'),h1=Number(p1[0])+Number(p1[1])/60,h2=Number(p2[0])+Number(p2[1])/60; h += '<div onclick="openEvModal('+x.id+')" style="position:absolute;left:3px;right:3px;top:'+(h1*46)+'px;height:'+Math.max((h2-h1)*46,30)+'px;background:'+(x.c||'#e0e7ff')+';border-left:3.5px solid '+(x.b||'#4f46e5')+';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer;overflow:hidden">'+x.t+'<div style="font-size:10px;font-weight:500">'+x.s+'–'+x.e+'</div></div>'; });
-    h += '</div>';
-  });
-  view.innerHTML = h + '</div></div>';
-};
-vRem = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>⏰ Erinnerungen, To-dos & Wecker</h3><button class="btn" onclick="openRemEx()">+ Erinnerung</button></div>';
-  rems.forEach((x, i) => {
-    const col = x.col || '#4f46e5';
-    h += '<div class="ev" style="border-left-color:'+col+';background:'+col+'15;display:flex;justify-content:space-between;align-items:center;gap:6px;opacity:'+(x.ok?.55:1)+'">';
-    h += '<label style="display:flex;gap:8px;align-items:flex-start;flex:1;cursor:pointer"><input type="checkbox" style="margin-top:3px" '+(x.ok?'checked':'')+' onchange="rems['+i+'].ok=!rems['+i+'].ok;localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()"><div><b>'+x.t+'</b><div style="font-size:11px;color:#475569;margin-top:2px">📅 '+(x.dateStr||'Heute')+' • ⏰ <b>'+x.time+' Uhr</b>'+(x.note?'<br>📝 '+x.note:'')+'</div></div></label>';
-    h += '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="triggerPop(\'Erinnerung\',\''+x.t.replace(/'/g,'')+'\',\''+(x.tone||'marimba')+'\')">🔊</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openRemEx('+i+')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="rems.splice('+i+',1);localStorage.setItem(\'fa_remlist_v1\',JSON.stringify(rems));vRem()">🗑️</button></div></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-vMedis = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediC()">+ Medi</button></div>';
-  meds.forEach((m, i) => {
-    h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+m.n+'</b> ('+m.t+' Uhr)<br><small>Vorrat: '+m.s+' Stk.'+(m.note?' • 📝 '+m.note:'')+'</small></div><button class="btn" style="background:#16a34a" onclick="if(meds['+i+'].s>0)meds['+i+'].s--;localStorage.setItem(\'fa_meds_v1\',JSON.stringify(meds));vMedis()">✓</button></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-vPutz = function(){
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>✨ Putzplan</h3><button class="btn" onclick="openPutzC()">+ Schritt</button></div>';
-  putz.forEach((p, i) => {
-    h += '<div class="ev"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(p.ok?'checked':'')+' onchange="putz['+i+'].ok=!putz['+i+'].ok;localStorage.setItem(\'fa_pt_c1\',JSON.stringify(putz));vPutz()"><div><b>'+p.r+'</b>'+(p.time?' ('+p.time+' Uhr)':'')+(p.t?' – '+p.t:'')+'</div></label></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-vCal();
-let btnEdit=false, btnHide=JSON.parse(localStorage.getItem('fa_bh')||'[]'), btnPos=JSON.parse(localStorage.getItem('fa_bp')||'{}'), btnSty=JSON.parse(localStorage.getItem('fa_bs')||'{}');
-function bKey(b){ return b.id || ('b_'+b.textContent.replace(/[✕✎]/g,'').trim().slice(0,16)); }
-function applyBtns(){
-  document.querySelectorAll('button').forEach(b=>{
-    if(b.closest('#modal')||b.id==='btnDonePill'||b.classList.contains('bTool')) return;
-    const k=bKey(b);
-    if(btnHide.includes(k)){ b.style.display='none'; return; }
-    if(btnPos[k]){ b.style.position='fixed'; b.style.left=btnPos[k].x+'px'; b.style.top=btnPos[k].y+'px'; b.style.right='auto'; b.style.bottom='auto'; b.style.zIndex='180'; }
-    if(btnSty[k]){ if(btnSty[k].t) b.childNodes[0].nodeValue=btnSty[k].t; if(btnSty[k].c) b.style.background=btnSty[k].c; }
-    b.querySelectorAll('.bTool').forEach(x=>x.remove());
-    if(btnEdit){
-      if(getComputedStyle(b).position==='static') b.style.position='relative';
-      b.style.outline='2px dashed #4f46e5';
-      const del=Object.assign(document.createElement('span'),{className:'bTool',textContent:'✕',style:'position:absolute;top:-7px;right:-7px;background:#e11d48;color:#fff;width:18px;height:18px;line-height:18px;border-radius:50%;font-size:10px;text-align:center;cursor:pointer;z-index:220'});
-      del.onclick=e=>{ e.stopPropagation(); btnHide.push(k); localStorage.setItem('fa_bh',JSON.stringify(btnHide)); b.style.display='none'; };
-      const ed=Object.assign(document.createElement('span'),{className:'bTool',textContent:'✎',style:'position:absolute;top:-7px;left:-7px;background:#0284c7;color:#fff;width:18px;height:18px;line-height:18px;border-radius:50%;font-size:10px;text-align:center;cursor:pointer;z-index:220'});
-      ed.onclick=e=>{ e.stopPropagation(); const nt=prompt('Button-Text:',b.childNodes[0].nodeValue.trim()); const nc=prompt('Farbe (z.B. #16a34a, #e11d48, #4f46e5):',''); btnSty[k]={t:nt||b.childNodes[0].nodeValue.trim(),c:nc||''}; localStorage.setItem('fa_bs',JSON.stringify(btnSty)); applyBtns(); };
-      b.append(del,ed);
-    } else b.style.outline='';
-  });
-}
-function toggleBtnMode(){
-  btnEdit=!btnEdit; let p=document.getElementById('btnDonePill');
-  if(btnEdit&&!p){ p=Object.assign(document.createElement('button'),{id:'btnDonePill',textContent:'✓ Buttons fertig angepasst',onclick:toggleBtnMode,style:'position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;border:none;padding:9px 16px;border-radius:20px;font-weight:800;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer'}); document.body.appendChild(p); }
-  else if(!btnEdit&&p) p.remove();
-  applyBtns();
-}
-let dBtn=null,dX=0,dY=0;
-function dStart(e){ if(!btnEdit||e.target.classList.contains('bTool'))return; const b=e.target.closest('button'); if(!b||b.id==='btnDonePill')return; dBtn=b; const pt=e.touches?e.touches[0]:e,r=b.getBoundingClientRect(); dX=pt.clientX-r.left; dY=pt.clientY-r.top; }
-function dMove(e){ if(!dBtn||!btnEdit)return; e.preventDefault(); const pt=e.touches?e.touches[0]:e,nx=Math.max(4,Math.min(innerWidth-40,pt.clientX-dX)),ny=Math.max(4,Math.min(innerHeight-40,pt.clientY-dY)); dBtn.style.position='fixed'; dBtn.style.left=nx+'px'; dBtn.style.top=ny+'px'; dBtn.style.right='auto'; dBtn.style.bottom='auto'; dBtn.style.zIndex='180'; btnPos[bKey(dBtn)]={x:Math.round(nx),y:Math.round(ny)}; }
-function dEnd(){ if(dBtn){ localStorage.setItem('fa_bp',JSON.stringify(btnPos)); dBtn=null; } }
-addEventListener('mousedown',dStart); addEventListener('mousemove',dMove); addEventListener('mouseup',dEnd);
-addEventListener('touchstart',dStart,{passive:true}); addEventListener('touchmove',dMove,{passive:false}); addEventListener('touchend',dEnd);
-[['🎛️ Buttons verschieben & anpassen',toggleBtnMode],['🔄 Buttons zurücksetzen',()=>{localStorage.removeItem('fa_bh');localStorage.removeItem('fa_bp');localStorage.removeItem('fa_bs');location.reload();}]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
-setTimeout(applyBtns,300);
-let adhsZen = false;
-window.toggleAdhsZen = function(){
-  adhsZen = !adhsZen;
-  const dock = document.getElementById('dock'), fab = document.getElementById('fab');
-  if(dock) dock.style.display = adhsZen ? 'none' : 'flex';
-  if(fab) fab.style.display = adhsZen ? 'none' : 'block';
-  let bar = document.getElementById('zenBar');
-  if(adhsZen && !bar){
-    bar = Object.assign(document.createElement('div'), {id:'zenBar', style:'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:800;z-index:999;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer', textContent:'🧘 ADHS-Fokus aktiv • Tippen zum Öffnen', onclick:toggleAdhsZen});
-    document.body.appendChild(bar);
-  } else if(!adhsZen && bar) bar.remove();
-};
-
-window.vUiConfig = function(){
-  const items = Array.from(document.querySelectorAll('#dock button, #pnl button')).filter(b => b.textContent.trim().length > 1 && !b.textContent.includes('✕'));
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎛️ ADHS-Oberfläche & Buttons</h3><button class="btn" style="background:#64748b;padding:4px 10px" onclick="vCal()">✕</button></div>';
-  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px"><button class="btn" style="background:#0f172a" onclick="toggleAdhsZen()">🧘 Ruhemodus</button><button class="btn" style="background:#4f46e5" onclick="toggleBtnMode()">✋ Frei schieben</button></div>';
-  h += '<div style="font-size:12px;color:#475569;margin-bottom:8px"><b>Sichtbare Buttons wählen (übersichtlich):</b></div>';
-  items.forEach((b, i) => {
-    const k = bKey(b), hid = btnHide.includes(k), lbl = b.textContent.replace(/[✕✎]/g,'').trim();
-    h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:5px"><label style="display:flex;gap:8px;align-items:center;flex:1;cursor:pointer"><input type="checkbox" '+(!hid?'checked':'')+' onchange="toggleHideKey(\''+k.replace(/'/g,'')+'\')"><span>'+lbl+'</span></label><button class="btn" style="padding:3px 8px;background:#0284c7" onclick="renameBtnKey(\''+k.replace(/'/g,'')+'\',\''+lbl.replace(/'/g,'')+'\')">✎</button></div>';
-  });
-  h += '<button class="btn" style="width:100%;background:#e11d48;margin-top:8px" onclick="localStorage.removeItem(\'fa_bh\');localStorage.removeItem(\'fa_bp\');localStorage.removeItem(\'fa_bs\');location.reload()">🔄 Standard wiederherstellen</button></div>';
-  view.innerHTML = h;
-};
-window.toggleHideKey = function(k){
-  if(btnHide.includes(k)) btnHide = btnHide.filter(x=>x!==k); else btnHide.push(k);
-  localStorage.setItem('fa_bh', JSON.stringify(btnHide));
-  applyBtns();
-};
-window.renameBtnKey = function(k, old){
-  showBox('✎ Button anpassen', '<input id="rnTxt" value="'+old+'" style="width:100%;padding:9px;margin-bottom:8px"><input id="rnCol" type="color" value="#4f46e5" style="width:100%;height:38px;border:none;margin-bottom:10px"><button class="btn" style="width:100%" onclick="btnSty[\''+k+'\']={t:rnTxt.value,c:rnCol.value};localStorage.setItem(\'fa_bs\',JSON.stringify(btnSty));modal.style.display=\'none\';applyBtns();vUiConfig()">✓ Übernehmen</button>');
-};
-const origShowBox = showBox;
-showBox = function(title, html){
-  origShowBox(title, '<div id="boxBody">'+html+'</div>');
-  const hdr = document.querySelector('#modal .box > div:first-child');
-  if(hdr){
-    const minB = Object.assign(document.createElement('button'), {textContent:'—', style:'border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;margin-right:4px;cursor:pointer'});
-    minB.onclick = () => { const b = document.getElementById('boxBody'); b.style.display = b.style.display==='none' ? 'block' : 'none'; };
-    hdr.lastElementChild.parentNode.insertBefore(minB, hdr.lastElementChild);
-  }
-};
-const bCfg = document.createElement('button'); bCfg.textContent = '🎛️ ADHS-Oberfläche & Buttons';
-bCfg.onclick = () => { drw.style.display = 'none'; vUiConfig(); };
-pnl.insertBefore(bCfg, pnl.children[1]);
-let sideCfg = JSON.parse(localStorage.getItem('fa_side_cfg') || '{}');
-let sideOrder = JSON.parse(localStorage.getItem('fa_side_order') || '[]');
-let sideMini = false;
-
-window.toggleSideMini = function(){
-  sideMini = !sideMini;
-  drw.style.background = sideMini ? 'transparent' : 'rgba(15,23,42,.45)';
-  drw.style.pointerEvents = sideMini ? 'none' : 'auto';
-  pnl.style.pointerEvents = 'auto';
-  pnl.style.width = sideMini ? '66px' : '275px';
-  pnl.style.boxShadow = '4px 0 20px rgba(0,0,0,.15)';
-  const mb = document.getElementById('miniSideBtn');
-  if(mb) mb.textContent = sideMini ? '▶' : '◀';
-  Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b => {
-    if(!b.dataset.full) b.dataset.full = b.textContent.trim();
-    const lbl = sideCfg[b.dataset.full]?.lbl || b.dataset.full;
-    b.textContent = sideMini ? Array.from(lbl)[0] : lbl;
-    b.style.textAlign = sideMini ? 'center' : 'left';
-    b.style.fontSize = sideMini ? '20px' : '13px';
-    b.style.padding = sideMini ? '10px 4px' : '10px 11px';
-  });
-};
-
-window.applySideAll = function(){
-  const btns = Array.from(pnl.querySelectorAll('button')).slice(2);
-  if(sideOrder.length){
-    btns.sort((a, b) => {
-      const ia = sideOrder.indexOf(a.dataset.full || a.textContent.trim());
-      const ib = sideOrder.indexOf(b.dataset.full || b.textContent.trim());
-      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-    }).forEach(b => pnl.appendChild(b));
-  }
-  Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b => {
-    if(!b.dataset.full) b.dataset.full = b.textContent.trim();
-    const c = sideCfg[b.dataset.full];
-    b.style.display = c?.hide ? 'none' : 'block';
-    if(c?.lbl) b.textContent = sideMini ? Array.from(c.lbl)[0] : c.lbl;
-    if(c?.col){ b.style.background = c.col + '22'; b.style.borderLeft = '4px solid ' + c.col; }
-  });
-};
+</script></body></html>
