@@ -616,4 +616,144 @@ vPutz = function(){
   view.innerHTML = h + '</div>';
 };
 vCal();
+let btnEdit=false, btnHide=JSON.parse(localStorage.getItem('fa_bh')||'[]'), btnPos=JSON.parse(localStorage.getItem('fa_bp')||'{}'), btnSty=JSON.parse(localStorage.getItem('fa_bs')||'{}');
+function bKey(b){ return b.id || ('b_'+b.textContent.replace(/[✕✎]/g,'').trim().slice(0,16)); }
+function applyBtns(){
+  document.querySelectorAll('button').forEach(b=>{
+    if(b.closest('#modal')||b.id==='btnDonePill'||b.classList.contains('bTool')) return;
+    const k=bKey(b);
+    if(btnHide.includes(k)){ b.style.display='none'; return; }
+    if(btnPos[k]){ b.style.position='fixed'; b.style.left=btnPos[k].x+'px'; b.style.top=btnPos[k].y+'px'; b.style.right='auto'; b.style.bottom='auto'; b.style.zIndex='180'; }
+    if(btnSty[k]){ if(btnSty[k].t) b.childNodes[0].nodeValue=btnSty[k].t; if(btnSty[k].c) b.style.background=btnSty[k].c; }
+    b.querySelectorAll('.bTool').forEach(x=>x.remove());
+    if(btnEdit){
+      if(getComputedStyle(b).position==='static') b.style.position='relative';
+      b.style.outline='2px dashed #4f46e5';
+      const del=Object.assign(document.createElement('span'),{className:'bTool',textContent:'✕',style:'position:absolute;top:-7px;right:-7px;background:#e11d48;color:#fff;width:18px;height:18px;line-height:18px;border-radius:50%;font-size:10px;text-align:center;cursor:pointer;z-index:220'});
+      del.onclick=e=>{ e.stopPropagation(); btnHide.push(k); localStorage.setItem('fa_bh',JSON.stringify(btnHide)); b.style.display='none'; };
+      const ed=Object.assign(document.createElement('span'),{className:'bTool',textContent:'✎',style:'position:absolute;top:-7px;left:-7px;background:#0284c7;color:#fff;width:18px;height:18px;line-height:18px;border-radius:50%;font-size:10px;text-align:center;cursor:pointer;z-index:220'});
+      ed.onclick=e=>{ e.stopPropagation(); const nt=prompt('Button-Text:',b.childNodes[0].nodeValue.trim()); const nc=prompt('Farbe (z.B. #16a34a, #e11d48, #4f46e5):',''); btnSty[k]={t:nt||b.childNodes[0].nodeValue.trim(),c:nc||''}; localStorage.setItem('fa_bs',JSON.stringify(btnSty)); applyBtns(); };
+      b.append(del,ed);
+    } else b.style.outline='';
+  });
+}
+function toggleBtnMode(){
+  btnEdit=!btnEdit; let p=document.getElementById('btnDonePill');
+  if(btnEdit&&!p){ p=Object.assign(document.createElement('button'),{id:'btnDonePill',textContent:'✓ Buttons fertig angepasst',onclick:toggleBtnMode,style:'position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;border:none;padding:9px 16px;border-radius:20px;font-weight:800;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:pointer'}); document.body.appendChild(p); }
+  else if(!btnEdit&&p) p.remove();
+  applyBtns();
+}
+let dBtn=null,dX=0,dY=0;
+function dStart(e){ if(!btnEdit||e.target.classList.contains('bTool'))return; const b=e.target.closest('button'); if(!b||b.id==='btnDonePill')return; dBtn=b; const pt=e.touches?e.touches[0]:e,r=b.getBoundingClientRect(); dX=pt.clientX-r.left; dY=pt.clientY-r.top; }
+function dMove(e){ if(!dBtn||!btnEdit)return; e.preventDefault(); const pt=e.touches?e.touches[0]:e,nx=Math.max(4,Math.min(innerWidth-40,pt.clientX-dX)),ny=Math.max(4,Math.min(innerHeight-40,pt.clientY-dY)); dBtn.style.position='fixed'; dBtn.style.left=nx+'px'; dBtn.style.top=ny+'px'; dBtn.style.right='auto'; dBtn.style.bottom='auto'; dBtn.style.zIndex='180'; btnPos[bKey(dBtn)]={x:Math.round(nx),y:Math.round(ny)}; }
+function dEnd(){ if(dBtn){ localStorage.setItem('fa_bp',JSON.stringify(btnPos)); dBtn=null; } }
+addEventListener('mousedown',dStart); addEventListener('mousemove',dMove); addEventListener('mouseup',dEnd);
+addEventListener('touchstart',dStart,{passive:true}); addEventListener('touchmove',dMove,{passive:false}); addEventListener('touchend',dEnd);
+[['🎛️ Buttons verschieben & anpassen',toggleBtnMode],['🔄 Buttons zurücksetzen',()=>{localStorage.removeItem('fa_bh');localStorage.removeItem('fa_bp');localStorage.removeItem('fa_bs');location.reload();}]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{drw.style.display='none';fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
+setTimeout(applyBtns,300);
+let adhsZen = false;
+window.toggleAdhsZen = function(){
+  adhsZen = !adhsZen;
+  const dock = document.getElementById('dock'), fab = document.getElementById('fab');
+  if(dock) dock.style.display = adhsZen ? 'none' : 'flex';
+  if(fab) fab.style.display = adhsZen ? 'none' : 'block';
+  let bar = document.getElementById('zenBar');
+  if(adhsZen && !bar){
+    bar = Object.assign(document.createElement('div'), {id:'zenBar', style:'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:22px;font-size:13px;font-weight:800;z-index:999;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer', textContent:'🧘 ADHS-Fokus aktiv • Tippen zum Öffnen', onclick:toggleAdhsZen});
+    document.body.appendChild(bar);
+  } else if(!adhsZen && bar) bar.remove();
+};
+
+window.vUiConfig = function(){
+  const items = Array.from(document.querySelectorAll('#dock button, #pnl button')).filter(b => b.textContent.trim().length > 1 && !b.textContent.includes('✕'));
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎛️ ADHS-Oberfläche & Buttons</h3><button class="btn" style="background:#64748b;padding:4px 10px" onclick="vCal()">✕</button></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px"><button class="btn" style="background:#0f172a" onclick="toggleAdhsZen()">🧘 Ruhemodus</button><button class="btn" style="background:#4f46e5" onclick="toggleBtnMode()">✋ Frei schieben</button></div>';
+  h += '<div style="font-size:12px;color:#475569;margin-bottom:8px"><b>Sichtbare Buttons wählen (übersichtlich):</b></div>';
+  items.forEach((b, i) => {
+    const k = bKey(b), hid = btnHide.includes(k), lbl = b.textContent.replace(/[✕✎]/g,'').trim();
+    h += '<div class="ev" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:5px"><label style="display:flex;gap:8px;align-items:center;flex:1;cursor:pointer"><input type="checkbox" '+(!hid?'checked':'')+' onchange="toggleHideKey(\''+k.replace(/'/g,'')+'\')"><span>'+lbl+'</span></label><button class="btn" style="padding:3px 8px;background:#0284c7" onclick="renameBtnKey(\''+k.replace(/'/g,'')+'\',\''+lbl.replace(/'/g,'')+'\')">✎</button></div>';
+  });
+  h += '<button class="btn" style="width:100%;background:#e11d48;margin-top:8px" onclick="localStorage.removeItem(\'fa_bh\');localStorage.removeItem(\'fa_bp\');localStorage.removeItem(\'fa_bs\');location.reload()">🔄 Standard wiederherstellen</button></div>';
+  view.innerHTML = h;
+};
+window.toggleHideKey = function(k){
+  if(btnHide.includes(k)) btnHide = btnHide.filter(x=>x!==k); else btnHide.push(k);
+  localStorage.setItem('fa_bh', JSON.stringify(btnHide));
+  applyBtns();
+};
+window.renameBtnKey = function(k, old){
+  showBox('✎ Button anpassen', '<input id="rnTxt" value="'+old+'" style="width:100%;padding:9px;margin-bottom:8px"><input id="rnCol" type="color" value="#4f46e5" style="width:100%;height:38px;border:none;margin-bottom:10px"><button class="btn" style="width:100%" onclick="btnSty[\''+k+'\']={t:rnTxt.value,c:rnCol.value};localStorage.setItem(\'fa_bs\',JSON.stringify(btnSty));modal.style.display=\'none\';applyBtns();vUiConfig()">✓ Übernehmen</button>');
+};
+const origShowBox = showBox;
+showBox = function(title, html){
+  origShowBox(title, '<div id="boxBody">'+html+'</div>');
+  const hdr = document.querySelector('#modal .box > div:first-child');
+  if(hdr){
+    const minB = Object.assign(document.createElement('button'), {textContent:'—', style:'border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;margin-right:4px;cursor:pointer'});
+    minB.onclick = () => { const b = document.getElementById('boxBody'); b.style.display = b.style.display==='none' ? 'block' : 'none'; };
+    hdr.lastElementChild.parentNode.insertBefore(minB, hdr.lastElementChild);
+  }
+};
+const bCfg = document.createElement('button'); bCfg.textContent = '🎛️ ADHS-Oberfläche & Buttons';
+bCfg.onclick = () => { drw.style.display = 'none'; vUiConfig(); };
+pnl.insertBefore(bCfg, pnl.children[1]);
+let sideCfg = JSON.parse(localStorage.getItem('fa_side_cfg') || '{}');
+let sideOrder = JSON.parse(localStorage.getItem('fa_side_order') || '[]');
+let sideMini = false;
+
+window.toggleSideMini = function(){
+  sideMini = !sideMini;
+  pnl.style.width = sideMini ? '68px' : '275px';
+  Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b => {
+    if(!b.dataset.full) b.dataset.full = b.textContent.trim();
+    const lbl = sideCfg[b.dataset.full]?.lbl || b.dataset.full;
+    b.textContent = sideMini ? Array.from(lbl)[0] : lbl;
+    b.style.textAlign = sideMini ? 'center' : 'left';
+    b.style.fontSize = sideMini ? '20px' : '13px';
+  });
+};
+
+window.applySideAll = function(){
+  const btns = Array.from(pnl.querySelectorAll('button')).slice(2);
+  if(sideOrder.length){
+    btns.sort((a, b) => {
+      const ia = sideOrder.indexOf(a.dataset.full || a.textContent.trim());
+      const ib = sideOrder.indexOf(b.dataset.full || b.textContent.trim());
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    }).forEach(b => pnl.appendChild(b));
+  }
+  Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b => {
+    if(!b.dataset.full) b.dataset.full = b.textContent.trim();
+    const c = sideCfg[b.dataset.full];
+    b.style.display = c?.hide ? 'none' : 'block';
+    if(c?.lbl) b.textContent = sideMini ? Array.from(c.lbl)[0] : c.lbl;
+    if(c?.col){ b.style.background = c.col + '20'; b.style.borderLeft = '4px solid ' + c.col; }
+  });
+};
+window.vSideConfig = function(){
+  const btns = Array.from(pnl.querySelectorAll('button')).slice(2);
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎛️ Seitenleiste gestalten</h3><button class="btn" style="background:#64748b;padding:4px 10px" onclick="vCal()">✕</button></div>';
+  h += '<button class="btn" style="width:100%;background:#0f172a;margin-bottom:10px" onclick="drw.style.display=\'block\';toggleSideMini()">⇄ Seitenleiste schmal / breit einklappen</button>';
+  btns.forEach((b, idx) => {
+    const k = b.dataset.full || b.textContent.trim(), c = sideCfg[k] || {};
+    h += '<div class="ev" style="border-left-color:'+(c.col||'#4f46e5')+';display:flex;justify-content:space-between;align-items:center;gap:5px;padding:7px 9px;margin-bottom:5px"><label style="display:flex;gap:7px;align-items:center;flex:1;cursor:pointer"><input type="checkbox" '+(!c.hide?'checked':'')+' onchange="toggleSideItem('+idx+')"><span>'+(c.lbl||k)+'</span></label><button class="btn" style="padding:3px 7px;background:#64748b" onclick="moveSideItem('+idx+',-1)">▲</button><button class="btn" style="padding:3px 7px;background:#64748b" onclick="moveSideItem('+idx+',1)">▼</button><button class="btn" style="padding:3px 7px;background:#0284c7" onclick="openSideEdit('+idx+')">✎</button></div>';
+  });
+  view.innerHTML = h + '</div>';
+};
+
+window.toggleSideItem = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full; sideCfg[k]=sideCfg[k]||{}; sideCfg[k].hide=!sideCfg[k].hide; localStorage.setItem('fa_side_cfg',JSON.stringify(sideCfg)); applySideAll(); };
+window.moveSideItem = function(idx, dir){ const list=Array.from(pnl.querySelectorAll('button')).slice(2), el=list[idx], target=list[idx+dir]; if(el&&target){ if(dir<0) pnl.insertBefore(el,target); else pnl.insertBefore(target,el); sideOrder=Array.from(pnl.querySelectorAll('button')).slice(2).map(x=>x.dataset.full); localStorage.setItem('fa_side_order',JSON.stringify(sideOrder)); vSideConfig(); } };
+window.openSideEdit = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full, c=sideCfg[k]||{}; showBox('✎ Punkt anpassen','<input id="seTxt" value="'+(c.lbl||k)+'" style="width:100%;padding:9px;margin-bottom:8px"><input id="seCol" type="color" value="'+(c.col||'#4f46e5')+'" style="width:100%;height:38px;border:none;margin-bottom:10px"><button class="btn" style="width:100%" onclick="saveSideEdit('+idx+')">✓ Speichern</button>'); };
+window.saveSideEdit = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full; sideCfg[k]={...(sideCfg[k]||{}), lbl:seTxt.value.trim()||k, col:seCol.value}; localStorage.setItem('fa_side_cfg',JSON.stringify(sideCfg)); modal.style.display='none'; applySideAll(); vSideConfig(); };
+
+(function(){
+  const hdr = pnl.firstElementChild;
+  if(hdr && !document.getElementById('miniSideBtn')){
+    const mb = Object.assign(document.createElement('button'), {id:'miniSideBtn', textContent:'⇄', title:'Einklappen', style:'width:auto;padding:4px 8px;margin-right:4px', onclick:toggleSideMini});
+    hdr.insertBefore(mb, hdr.lastElementChild);
+  }
+  const cfgB = Object.assign(document.createElement('button'), {textContent:'🎛️ Seitenleiste gestalten', onclick:()=>{drw.style.display='none';vSideConfig();}});
+  pnl.insertBefore(cfgB, pnl.children[1]);
+  applySideAll();
+})();
 </script></body></html>
