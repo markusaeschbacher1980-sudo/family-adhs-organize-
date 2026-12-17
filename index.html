@@ -703,13 +703,20 @@ let sideMini = false;
 
 window.toggleSideMini = function(){
   sideMini = !sideMini;
-  pnl.style.width = sideMini ? '68px' : '275px';
+  drw.style.background = sideMini ? 'transparent' : 'rgba(15,23,42,.45)';
+  drw.style.pointerEvents = sideMini ? 'none' : 'auto';
+  pnl.style.pointerEvents = 'auto';
+  pnl.style.width = sideMini ? '66px' : '275px';
+  pnl.style.boxShadow = '4px 0 20px rgba(0,0,0,.15)';
+  const mb = document.getElementById('miniSideBtn');
+  if(mb) mb.textContent = sideMini ? '▶' : '◀';
   Array.from(pnl.querySelectorAll('button')).slice(2).forEach(b => {
     if(!b.dataset.full) b.dataset.full = b.textContent.trim();
     const lbl = sideCfg[b.dataset.full]?.lbl || b.dataset.full;
     b.textContent = sideMini ? Array.from(lbl)[0] : lbl;
     b.style.textAlign = sideMini ? 'center' : 'left';
     b.style.fontSize = sideMini ? '20px' : '13px';
+    b.style.padding = sideMini ? '10px 4px' : '10px 11px';
   });
 };
 
@@ -727,33 +734,6 @@ window.applySideAll = function(){
     const c = sideCfg[b.dataset.full];
     b.style.display = c?.hide ? 'none' : 'block';
     if(c?.lbl) b.textContent = sideMini ? Array.from(c.lbl)[0] : c.lbl;
-    if(c?.col){ b.style.background = c.col + '20'; b.style.borderLeft = '4px solid ' + c.col; }
+    if(c?.col){ b.style.background = c.col + '22'; b.style.borderLeft = '4px solid ' + c.col; }
   });
 };
-window.vSideConfig = function(){
-  const btns = Array.from(pnl.querySelectorAll('button')).slice(2);
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>🎛️ Seitenleiste gestalten</h3><button class="btn" style="background:#64748b;padding:4px 10px" onclick="vCal()">✕</button></div>';
-  h += '<button class="btn" style="width:100%;background:#0f172a;margin-bottom:10px" onclick="drw.style.display=\'block\';toggleSideMini()">⇄ Seitenleiste schmal / breit einklappen</button>';
-  btns.forEach((b, idx) => {
-    const k = b.dataset.full || b.textContent.trim(), c = sideCfg[k] || {};
-    h += '<div class="ev" style="border-left-color:'+(c.col||'#4f46e5')+';display:flex;justify-content:space-between;align-items:center;gap:5px;padding:7px 9px;margin-bottom:5px"><label style="display:flex;gap:7px;align-items:center;flex:1;cursor:pointer"><input type="checkbox" '+(!c.hide?'checked':'')+' onchange="toggleSideItem('+idx+')"><span>'+(c.lbl||k)+'</span></label><button class="btn" style="padding:3px 7px;background:#64748b" onclick="moveSideItem('+idx+',-1)">▲</button><button class="btn" style="padding:3px 7px;background:#64748b" onclick="moveSideItem('+idx+',1)">▼</button><button class="btn" style="padding:3px 7px;background:#0284c7" onclick="openSideEdit('+idx+')">✎</button></div>';
-  });
-  view.innerHTML = h + '</div>';
-};
-
-window.toggleSideItem = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full; sideCfg[k]=sideCfg[k]||{}; sideCfg[k].hide=!sideCfg[k].hide; localStorage.setItem('fa_side_cfg',JSON.stringify(sideCfg)); applySideAll(); };
-window.moveSideItem = function(idx, dir){ const list=Array.from(pnl.querySelectorAll('button')).slice(2), el=list[idx], target=list[idx+dir]; if(el&&target){ if(dir<0) pnl.insertBefore(el,target); else pnl.insertBefore(target,el); sideOrder=Array.from(pnl.querySelectorAll('button')).slice(2).map(x=>x.dataset.full); localStorage.setItem('fa_side_order',JSON.stringify(sideOrder)); vSideConfig(); } };
-window.openSideEdit = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full, c=sideCfg[k]||{}; showBox('✎ Punkt anpassen','<input id="seTxt" value="'+(c.lbl||k)+'" style="width:100%;padding:9px;margin-bottom:8px"><input id="seCol" type="color" value="'+(c.col||'#4f46e5')+'" style="width:100%;height:38px;border:none;margin-bottom:10px"><button class="btn" style="width:100%" onclick="saveSideEdit('+idx+')">✓ Speichern</button>'); };
-window.saveSideEdit = function(idx){ const b=Array.from(pnl.querySelectorAll('button')).slice(2)[idx], k=b.dataset.full; sideCfg[k]={...(sideCfg[k]||{}), lbl:seTxt.value.trim()||k, col:seCol.value}; localStorage.setItem('fa_side_cfg',JSON.stringify(sideCfg)); modal.style.display='none'; applySideAll(); vSideConfig(); };
-
-(function(){
-  const hdr = pnl.firstElementChild;
-  if(hdr && !document.getElementById('miniSideBtn')){
-    const mb = Object.assign(document.createElement('button'), {id:'miniSideBtn', textContent:'⇄', title:'Einklappen', style:'width:auto;padding:4px 8px;margin-right:4px', onclick:toggleSideMini});
-    hdr.insertBefore(mb, hdr.lastElementChild);
-  }
-  const cfgB = Object.assign(document.createElement('button'), {textContent:'🎛️ Seitenleiste gestalten', onclick:()=>{drw.style.display='none';vSideConfig();}});
-  pnl.insertBefore(cfgB, pnl.children[1]);
-  applySideAll();
-})();
-</script></body></html>
