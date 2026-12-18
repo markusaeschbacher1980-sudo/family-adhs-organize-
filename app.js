@@ -386,7 +386,7 @@ function vSchule(){
   view.innerHTML = h;
 }
 const bSch = document.createElement('button'); bSch.textContent = '🏫 Schule & Ferien (Individuell)'; bSch.onclick = () => { closeDrw(); vSchule(); }; pnl.insertBefore(bSch, pnl.children[3]);
-const APP_VER = '1.0.3';
+const APP_VER = '1.0.4';
 if (localStorage.getItem('fa_ver') && localStorage.getItem('fa_ver') !== APP_VER) {
   if (confirm('🔄 Neue App-Version (' + APP_VER + ') verfügbar!\nJetzt aktualisieren? (Alle deine Daten bleiben erhalten)')) {
     localStorage.setItem('fa_ver', APP_VER);
@@ -556,9 +556,24 @@ function vHub() {
   view.innerHTML = h;
 }
 Array.from(pnl.querySelectorAll('button')).forEach(b => {
-  if (/Datenschutz|Video-Rundgang|Daten-Backup|App bewerten/.test(b.textContent)) b.remove();
+  if (/Datenschutz|Video-Rundgang|Daten-Backup|App bewerten|Info, Handbuch/.test(b.textContent)) b.remove();
 });
 const bHub = document.createElement('button');
 bHub.textContent = '🛡️ Info, Handbuch, Datenschutz & Bewertung';
 bHub.onclick = () => { closeDrw(); vHub(); };
 pnl.appendChild(bHub);
+showMiniCal = true;
+renderMiniHtml = function() {
+  const mN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const first = (new Date(mCalY, mCalM, 1).getDay() + 6) % 7, days = new Date(mCalY, mCalM + 1, 0).getDate();
+  let g = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d => '<div style="font-size:10px;font-weight:700;color:#64748b">' + d + '</div>').join('');
+  for (let i = 0; i < first; i++) g += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const iso = mCalY + '-' + String(mCalM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const fer = typeof isFerienIso === 'function' ? isFerienIso(iso) : false;
+    const hasEv = evs.some(x => x.iso === iso), act = (d === selDay && mCalM === new Date().getMonth());
+    g += '<button onclick="selDay=' + d + ';vCal()" style="border:none;padding:4px 0;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;background:' + (act ? '#4f46e5' : (fer ? '#dcfce7' : 'transparent')) + ';color:' + (act ? '#fff' : '#0f172a') + '">' + d + (hasEv ? '<div style="width:4px;height:4px;background:#e11d48;border-radius:50%;margin:1px auto 0"></div>' : '') + '</button>';
+  }
+  return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><button class="btn" style="padding:2px 8px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button><b style="font-size:13px">' + mN[mCalM] + ' ' + mCalY + '</b><button class="btn" style="padding:2px 8px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">' + g + '</div></div>';
+};
+vCal();
