@@ -103,7 +103,7 @@ function vMail(){ showBox('📄 Arbeitsplaner (E-Mail / PDF)','<textarea id="mTx
 function addScanEv(inp){ if(!inp.files||!inp.files[0])return; evs.push({id:Date.now(),d:getWeek().todayIdx,s:'09:00',e:'10:00',t:'📸 '+inp.files[0].name.slice(0,20),c:'#e0e7ff',b:'#4f46e5'}); saveAll(); closeBox(); vCal(); }
 function vScan(){ showBox('📸 Termin / Stundenplan scannen','<label class="btn" style="display:block;text-align:center;background:#0284c7;cursor:pointer">📷 Foto / Kamera wählen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addScanEv(this)"></label>'); }
 let swOk=false; function vWatch(){ view.innerHTML='<div class="box"><h3>⌚ Smartwatch-Kopplung</h3><p style="font-size:13px;margin:8px 0">Status: <b>'+(swOk?'🟢 Gekoppelt':'⚪ Bereit')+'</b></p><button class="btn" style="width:100%;background:#16a34a" onclick="swOk=!swOk;vWatch()">🔗 Garmin / Apple Watch / Samsung verbinden</button></div>'; }
-[['📄 Arbeitsplaner (E-Mail)',vMail],['📸 Termin / Stundenplan scannen',vScan],['⌚ Smartwatch koppeln',vWatch]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{closeDrw();fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
+[['📧 Serien Termin Planung über E-Mail',vMail],['📸 Termin / Stundenplan scannen',vScan],['⌚ Smartwatch koppeln',vWatch]].forEach(([t,fn])=>{ const b=document.createElement('button'); b.textContent=t; b.onclick=()=>{closeDrw();fn();}; pnl.insertBefore(b,pnl.lastElementChild); });
 let miniM=new Date().getMonth(), miniY=new Date().getFullYear();
 function toggleMini(){
   let box=document.getElementById('miniDrop');
@@ -703,3 +703,15 @@ vMail = function() {
 Array.from(pnl.querySelectorAll('button')).forEach(b => {
   if (b.textContent.includes('Arbeitsplaner')) b.textContent = '📧 Serien Termin Planung über E-Mail';
 });
+vMail = function() {
+  let h = '<div style="font-size:12px;color:#475569;margin-bottom:8px">';
+  h += 'Gib deine E-Mail-Adresse und deinen Suchbegriff ein – alle passenden Zeilen werden automatisch als Termin-Serie in deinen Kalender eingetragen:</div>';
+  h += '<label style="font-size:11px;font-weight:700">📧 Deine E-Mail-Adresse:</label>';
+  h += '<input id="mAddr" value="' + (localStorage.getItem('fa_umail')||'') + '" placeholder="z.B. markus@mail.ch" style="width:100%;padding:9px;margin:3px 0 8px">';
+  h += '<label style="font-size:11px;font-weight:700">🔍 Was soll gesucht werden? (Suchbegriff):</label>';
+  h += '<input id="mKey" placeholder="z.B. Schicht, Dienstplan, Büro, Training" style="width:100%;padding:9px;margin:3px 0 8px">';
+  h += '<label style="font-size:11px;font-weight:700">📋 E-Mail-Text einfügen:</label>';
+  h += '<textarea id="mTxt" rows="4" placeholder="z.B. Mo 08:00-17:00 Büro&#10;Mi 09:00-16:00 Schicht" style="width:100%;padding:9px;margin:3px 0 10px"></textarea>';
+  h += '<button class="btn" style="width:100%" onclick="parseMailSeries()">✓ Termin-Serie automatisch im Kalender eintragen</button>';
+  showBox('📧 Serien Termin Planung über E-Mail', h);
+};
