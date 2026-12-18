@@ -500,3 +500,29 @@ function vReview() {
   view.innerHTML = h;
 }
 const bRev = document.createElement('button'); bRev.textContent = '⭐ App bewerten & Feedback'; bRev.onclick = () => { closeDrw(); vReview(); }; pnl.insertBefore(bRev, pnl.lastElementChild);
+function openAdminReviews() {
+  const avg = appReviews.length ? (appReviews.reduce((a,b) => a + b.stars, 0) / appReviews.length).toFixed(1) : '0.0';
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Auswertung (Markus)</h3><button class="btn" style="padding:4px 8px" onclick="importRevCode()">📥 Code</button></div>';
+  h += '<div style="background:#fef3c7;padding:12px;border-radius:12px;margin:8px 0;text-align:center">';
+  h += '<div style="font-size:28px;font-weight:900">⭐ ' + avg + ' / 5.0</div><small>' + appReviews.length + ' Bewertungen gesamt</small></div>';
+  h += appReviews.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) + '</b> <small>(' + r.d + ')</small><br>' + r.txt + '</div>').join('');
+  h += '<button class="btn" style="width:100%;background:#64748b;margin-top:8px" onclick="vReview()">← Zurück</button></div>';
+  view.innerHTML = h;
+}
+function checkAdminPin() {
+  const pin = prompt('Urheber-PIN eingeben (Standard: 1980):');
+  if (pin === (localStorage.getItem('fa_admin_pin') || '1980')) openAdminReviews();
+  else if (pin !== null) alert('Falscher PIN – Zugriff nur für den Urheber.');
+}
+function vReview() {
+  let starsHtml = [1,2,3,4,5].map(n => '<button type="button" onclick="selStars=' + n + ';vReview()" style="font-size:28px;background:none;border:none;cursor:pointer;opacity:' + (n <= selStars ? '1' : '0.3') + '">⭐</button>').join('');
+  let h = '<div class="box"><h3>⭐ App bewerten & Feedback</h3>';
+  h += '<p style="font-size:12px;color:#475569;margin:6px 0">Wie findest du die Family ADHS App und was könnte noch besser sein?</p>';
+  h += '<div style="text-align:center;margin:8px 0">' + starsHtml + '</div>';
+  h += '<textarea id="revTxt" rows="3" placeholder="Was hilft dir? Was fehlt oder müsste besser sein?" style="width:100%;padding:8px;margin-bottom:8px"></textarea>';
+  h += '<button class="btn" style="width:100%" onclick="submitReview()">✓ Bewertung an Markus senden</button>';
+  h += '<div style="text-align:right;margin-top:14px"><button onclick="checkAdminPin()" style="background:none;border:none;font-size:11px;color:#94a3b8;cursor:pointer">🔒 Urheber-Auswertung</button></div></div>';
+  view.innerHTML = h;
+}
+const bRev = document.createElement('button'); bRev.textContent = '⭐ App bewerten & Feedback'; bRev.onclick = () => { closeDrw(); vReview(); }; pnl.insertBefore(bRev, pnl.lastElementChild);
