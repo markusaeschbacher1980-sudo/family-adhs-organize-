@@ -433,3 +433,24 @@ const copyBar = document.createElement('div');
 copyBar.style.cssText = 'text-align:center;font-size:11px;color:#64748b;padding:12px 8px 20px';
 copyBar.innerHTML = '© 2026 <b>Markus Aeschbacher</b> • 3084 Wabern • Alle Rechte vorbehalten • Version <b>' + APP_VER + '</b>';
 document.body.insertBefore(copyBar, document.getElementById('dock'));
+function shareText(txt, url) {
+  if (navigator.share) { navigator.share({ title: 'Family ADHS', text: txt, url: url }); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url);
+  alert('Kopiert:\n' + txt + '\n' + url);
+}
+copyInvite = function() {
+  const base = location.href.split('?')[0];
+  const famUrl = base + '?fam=' + encodeURIComponent(cfg.code) + '&name=' + encodeURIComponent(cfg.fam);
+  const famTxt = 'Komm in unseren Family-ADHS-Account (' + cfg.fam + ', Code: ' + cfg.code + '):';
+  const frdTxt = 'Schau dir die Family ADHS App von Markus Aeschbacher an – hilft im ADHS-Familienalltag:';
+  let h = '<div class="ev" style="background:#eef2ff;border-color:#4f46e5">';
+  h += '<b>👨‍👩‍👧‍👦 Eigene Familie einladen</b><br><small>Dein Familien-Code: <b>' + cfg.code + '</b></small><br>';
+  h += '<button class="btn" style="width:100%;margin-top:8px" onclick="shareText(\'' + famTxt + '\',\'' + famUrl + '\')">📤 Familien-Einladung teilen</button></div>';
+  h += '<div class="ev" style="background:#dcfce7;border-color:#16a34a;margin-top:8px">';
+  h += '<b>🤝 Freunden empfehlen (eigener Account)</b><br><small>Sendet den neutralen App-Link ohne deinen Code.</small><br>';
+  h += '<button class="btn" style="width:100%;margin-top:8px;background:#16a34a" onclick="shareText(\'' + frdTxt + '\',\'' + base + '\')">📤 App an Freunde senden</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('einladen')) b.textContent = '📤 Familie & Freunde einladen';
+});
