@@ -715,3 +715,9 @@ vMail = function() {
   h += '<button class="btn" style="width:100%" onclick="parseMailSeries()">✓ Termin-Serie automatisch im Kalender eintragen</button>';
   showBox('📧 Serien Termin Planung über E-Mail', h);
 };
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (/Arbeitsplaner|Serien Termin/.test(b.textContent)) {
+    b.textContent = '📧 Serien Termin Planung über E-Mail';
+    b.onclick = () => { closeDrw(); vMail(); };
+  }
+});
