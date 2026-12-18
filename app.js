@@ -346,3 +346,90 @@ checkOb = function(){
 };
 const bInv = document.createElement('button'); bInv.textContent = '👨‍👩‍👧‍👦 Familie einladen (Code)'; bInv.onclick = () => { closeDrw(); copyInvite(); }; pnl.insertBefore(bInv, pnl.children[1]);
 vCal();
+let ferienList = JSON.parse(localStorage.getItem('fa_ferien_pro')) || [
+  { t: 'Winterferien', von: '2026-12-19', bis: '2027-01-03', note: 'Schulfrei' }
+];
+let schulLinks = JSON.parse(localStorage.getItem('fa_slinks_pro')) || [
+  { n: 'Klapp Schule', u: 'https://klapp.mobi' },
+  { n: 'Fäger Bern', u: 'https://faeger.ch' }
+];
+function saveSchule(){
+  localStorage.setItem('fa_ferien_pro', JSON.stringify(ferienList));
+  localStorage.setItem('fa_slinks_pro', JSON.stringify(schulLinks));
+}
+function isFerienIso(iso){
+  return ferienList.some(f => iso >= f.von && iso <= f.bis);
+}
+function addFerien(){
+  const t = prompt('Name der Ferien / freien Tage (z.B. Sportferien):');
+  const von = prompt('Startdatum (JJJJ-MM-TT, z.B. 2027-02-06):', '2027-02-06');
+  const bis = prompt('Enddatum (JJJJ-MM-TT, z.B. 2027-02-14):', von || '2027-02-14');
+  const note = prompt('Bemerkung / Betreuung (optional):', '') || '';
+  if (t && von && bis) {
+    ferienList.push({ t: t.trim(), von: von.trim(), bis: bis.trim(), note: note.trim() });
+    evs.push({ id: Date.now(), d: 0, iso: von.trim(), s: '08:00', e: '17:00', t: '🌴 ' + t.trim(), b: '#16a34a', c: '#dcfce7', note });
+    saveSchule(); saveAll(); vSchule();
+  }
+}
+function delFerien(i){ ferienList.splice(i,1); saveSchule(); vSchule(); }
+function addSLink(){
+  const n = prompt('Name (z.B. Schule, Gemeinde):');
+  const u = prompt('Adresse (z.B. https://klapp.mobi):', 'https://');
+  if (n && u) { schulLinks.push({n:n.trim(), u:u.trim()}); saveSchule(); vSchule(); }
+}
+function vSchule(){
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;margin-bottom:8px">';
+  h += '<h3>🏫 Schule & Ferien</h3><button class="btn" onclick="addFerien()">+ Ferien</button></div>';
+  h += ferienList.map((f,i) => '<div class="ev" style="border-color:#16a34a;display:flex;justify-content:space-between"><div><b>🌴 '+f.t+'</b><br><small>'+f.von+' bis '+f.bis+(f.note?' • '+f.note:'')+'</small></div><button class="btn" style="background:#e11d48;padding:4px 8px" onclick="delFerien('+i+')">🗑️</button></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;margin:12px 0 6px"><b>🔗 Eigene Schul-Links:</b><button class="btn" style="padding:4px 8px" onclick="addSLink()">+ Link</button></div>';
+  h += schulLinks.map(l => '<a href="'+l.u+'" target="_blank" class="btn" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none">'+l.n+' ↗</a>').join('') + '</div>';
+  view.innerHTML = h;
+}
+const bSch = document.createElement('button'); bSch.textContent = '🏫 Schule & Ferien (Individuell)'; bSch.onclick = () => { closeDrw(); vSchule(); }; pnl.insertBefore(bSch, pnl.children[3]);
+const APP_VER = '1.0.3';
+if (localStorage.getItem('fa_ver') && localStorage.getItem('fa_ver') !== APP_VER) {
+  if (confirm('🔄 Neue App-Version (' + APP_VER + ') verfügbar!\nJetzt aktualisieren? (Alle deine Daten bleiben erhalten)')) {
+    localStorage.setItem('fa_ver', APP_VER);
+    if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+    location.reload(true);
+  }
+} else { localStorage.setItem('fa_ver', APP_VER); }
+function saveFerienModal(){
+  if (!fFerT.value.trim()) return;
+  const von = fvY.value + '-' + fvM.value + '-' + fvD.value;
+  const bis = fbY.value + '-' + fbM.value + '-' + fbD.value;
+  const note = fFerN.value.trim();
+  ferienList.push({ t: fFerT.value.trim(), von, bis, note });
+  evs.push({ id: Date.now(), d: 0, iso: von, s: '08:00', e: '17:00', t: '🌴 ' + fFerT.value.trim(), b: '#16a34a', c: '#dcfce7', note });
+  saveSchule(); saveAll(); closeBox(); vSchule();
+}
+addFerien = function(){
+  showBox('🌴 Neue Schulferien / freie Tage',
+    '<input id="fFerT" placeholder="Name (z.B. Sportferien, Brückentag)" style="width:100%;padding:9px;margin-bottom:8px">' +
+    '<div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Startdatum (Von)</small>' + dWheels('fv', '2027-02-06') + '</div>' +
+    '<div style="background:#f8fafc;padding:8px;border-radius:12px;margin-bottom:8px;text-align:center"><small style="display:block;font-weight:700;margin-bottom:4px">📅 Enddatum (Bis)</small>' + dWheels('fb', '2027-02-14') + '</div>' +
+    '<input id="fFerN" placeholder="📝 Bemerkung / Betreuung (optional)" style="width:100%;padding:9px;margin-bottom:10px">' +
+    '<button class="btn" style="width:100%" onclick="saveFerienModal()">✓ Ferien speichern</button>');
+};
+vSchule = function() {
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  h += '<h3>🏫 Schule, Ferien & Medien</h3><button class="btn" onclick="addFerien()">+ Ferien</button></div>';
+  h += '<div style="font-size:12px;font-weight:700;color:#16a34a;margin-bottom:6px">🌴 Eigene Schulferien & freie Tage:</div>';
+  h += ferienList.map((f,i) => '<div class="ev" style="border-color:#16a34a;display:flex;justify-content:space-between;align-items:center"><div><b>🌴 '+f.t+'</b><br><small>'+f.von+' bis '+f.bis+(f.note?' • '+f.note:'')+'</small></div><button class="btn" style="background:#e11d48;padding:4px 8px" onclick="delFerien('+i+')">🗑️</button></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px"><b>🔗 Eigene Schul-Links:</b><button class="btn" style="padding:4px 8px" onclick="addSLink()">+ Link</button></div>';
+  h += schulLinks.map(l => '<a href="'+l.u+'" target="_blank" class="btn" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none">'+l.n+' ↗</a>').join('');
+  h += '<div class="ev" style="margin-top:10px;background:#fef3c7;border-color:#d97706"><b>📰 Schweizer Medien & Infos:</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">';
+  h += '<a href="https://koeniz.ch" target="_blank" class="btn" style="background:#0284c7;text-decoration:none">🏛️ Gemeinde Köniz ↗</a>';
+  h += '<a href="https://ronorp.net" target="_blank" class="btn" style="background:#d97706;text-decoration:none">🦊 Ron Orp ↗</a>';
+  h += '<a href="https://watson.ch" target="_blank" class="btn" style="background:#e11d48;text-decoration:none">🗞️ Watson ↗</a>';
+  h += '<a href="https://srf.ch" target="_blank" class="btn" style="background:#dc2626;text-decoration:none">🇨🇭 SRF News ↗</a></div></div></div>';
+  view.innerHTML = h;
+};
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('Schule, Ferien & Medien')) b.remove();
+  if (b.textContent.includes('Schule & Ferien')) { b.textContent = '🏫 Schule, Ferien & Medien'; b.onclick = () => { closeDrw(); vSchule(); }; }
+});
+const copyBar = document.createElement('div');
+copyBar.style.cssText = 'text-align:center;font-size:11px;color:#64748b;padding:12px 8px 20px';
+copyBar.innerHTML = '© 2026 <b>Markus Aeschbacher</b> • 3084 Wabern • Alle Rechte vorbehalten • Version <b>' + APP_VER + '</b>';
+document.body.insertBefore(copyBar, document.getElementById('dock'));
