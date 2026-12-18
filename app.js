@@ -454,3 +454,49 @@ copyInvite = function() {
 Array.from(pnl.querySelectorAll('button')).forEach(b => {
   if (b.textContent.includes('einladen')) b.textContent = '📤 Familie & Freunde einladen';
 });
+let appReviews = JSON.parse(localStorage.getItem('fa_reviews_pro')) || [
+  { stars: 5, txt: 'Super übersichtlich für den ADHS-Alltag!', d: '18.12.2026' }
+];
+let selStars = 5;
+function saveReviews() { localStorage.setItem('fa_reviews_pro', JSON.stringify(appReviews)); }
+function submitReview() {
+  const txt = revTxt.value.trim();
+  const entry = { stars: selStars, txt: txt || 'Ohne Text', d: new Date().toLocaleDateString('de-CH') };
+  appReviews.unshift(entry); saveReviews();
+  const code = 'REV:' + selStars + '|' + entry.d + '|' + entry.txt;
+  shareText('⭐ Family ADHS Bewertung (' + selStars + '/5 Sterne):\n' + entry.txt + '\n\nImport-Code für Markus:\n' + code, '');
+  vReview();
+}
+function importRevCode() {
+  const raw = prompt('Füge hier den erhaltenen Import-Code (REV:...) ein:');
+  if (!raw || !raw.includes('REV:')) return;
+  const p = raw.split('REV:')[1].split('|');
+  appReviews.unshift({ stars: Number(p[0]) || 5, d: p[1] || 'Neu', txt: (p[2] || '').trim() });
+  saveReviews(); openAdminReviews();
+}
+function openAdminReviews() {
+  const avg = appReviews.length ? (appReviews.reduce((a,b) => a + b.stars, 0) / appReviews.length).toFixed(1) : '0.0';
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Auswertung (Markus)</h3><button class="btn" style="padding:4px 8px" onclick="importRevCode()">📥 Code</button></div>';
+  h += '<div style="background:#fef3c7;padding:12px;border-radius:12px;margin:8px 0;text-align:center">';
+  h += '<div style="font-size:28px;font-weight:900">⭐ ' + avg + ' / 5.0</div><small>' + appReviews.length + ' Bewertungen gesamt</small></div>';
+  h += appReviews.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) + '</b> <small>(' + r.d + ')</small><br>' + r.txt + '</div>').join('');
+  h += '<button class="btn" style="width:100%;background:#64748b;margin-top:8px" onclick="vReview()">← Zurück</button></div>';
+  view.innerHTML = h;
+}
+function checkAdminPin() {
+  const pin = prompt('Urheber-PIN eingeben (Standard: 1980):');
+  if (pin === (localStorage.getItem('fa_admin_pin') || '1980')) openAdminReviews();
+  else if (pin !== null) alert('Falscher PIN – Zugriff nur für den Urheber.');
+}
+function vReview() {
+  let starsHtml = [1,2,3,4,5].map(n => '<button type="button" onclick="selStars=' + n + ';vReview()" style="font-size:28px;background:none;border:none;cursor:pointer;opacity:' + (n <= selStars ? '1' : '0.3') + '">⭐</button>').join('');
+  let h = '<div class="box"><h3>⭐ App bewerten & Feedback</h3>';
+  h += '<p style="font-size:12px;color:#475569;margin:6px 0">Wie findest du die Family ADHS App und was könnte noch besser sein?</p>';
+  h += '<div style="text-align:center;margin:8px 0">' + starsHtml + '</div>';
+  h += '<textarea id="revTxt" rows="3" placeholder="Was hilft dir? Was fehlt oder müsste besser sein?" style="width:100%;padding:8px;margin-bottom:8px"></textarea>';
+  h += '<button class="btn" style="width:100%" onclick="submitReview()">✓ Bewertung an Markus senden</button>';
+  h += '<div style="text-align:right;margin-top:14px"><button onclick="checkAdminPin()" style="background:none;border:none;font-size:11px;color:#94a3b8;cursor:pointer">🔒 Urheber-Auswertung</button></div></div>';
+  view.innerHTML = h;
+}
+const bRev = document.createElement('button'); bRev.textContent = '⭐ App bewerten & Feedback'; bRev.onclick = () => { closeDrw(); vReview(); }; pnl.insertBefore(bRev, pnl.lastElementChild);
