@@ -299,3 +299,50 @@ function vGuide(){ const l=getGuideSteps(),c=l[gIdx]||l[0]; view.innerHTML='<div
 function exportBak(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(localStorage)],{type:'application/json'})); a.download='family-adhs-backup.json'; a.click(); }
 const bG=document.createElement('button'); bG.textContent='🎬 Video-Rundgang & Handbuch'; bG.onclick=()=>{closeDrw();vGuide();}; pnl.insertBefore(bG,pnl.lastElementChild);
 const bB=document.createElement('button'); bB.textContent='💾 Daten-Backup sichern'; bB.onclick=()=>{closeDrw();exportBak();}; pnl.insertBefore(bB,pnl.lastElementChild);
+vCal = function() {
+  if (checkOb()) return;
+  const w = getWeek();
+  const selObj = w.days.find(x => Number(x.n) === selDay) || w.days[w.todayIdx];
+  const vis = calMode === 'day' ? [selObj] : (window.innerWidth <= 820 ? w.days.slice(kOff, kOff + 3) : w.days);
+  const now = new Date(), nowTop = (now.getHours() + now.getMinutes() / 60) * 46;
+  let h = showMiniCal ? renderMiniHtml() : '';
+  h += '<div style="display:flex;justify-content:space-between;padding:4px 4px 8px">';
+  h += '<div style="display:flex;gap:4px">';
+  h += '<button class="btn" style="padding:4px 10px" onclick="calMode=\'week\';vCal()">📅 Woche</button>';
+  h += '<button class="btn" style="padding:4px 10px" onclick="calMode=\'day\';vCal()">1️⃣ Tag</button></div>';
+  h += '<div style="display:flex;gap:4px">';
+  h += '<button class="btn" style="padding:4px 10px" onclick="kOff=Math.max(0,kOff-1);selDay=Math.max(1,selDay-1);vCal()">◀</button>';
+  h += '<button class="btn" style="padding:4px 10px" onclick="kOff=Math.min(4,kOff+1);selDay=Math.min(31,selDay+1);vCal()">▶</button></div></div>';
+  h += '<div style="display:grid;grid-template-columns:46px repeat(' + vis.length + ',1fr);border-bottom:1px solid #e2e8f0;padding:6px 0">';
+  h += '<div style="font-size:10px;color:#94a3b8;text-align:center;padding-top:10px">24H</div>';
+  h += vis.map(d => '<div onclick="selDay=' + Number(d.n) + ';vCal()" style="text-align:center;cursor:pointer"><b>' + d.l + ' ' + d.n + '</b></div>').join('') + '</div>';
+  h += '<div style="display:grid;grid-template-columns:46px repeat(' + vis.length + ',1fr);height:1104px;overflow-y:auto">';
+  h += '<div>' + Array.from({length:24}, (_, hr) => '<div style="height:46px;font-size:10px;color:#94a3b8;text-align:right;padding-right:6px">' + String(hr).padStart(2,'0') + ':00</div>').join('') + '</div>';
+  h += vis.map(d => {
+    let col = '<div style="position:relative;border-left:1px solid #f1f5f9;height:1104px">';
+    for (let hr = 0; hr <= 23; hr++) col += '<div style="height:46px;border-top:1px solid #f1f5f9" onclick="openForm(\'term\',null,' + d.i + ',' + hr + ')"></div>';
+    if (Number(d.n) === now.getDate()) col += '<div style="position:absolute;left:0;right:0;top:' + nowTop + 'px;border-top:2px solid #e11d48;z-index:20"></div>';
+    evs.filter(x => x.iso ? x.iso === d.iso : x.d === d.i).forEach(x => {
+      const p1 = x.s.split(':'), p2 = x.e.split(':'), h1 = Number(p1[0]) + Number(p1[1]) / 60, h2 = Number(p2[0]) + Number(p2[1]) / 60;
+      col += '<div onclick="openForm(\'term\',' + x.id + ')" style="position:absolute;left:3px;right:3px;top:' + (h1 * 46) + 'px;height:' + Math.max((h2 - h1) * 46, 30) + 'px;background:' + (x.c || '#e0e7ff') + ';border-left:3.5px solid ' + (x.b || '#4f46e5') + ';border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;overflow:hidden">' + x.t + '</div>';
+    });
+    return col + '</div>';
+  }).join('') + '</div>';
+  view.innerHTML = h;
+};
+vCal();
+function genFamCode(){ return 'FAM-' + Math.floor(1000 + Math.random() * 9000); }
+function copyInvite(){
+  const url = location.href.split('?')[0] + '?fam=' + encodeURIComponent(cfg.code) + '&name=' + encodeURIComponent(cfg.fam);
+  if (navigator.clipboard) navigator.clipboard.writeText(url);
+  alert('Einladungs-Link kopiert!\nSchicke ihn deiner Frau (Code: ' + cfg.code + '):\n' + url);
+}
+checkOb = function(){
+  const p = new URLSearchParams(location.search);
+  if (!cfg && p.get('fam')) { cfg = { fam: p.get('name') || 'Unsere Familie', code: p.get('fam') }; localStorage.setItem('fa_cfg_pro', JSON.stringify(cfg)); }
+  if (cfg) { if (!cfg.code) { cfg.code = genFamCode(); localStorage.setItem('fa_cfg_pro', JSON.stringify(cfg)); } appTitle.textContent = cfg.fam + ' (' + cfg.code + ')'; return false; }
+  view.innerHTML = '<div class="box"><h3>👋 Willkommen bei Family ADHS</h3><p style="font-size:13px;margin:8px 0">Seid ihr bereits im gleichen Familien-Account?</p><input id="obCode" placeholder="Familien-Code (leer lassen für neu)" style="width:100%;padding:10px;margin-bottom:8px"><input id="obFam" placeholder="Familienname (z.B. Familie Aeschbacher)" style="width:100%;padding:10px;margin-bottom:10px"><button class="btn" style="width:100%" onclick="cfg={fam:obFam.value.trim()||\'Unsere Familie\',code:obCode.value.trim().toUpperCase()||genFamCode()};localStorage.setItem(\'fa_cfg_pro\',JSON.stringify(cfg));vCal()">✓ Starten / Beitreten</button></div>';
+  return true;
+};
+const bInv = document.createElement('button'); bInv.textContent = '👨‍👩‍👧‍👦 Familie einladen (Code)'; bInv.onclick = () => { closeDrw(); copyInvite(); }; pnl.insertBefore(bInv, pnl.children[1]);
+vCal();
