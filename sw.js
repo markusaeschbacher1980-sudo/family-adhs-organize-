@@ -1,4 +1,4 @@
-const VER = 'fa-v1.0.6';
+const VER = 'fa-v1.0.7';
 const FILES = ['./', './index.html', './style.css', './app.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();

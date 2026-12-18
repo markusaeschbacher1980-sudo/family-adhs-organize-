@@ -633,7 +633,7 @@ vCal = function() {
 };
 vCal();
 const UPDATE_INFO = {
-  ver: '1.0.6',
+  ver: '1.0.7',
   date: '18.12.2026',
   notes: 'Kompakter Mini-Kalender mit Ferientagen, gemeinsamer ADHS-Coach & Start-Fokus, Urheber-Cockpit & Familien-Einladung.'
 };
@@ -654,3 +654,52 @@ vHub = function() {
     '<button class="btn" style="width:100%;margin-top:6px;background:#4f46e5" onclick="runManualUpdate()">🔄 Jetzt auf neueste Version aktualisieren</button></div>';
   box.insertBefore(Object.assign(document.createElement('div'), { innerHTML: uHtml }), box.lastElementChild);
 };
+let medienList = JSON.parse(localStorage.getItem('fa_medien_pro')) || [
+  { n: 'SRF News', u: 'https://srf.ch' }
+];
+function saveMedien() { localStorage.setItem('fa_medien_pro', JSON.stringify(medienList)); }
+function addMedLink() {
+  const n = prompt('Name (z.B. Zeitung, Gemeinde, Blog):');
+  const u = prompt('Web-Adresse (https://...):', 'https://');
+  if (n && u) { medienList.push({n: n.trim(), u: u.trim()}); saveMedien(); vSchule(); }
+}
+function delSLink(i) { schulLinks.splice(i, 1); saveSchule(); vSchule(); }
+function delMedLink(i) { medienList.splice(i, 1); saveMedien(); vSchule(); }
+vSchule = function() {
+  let h = '<div class="box"><h3>🏫 Schule, Medien & Ferien</h3>';
+  h += '<div style="display:flex;justify-content:space-between;margin:8px 0 4px"><b>🌴 Ferien & freie Tage:</b><button class="btn" style="padding:3px 8px" onclick="addFerien()">+ Ferien</button></div>';
+  h += ferienList.map((f,i) => '<div class="ev" style="border-color:#16a34a;display:flex;justify-content:space-between"><div><b>'+f.t+'</b><br><small>'+f.von+' bis '+f.bis+'</small></div><button class="btn" style="background:#e11d48;padding:3px 7px" onclick="delFerien('+i+')">🗑️</button></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;margin:10px 0 4px"><b>🏫 Schul-Links:</b><button class="btn" style="padding:3px 8px" onclick="addSLink()">+ Schule</button></div>';
+  h += schulLinks.map((l,i) => '<div class="ev" style="display:flex;justify-content:space-between"><a href="'+l.u+'" target="_blank"><b>'+l.n+' ↗</b></a><button class="btn" style="background:#e11d48;padding:3px 7px" onclick="delSLink('+i+')">🗑️</button></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;margin:10px 0 4px"><b>📰 Medien & Infos:</b><button class="btn" style="padding:3px 8px" onclick="addMedLink()">+ Medien</button></div>';
+  h += medienList.map((m,i) => '<div class="ev" style="display:flex;justify-content:space-between"><a href="'+m.u+'" target="_blank"><b>'+m.n+' ↗</b></a><button class="btn" style="background:#e11d48;padding:3px 7px" onclick="delMedLink('+i+')">🗑️</button></div>').join('') + '</div>';
+  view.innerHTML = h;
+};
+let userMail = localStorage.getItem('fa_umail') || '';
+function parseMailSeries() {
+  userMail = mAddr.value.trim(); localStorage.setItem('fa_umail', userMail);
+  const kw = mKey.value.trim().toLowerCase(), lines = mTxt.value.split('\n');
+  const dMap = { mo:0, di:1, mi:2, do:3, fr:4, sa:5, so:6 };
+  let added = 0;
+  lines.forEach((ln, idx) => {
+    const low = ln.toLowerCase();
+    if (!ln.trim() || (kw && !low.includes(kw))) return;
+    const tm = ln.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+    const s = tm ? tm[1].padStart(5,'0') : '08:00', e = tm ? tm[2].padStart(5,'0') : '17:00';
+    const dk = Object.keys(dMap).find(k => low.includes(k));
+    const d = dk !== undefined ? dMap[dk] : getWeek().todayIdx;
+    evs.push({ id: Date.now() + idx, d, s, e, t: '📧 ' + ln.trim().slice(0, 26), c: '#fee2e2', b: '#e11d48', note: userMail });
+    added++;
+  });
+  saveAll(); closeBox(); alert(added + ' Serien-Termine automatisch in den Kalender eingetragen!'); vCal();
+}
+vMail = function() {
+  let h = '<input id="mAddr" value="' + userMail + '" placeholder="Deine E-Mail-Adresse (z.B. name@mail.ch)" style="width:100%;padding:8px;margin-bottom:6px">';
+  h += '<input id="mKey" placeholder="🔍 Suchbegriff (z.B. Schicht, Büro, Training)" style="width:100%;padding:8px;margin-bottom:6px">';
+  h += '<textarea id="mTxt" rows="4" placeholder="E-Mail-Inhalt hier einfügen (z.B. Mo 08:00-17:00 Büro)..." style="width:100%;padding:8px;margin-bottom:8px"></textarea>';
+  h += '<button class="btn" style="width:100%" onclick="parseMailSeries()">✓ Gefundene Serie in Kalender eintragen</button>';
+  showBox('📧 Serien Termin Planung über E-Mail', h);
+};
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('Arbeitsplaner')) b.textContent = '📧 Serien Termin Planung über E-Mail';
+});
