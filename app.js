@@ -534,3 +534,31 @@ shareText = function(txt, url) {
   const guide = url ? '\n\n📲 So installierst du die App aufs Handy:\n• iPhone (Safari): Link öffnen -> Teilen (⬆️) -> «Zum Home-Bildschirm»\n• Android (Chrome): Link öffnen -> Menü (⋮) -> «App installieren»' : '';
   origShare(txt + guide, url);
 };
+function vHub() {
+  const l = getGuideSteps(), c = l[gIdx] || l[0];
+  let st = [1,2,3,4,5].map(n => '<button onclick="selSt=' + n + ';vHub()" style="font-size:24px;background:none;border:none">⭐</button>').join('');
+  let h = '<div class="box"><h3>🛡️ Info, Handbuch, Datenschutz & Bewertung</h3>';
+  h += '<div style="background:#0f172a;color:#fff;padding:12px;border-radius:14px;text-align:center;margin:8px 0">';
+  h += '<small style="color:#a5b4fc">🎬 VIDEO-RUNDGANG (' + (gIdx+1) + '/' + l.length + ')</small>';
+  h += '<div style="font-size:28px;margin:4px 0">' + c.ico + '</div><b>' + c.t + '</b>';
+  h += '<p style="font-size:12px;margin:6px 0">' + c.d + '</p>';
+  h += '<button class="btn" style="background:#334155;padding:4px 8px" onclick="stepGuide(gIdx-1);vHub()">⏮</button> ';
+  h += '<button class="btn" style="background:' + (gPlay?'#e11d48':'#16a34a') + ';padding:4px 10px" onclick="togGuide();vHub()">' + (gPlay?'⏸ Pause':'▶ Tour') + '</button> ';
+  h += '<button class="btn" style="background:#334155;padding:4px 8px" onclick="stepGuide(gIdx+1);vHub()">⏭</button></div>';
+  h += '<div class="ev"><b>⭐ App bewerten (' + selSt + '/5):</b><div>' + st + '</div>';
+  h += '<textarea id="revTxt" rows="2" placeholder="Was hilft? Was könnte besser sein?" style="width:100%;padding:7px;margin:6px 0"></textarea>';
+  h += '<button class="btn" style="width:100%" onclick="subRev();vHub()">✓ Bewertung an Markus senden</button></div>';
+  h += '<div class="ev" style="background:#f8fafc"><b>🛡️ Datenschutz & Backup:</b> Alle Daten bleiben lokal auf deinem Gerät.<br>';
+  h += '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1;background:#0284c7" onclick="exportBak()">💾 Backup</button>';
+  h += '<button class="btn" style="flex:1;background:#e11d48" onclick="resetAllData()">🗑️ Daten löschen</button></div></div>';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><small style="color:#64748b">© 2026 Markus Aeschbacher</small>';
+  h += '<button onclick="checkPin()" style="background:none;border:none;font-size:11px;color:#64748b;cursor:pointer">🔒 Urheber-Cockpit</button></div></div>';
+  view.innerHTML = h;
+}
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (/Datenschutz|Video-Rundgang|Daten-Backup|App bewerten/.test(b.textContent)) b.remove();
+});
+const bHub = document.createElement('button');
+bHub.textContent = '🛡️ Info, Handbuch, Datenschutz & Bewertung';
+bHub.onclick = () => { closeDrw(); vHub(); };
+pnl.appendChild(bHub);
