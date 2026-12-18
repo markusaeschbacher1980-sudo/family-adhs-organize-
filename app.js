@@ -454,35 +454,35 @@ copyInvite = function() {
 Array.from(pnl.querySelectorAll('button')).forEach(b => {
   if (b.textContent.includes('einladen')) b.textContent = '📤 Familie & Freunde einladen';
 });
-let appReviews = JSON.parse(localStorage.getItem('fa_rev')) || [];
-let selStars = 5;
+let appRev = JSON.parse(localStorage.getItem('fa_rev')) || [];
+let selSt = 5;
 function saveRev() {
-  localStorage.setItem('fa_rev', JSON.stringify(appReviews));
+  localStorage.setItem('fa_rev', JSON.stringify(appRev));
 }
-function submitRev() {
+function subRev() {
   const txt = revTxt.value.trim() || 'Ohne Text';
   const d = new Date().toLocaleDateString('de-CH');
-  appReviews.unshift({ stars: selStars, txt: txt, d: d });
+  appRev.unshift({ stars: selSt, txt: txt, d: d });
   saveRev();
-  const code = 'REV:' + selStars + '|' + d + '|' + txt;
-  shareText('⭐ Family ADHS Bewertung (' + selStars + '/5):\n' + txt + '\n\nCode:\n' + code, '');
+  const c = 'REV:' + selSt + '|' + d + '|' + txt;
+  shareText('⭐ Bewertung (' + selSt + '/5):\n' + txt + '\n' + c, '');
   vReview();
 }
-function importRev() {
-  const raw = prompt('Import-Code (REV:...) einfügen:');
-  if (!raw || !raw.includes('REV:')) return;
-  const p = raw.split('REV:')[1].split('|');
-  appReviews.unshift({ stars: Number(p[0]) || 5, d: p[1] || 'Neu', txt: p[2] || '' });
+function impRev() {
+  const r = prompt('Code (REV:...) einfügen:');
+  if (!r || !r.includes('REV:')) return;
+  const p = r.split('REV:')[1].split('|');
+  appRev.unshift({ stars: Number(p[0]) || 5, d: p[1] || '', txt: p[2] || '' });
   saveRev(); openAdminRev();
 }
 function openAdminRev() {
-  const n = appReviews.length;
-  const sum = appReviews.reduce((a, b) => a + b.stars, 0);
-  const avg = n ? (sum / n).toFixed(1) : '0.0';
+  const n = appRev.length;
+  const s = appRev.reduce((a, b) => a + b.stars, 0);
+  const avg = n ? (s / n).toFixed(1) : '0.0';
   let h = '<div class="box"><h3>🔒 Urheber-Auswertung</h3>';
-  h += '<button class="btn" onclick="importRev()">📥 Code</button>';
+  h += '<button class="btn" onclick="impRev()">📥 Code</button>';
   h += '<div class="ev" style="margin-top:8px"><b>⭐ ' + avg + ' / 5.0</b> (' + n + ')</div>';
-  h += appReviews.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) + '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
+  h += appRev.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) + '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
   h += '</div>';
   view.innerHTML = h;
 }
@@ -490,15 +490,47 @@ function checkPin() {
   if (prompt('Urheber-PIN (1980):') === '1980') openAdminRev();
 }
 function vReview() {
-  let st = [1,2,3,4,5].map(n => '<button onclick="selStars=' + n + ';vReview()" style="font-size:26px;background:none;border:none">⭐</button>').join('');
-  let h = '<div class="box"><h3>⭐ App bewerten (' + selStars + '/5)</h3>';
+  let st = [1,2,3,4,5].map(n => '<button onclick="selSt=' + n + ';vReview()" style="font-size:26px;background:none;border:none">⭐</button>').join('');
+  let h = '<div class="box"><h3>⭐ App bewerten (' + selSt + '/5)</h3>';
   h += '<div>' + st + '</div>';
   h += '<textarea id="revTxt" rows="3" placeholder="Was hilft? Was fehlt?" style="width:100%;padding:8px;margin:8px 0"></textarea>';
-  h += '<button class="btn" style="width:100%" onclick="submitRev()">✓ Senden</button>';
+  h += '<button class="btn" style="width:100%" onclick="subRev()">✓ Senden</button>';
   h += '<div style="text-align:right;margin-top:10px"><button onclick="checkPin()" style="background:none;border:none;font-size:11px;color:#94a3b8">🔒 Urheber</button></div></div>';
   view.innerHTML = h;
 }
 const bRev = document.createElement('button');
 bRev.textContent = '⭐ App bewerten & Feedback';
 bRev.onclick = () => { closeDrw(); vReview(); };
-pnl.insertBefore(bRev, pnl.lastElementChild);
+pnl.appendChild(bRev);
+let adminPin = localStorage.getItem('fa_apin') || '1980';
+let liveHits = Number(localStorage.getItem('fa_hits') || 1);
+if (location.protocol.startsWith('http')) {
+  fetch('https://counterapi.dev')
+    .then(r => r.json()).then(d => { if (d && d.count) { liveHits = d.count; localStorage.setItem('fa_hits', liveHits); } }).catch(() => {});
+}
+function changeAdminPin() {
+  const np = prompt('Neuen geheimen Urheber-PIN eingeben (min. 4 Zeichen):');
+  if (np && np.trim().length >= 4) { adminPin = np.trim(); localStorage.setItem('fa_apin', adminPin); alert('Neuer PIN gespeichert!'); openAdminRev(); }
+}
+checkPin = function() {
+  if (prompt('Geheimer Urheber-PIN:') === adminPin) openAdminRev();
+};
+openAdminRev = function() {
+  const n = appRev.length;
+  const s = appRev.reduce((a, b) => a + b.stars, 0);
+  const avg = n ? (s / n).toFixed(1) : '0.0';
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Cockpit</h3><div><button class="btn" style="padding:4px 8px" onclick="impRev()">📥</button> ';
+  h += '<button class="btn" style="padding:4px 8px;background:#0284c7" onclick="changeAdminPin()">🔑 PIN</button></div></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0">';
+  h += '<div class="ev" style="margin:0;background:#eef2ff"><b>👥 App-Aufrufe:</b><br><span style="font-size:20px;font-weight:900">' + liveHits + '</span></div>';
+  h += '<div class="ev" style="margin:0;background:#fef3c7"><b>⭐ Schnitt:</b><br><span style="font-size:20px;font-weight:900">' + avg + ' / 5.0</span> (' + n + ')</div></div>';
+  h += appRev.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) + '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
+  h += '</div>';
+  view.innerHTML = h;
+};
+const origShare = shareText;
+shareText = function(txt, url) {
+  const guide = url ? '\n\n📲 So installierst du die App aufs Handy:\n• iPhone (Safari): Link öffnen -> Teilen (⬆️) -> «Zum Home-Bildschirm»\n• Android (Chrome): Link öffnen -> Menü (⋮) -> «App installieren»' : '';
+  origShare(txt + guide, url);
+};
