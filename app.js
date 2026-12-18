@@ -632,3 +632,25 @@ vCal = function() {
   if (boxes.length > 1) boxes.slice(1).forEach(b => b.remove());
 };
 vCal();
+const UPDATE_INFO = {
+  ver: '1.0.6',
+  date: '18.12.2026',
+  notes: 'Kompakter Mini-Kalender mit Ferientagen, gemeinsamer ADHS-Coach & Start-Fokus, Urheber-Cockpit & Familien-Einladung.'
+};
+function runManualUpdate() {
+  if (!confirm('Version ' + UPDATE_INFO.ver + ' (' + UPDATE_INFO.date + ') jetzt laden?\nAlle deine Termine und Daten bleiben erhalten.')) return;
+  localStorage.setItem('fa_ver', UPDATE_INFO.ver);
+  if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+  location.reload(true);
+}
+const origVHub = vHub;
+vHub = function() {
+  origVHub();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const uHtml = '<div class="ev" style="background:#eef2ff;border-color:#4f46e5;margin-top:8px">' +
+    '<b>🔄 App-Version ' + UPDATE_INFO.ver + '</b> <small>(Aktualisiert: ' + UPDATE_INFO.date + ')</small><br>' +
+    '<small><b>Was ist neu:</b> ' + UPDATE_INFO.notes + '</small><br>' +
+    '<button class="btn" style="width:100%;margin-top:6px;background:#4f46e5" onclick="runManualUpdate()">🔄 Jetzt auf neueste Version aktualisieren</button></div>';
+  box.insertBefore(Object.assign(document.createElement('div'), { innerHTML: uHtml }), box.lastElementChild);
+};
