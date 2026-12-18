@@ -150,7 +150,7 @@ function renderMiniHtml(){
   return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><button class="btn" style="padding:2px 8px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button><b style="font-size:13px">'+mN[mCalM]+' '+mCalY+'</b><button class="btn" style="padding:2px 8px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">'+g+'</div></div>';
 }
 const origVCal=vCal;
-vCal=function(){ origVCal(); if(!checkOb()&&showMiniCal) view.insertAdjacentHTML('afterbegin',renderMiniHtml()); };
+vCal=function(){ origVCal(); };
 appTitle.textContent='Monatskalender ▾'; appTitle.onclick=()=>{ showMiniCal=!showMiniCal; vCal(); };
 vWetter=async function(lat=46.929,lon=7.448,name='3084 Wabern / Köniz'){
   view.innerHTML='<div class="box">Lade Detail-Wetter...</div>';
@@ -386,7 +386,7 @@ function vSchule(){
   view.innerHTML = h;
 }
 const bSch = document.createElement('button'); bSch.textContent = '🏫 Schule & Ferien (Individuell)'; bSch.onclick = () => { closeDrw(); vSchule(); }; pnl.insertBefore(bSch, pnl.children[3]);
-const APP_VER = '1.0.4';
+const APP_VER = '1.0.5';
 if (localStorage.getItem('fa_ver') && localStorage.getItem('fa_ver') !== APP_VER) {
   if (confirm('🔄 Neue App-Version (' + APP_VER + ') verfügbar!\nJetzt aktualisieren? (Alle deine Daten bleiben erhalten)')) {
     localStorage.setItem('fa_ver', APP_VER);
@@ -575,5 +575,60 @@ renderMiniHtml = function() {
     g += '<button onclick="selDay=' + d + ';vCal()" style="border:none;padding:4px 0;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;background:' + (act ? '#4f46e5' : (fer ? '#dcfce7' : 'transparent')) + ';color:' + (act ? '#fff' : '#0f172a') + '">' + d + (hasEv ? '<div style="width:4px;height:4px;background:#e11d48;border-radius:50%;margin:1px auto 0"></div>' : '') + '</button>';
   }
   return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><button class="btn" style="padding:2px 8px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button><b style="font-size:13px">' + mN[mCalM] + ' ' + mCalY + '</b><button class="btn" style="padding:2px 8px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">' + g + '</div></div>';
+};
+vCal();
+vCoach = function() {
+  const clk = String(Math.floor(focSec/60)).padStart(2,'0') + ':' + String(focSec%60).padStart(2,'0');
+  let h = '<div class="box" style="text-align:center"><h3>🧠 ADHS-Coach & Start-Fokus</h3>';
+  h += '<p style="font-size:12px;color:#475569;margin:4px 0">Handy weglegen, Timer starten, nur 1 kleine Aufgabe beginnen:</p>';
+  h += '<div id="fClk" style="font-size:44px;font-weight:900;color:#4f46e5;margin:8px 0">' + clk + '</div>';
+  h += '<div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px">';
+  h += '<button class="btn" onclick="startFoc(5)">5 Min.</button>';
+  h += '<button class="btn" onclick="startFoc(15)">15 Min.</button>';
+  h += '<button class="btn" style="background:#e11d48" onclick="clearInterval(focTmr)">⏹ Stopp</button></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+  h += '<button class="btn" style="background:#4f46e5" onclick="showCoachTip(\'🚀 Start-Blockade\',\'1. Handy weg. 2. Nur 1 winzigen Teil wählen (z.B. 3 Teller). 3. 5-Min.-Timer starten.\',0)">🚀 Start-Blockade</button>';
+  h += '<button class="btn" style="background:#0284c7" onclick="showCoachTip(\'🧘 Reizüberflutung\',\'Kopfhörer auf, Licht dimmen, Glas Wasser trinken und 5 Min. nichts entscheiden.\',0)">🧘 Reizüberflutung</button>';
+  h += '<button class="btn" style="background:#d97706" onclick="showCoachTip(\'💛 Konflikt (Juul)\',\'Ruhig in Ich-Form sagen: «Mir wird es gerade zu laut, ich brauche 5 Min. Pause.»\',0)">💛 Familien-Konflikt</button>';
+  h += '<button class="btn" style="background:#16a34a" onclick="showCoachTip(\'🌙 Abend-Chaos\',\'Alles für morgen Abend vor die Tür stellen: Schulsack, Schlüssel & Medis.\',0)">🌙 Chaos stoppen</button>';
+  h += '</div><div id="coachOut"></div></div>';
+  view.innerHTML = h;
+};
+vFocus = vCoach;
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('Fokus')) b.remove();
+  if (b.textContent.includes('ADHS-Soforthilfe')) { b.textContent = '🧠 ADHS-Coach & Start-Fokus'; b.onclick = () => { closeDrw(); vCoach(); }; }
+});
+const prevVCal = vCal;
+vCal = function() {
+  prevVCal();
+  if (!cfg) return;
+  const old = document.getElementById('miniBoxTop');
+  if (old) old.remove();
+  const d = document.createElement('div');
+  d.id = 'miniBoxTop';
+  d.innerHTML = renderMiniHtml();
+  view.insertBefore(d, view.firstChild);
+};
+vCal();
+renderMiniHtml = function() {
+  const mN = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const first = (new Date(mCalY, mCalM, 1).getDay() + 6) % 7, days = new Date(mCalY, mCalM + 1, 0).getDate();
+  let g = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d => '<div style="font-size:9px;font-weight:700;color:#64748b">' + d + '</div>').join('');
+  for (let i = 0; i < first; i++) g += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const iso = mCalY + '-' + String(mCalM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const fer = typeof isFerienIso === 'function' ? isFerienIso(iso) : false;
+    const act = (d === selDay && mCalM === new Date().getMonth());
+    g += '<button onclick="selDay=' + d + ';vCal()" style="border:none;padding:2px 0;border-radius:6px;font-size:10px;font-weight:800;cursor:pointer;background:' + (act ? '#4f46e5' : (fer ? '#dcfce7' : 'transparent')) + ';color:' + (act ? '#fff' : '#0f172a') + '">' + d + '</button>';
+  }
+  return '<div style="max-width:300px;margin:0 auto 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><button class="btn" style="padding:1px 7px;font-size:11px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button><b style="font-size:12px">' + mN[mCalM] + ' ' + mCalY + '</b><button class="btn" style="padding:1px 7px;font-size:11px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center">' + g + '</div></div>';
+};
+vCal();
+const _vc = vCal;
+vCal = function() {
+  _vc();
+  const boxes = Array.from(view.children).filter(el => el.innerHTML && el.innerHTML.includes('mCalM--'));
+  if (boxes.length > 1) boxes.slice(1).forEach(b => b.remove());
 };
 vCal();
