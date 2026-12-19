@@ -1170,3 +1170,200 @@ openAdminRev = function() {
   s += '</div>';
   box.insertAdjacentHTML('beforeend', s);
 };
+openAdminRev = function() {
+  const n = appRev.length;
+  const s = appRev.reduce((a, b) => a + b.stars, 0);
+  const avg = n ? (s / n).toFixed(1) : '0.0';
+  const min = Math.floor(uStat.sec / 60), sec = uStat.sec % 60;
+  const list = Object.entries(uStat.mods).sort((a, b) => b[1] - a[1]);
+  let h = '<div class="box"><div style="display:flex;';
+  h += 'justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Cockpit</h3><div>';
+  h += '<button class="btn" onclick="impRev()">📥</button> ';
+  h += '<button class="btn" style="background:#0284c7" ';
+  h += 'onclick="changeAdminPin()">🔑 PIN</button></div></div>';
+  h += '<div class="ev" style="background:#eef2ff;margin:8px 0">';
+  h += '<b>📊 App-Nutzung (nur für dich):</b><br>';
+  h += '👥 Aufrufe: <b>' + liveHits + '</b> • ';
+  h += '⏱️ Zeit: <b>' + min + 'm ' + sec + 's</b><br><small>';
+  h += list.map(([k, v]) => k + ': <b>' + v + 'x</b>').join(' • ');
+  h += '</small></div><div class="ev" style="background:#fef3c7">';
+  h += '<b>⭐ Schnitt: ' + avg + ' / 5.0</b> (' + n + ')</div>';
+  h += appRev.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) +
+    '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
+  h += '</div>';
+  view.innerHTML = h;
+};
+const _vhClean = vHub;
+vHub = function() {
+  _vhClean();
+  const btns = Array.from(view.querySelectorAll('button')).filter(b => b.textContent.includes('Systemtest starten'));
+  if (btns.length > 1) btns.slice(1).forEach(b => b.remove());
+};
+let curMod = '📅 Kalender';
+uStat = JSON.parse(localStorage.getItem('fa_ustat2')) || {
+  sec: 0, sess: 1, last: '', mods: {}, modSec: {}, dayPart: {}
+};
+uStat.sess = (uStat.sess || 0) + 1;
+uStat.last = new Date().toLocaleString('de-CH');
+localStorage.setItem('fa_ustat2', JSON.stringify(uStat));
+function trackDetail(name) {
+  curMod = name;
+  uStat.mods[name] = (uStat.mods[name] || 0) + 1;
+  const hr = new Date().getHours();
+  const dp = hr < 12 ? '🌅 Morgen' : (hr < 18 ? '☀️ Nachmittag' : '🌙 Abend');
+  uStat.dayPart[dp] = (uStat.dayPart[dp] || 0) + 1;
+  localStorage.setItem('fa_ustat2', JSON.stringify(uStat));
+}
+setInterval(() => {
+  if (!document.hidden) {
+    uStat.sec += 5;
+    uStat.modSec[curMod] = (uStat.modSec[curMod] || 0) + 5;
+    uStat.last = new Date().toLocaleString('de-CH');
+    localStorage.setItem('fa_ustat2', JSON.stringify(uStat));
+  }
+}, 5000);
+vCal = (f => () => { trackDetail('📅 Kalender'); f(); })(vCal);
+vCoach = (f => () => { trackDetail('🧠 ADHS-Coach'); f(); })(vCoach);
+vRem = (f => () => { trackDetail('⏰ Erinnerungen'); f(); })(vRem);
+vMedis = (f => () => { trackDetail('💊 Medis'); f(); })(vMedis);
+vSchule = (f => () => { trackDetail('🏫 Schule/Ferien'); f(); })(vSchule);
+vWiw = (f => q => { trackDetail('🧭 Wo ist was'); f(q); })(vWiw);
+function fmtT(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + 'm ' + r + 's';
+}
+openAdminRev = function() {
+  const n = appRev.length, tot = uStat.sec || 1;
+  const s = appRev.reduce((a, b) => a + b.stars, 0);
+  const avg = n ? (s / n).toFixed(1) : '0.0';
+  const avgSess = Math.round(uStat.sec / Math.max(1, uStat.sess));
+  const list = Object.entries(uStat.mods).sort((a, b) => b[1] - a[1]);
+  const maxC = list.length ? list[0][1] : 1;
+  let h = '<div class="box"><div style="display:flex;';
+  h += 'justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Statistik & Cockpit</h3><div>';
+  h += '<button class="btn" onclick="impRev()">📥</button> ';
+  h += '<button class="btn" style="background:#0284c7" ';
+  h += 'onclick="changeAdminPin()">🔑 PIN</button></div></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;';
+  h += 'gap:6px;margin:8px 0">';
+  h += '<div class="ev" style="margin:0;background:#eef2ff">';
+  h += '👥 <b>Aufrufe:</b> ' + liveHits + '<br>';
+  h += '📅 <b>Sitzungen:</b> ' + uStat.sess + '</div>';
+  h += '<div class="ev" style="margin:0;background:#dcfce7">';
+  h += '⏱️ <b>Gesamtzeit:</b> ' + fmtT(uStat.sec) + '<br>';
+  h += '⏳ <b>Ø Sitzung:</b> ' + fmtT(avgSess) + '</div></div>';
+  h += '<div class="ev" style="font-size:11px">';
+  h += '🕒 <b>Zuletzt aktiv:</b> ' + uStat.last + '</div>';
+  h += '<div class="ev" style="background:#f8fafc">';
+  h += '<b>📊 Nutzung & Verweildauer pro Funktion:</b>';
+  h += list.map(([k, v]) => {
+    const ms = uStat.modSec[k] || 0;
+    const pct = Math.round((v / maxC) * 100);
+    return '<div style="margin-top:6px"><div style="display:flex;' +
+      'justify-content:space-between;font-size:11px"><span>' + k +
+      '</span><b>' + v + 'x • ' + fmtT(ms) + '</b></div>' +
+      '<div style="background:#e2e8f0;height:6px;border-radius:4px">' +
+      '<div style="background:#4f46e5;height:6px;border-radius:4px;' +
+      'width:' + pct + '%"></div></div></div>';
+  }).join('') + '</div>';
+  h += '<div class="ev" style="background:#fef3c7">';
+  h += '<b>⭐ Bewertung: ' + avg + ' / 5.0</b> (' + n + ')</div>';
+  h += appRev.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) +
+    '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
+  h += '</div>';
+  view.innerHTML = h;
+};
+uStat = JSON.parse(localStorage.getItem('fa_ustat3')) || {
+  sec: 0, sess: 0, last: '', first: new Date().toLocaleDateString('de-CH'),
+  mods: {}, modSec: {}, dayPart: {}, wDays: {}
+};
+uStat.sess += 1;
+uStat.last = new Date().toLocaleString('de-CH');
+function trackExact(name) {
+  curMod = name;
+  uStat.mods[name] = (uStat.mods[name] || 0) + 1;
+  const now = new Date(), hr = now.getHours();
+  const dp = hr < 6 ? '🌌 Nacht' : (hr < 12 ? '🌅 Morgen' : (hr < 18 ? '☀️ Nachmittag' : '🌙 Abend'));
+  const wd = ['So','Mo','Di','Mi','Do','Fr','Sa'][now.getDay()];
+  uStat.dayPart[dp] = (uStat.dayPart[dp] || 0) + 1;
+  uStat.wDays[wd] = (uStat.wDays[wd] || 0) + 1;
+  localStorage.setItem('fa_ustat3', JSON.stringify(uStat));
+}
+setInterval(() => {
+  if (!document.hidden && isUnlocked) {
+    uStat.sec += 1;
+    uStat.modSec[curMod] = (uStat.modSec[curMod] || 0) + 1;
+    uStat.last = new Date().toLocaleString('de-CH');
+    if (uStat.sec % 5 === 0) localStorage.setItem('fa_ustat3', JSON.stringify(uStat));
+  }
+}, 1000);
+vCal = (f => () => { trackExact('📅 Kalender'); f(); })(vCal);
+vCoach = (f => () => { trackExact('🧠 ADHS-Coach'); f(); })(vCoach);
+vRem = (f => () => { trackExact('⏰ Erinnerungen'); f(); })(vRem);
+vMedis = (f => () => { trackExact('💊 Medis'); f(); })(vMedis);
+vSchule = (f => () => { trackExact('🏫 Schule/Ferien'); f(); })(vSchule);
+vWiw = (f => q => { trackExact('🧭 Wo ist was'); f(q); })(vWiw);
+showWetterNow = (f => () => { trackExact('🌤️ Wetter'); f(); })(showWetterNow);
+vMail = (f => () => { trackExact('📧 E-Mail-Planer'); f(); })(vMail);
+vPutz = (f => () => { trackExact('✨ Putzplan'); f(); })(vPutz);
+vPlan = (f => () => { trackExact('🎉 Eventplaner'); f(); })(vPlan);
+vRatgeber = (f => q => { trackExact('📚 Ratgeber'); f(q); })(vRatgeber);
+function renderStatBars(obj, secObj, totSec) {
+  const arr = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  const max = arr.length ? arr[0][1] : 1;
+  return arr.map(([k, v]) => {
+    const ms = secObj ? (secObj[k] || 0) : 0;
+    const share = secObj ? ' (' + Math.round((ms / totSec) * 100) + '%)' : '';
+    const right = secObj ? v + 'x • ' + fmtT(ms) + share : v + 'x';
+    const w = Math.round((v / max) * 100);
+    return '<div style="margin-top:5px"><div style="display:flex;' +
+      'justify-content:space-between;font-size:11px"><span>' + k +
+      '</span><b>' + right + '</b></div><div style="background:#e2e8f0;' +
+      'height:6px;border-radius:4px"><div style="background:#4f46e5;' +
+      'height:6px;border-radius:4px;width:' + w + '%"></div></div></div>';
+  }).join('');
+}
+openAdminRev = function() {
+  const n = appRev.length, tot = Math.max(1, uStat.sec);
+  const s = appRev.reduce((a, b) => a + b.stars, 0);
+  const avg = n ? (s / n).toFixed(1) : '0.0';
+  const avgS = Math.round(uStat.sec / Math.max(1, uStat.sess));
+  const audCnt = evs.filter(x => x.audio).length +
+    rems.filter(x => x.audio).length + wiw.filter(x => x.audio).length;
+  let h = '<div class="box"><div style="display:flex;';
+  h += 'justify-content:space-between;align-items:center">';
+  h += '<h3>🔒 Urheber-Statistik (Exakt)</h3><div>';
+  h += '<button class="btn" onclick="impRev()">📥</button> ';
+  h += '<button class="btn" style="background:#0284c7" ';
+  h += 'onclick="changeAdminPin()">🔑 PIN</button></div></div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;';
+  h += 'gap:6px;margin:8px 0">';
+  h += '<div class="ev" style="margin:0;background:#eef2ff">';
+  h += '👥 <b>Aufrufe:</b> ' + liveHits + '<br>';
+  h += '📅 <b>Sitzungen:</b> ' + uStat.sess + '</div>';
+  h += '<div class="ev" style="margin:0;background:#dcfce7">';
+  h += '⏱️ <b>Gesamtzeit:</b> ' + fmtT(uStat.sec) + '<br>';
+  h += '⏳ <b>Ø Sitzung:</b> ' + fmtT(avgS) + '</div></div>';
+  h += '<div class="ev" style="font-size:11px">🗓️ <b>Seit:</b> ';
+  h += uStat.first + ' • 🕒 <b>Aktiv:</b> ' + uStat.last + '</div>';
+  h += '<div class="ev" style="background:#f8fafc"><b>📦 Inhalte:</b> ';
+  h += evs.length + ' Termine • ' + rems.length + ' Erinnerungen • ';
+  h += meds.length + ' Medis • ' + ferienList.length + ' Ferien • ';
+  h += wiw.length + ' Orte • ' + audCnt + ' Sprachnotizen</div>';
+  h += '<div class="ev" style="background:#f8fafc">';
+  h += '<b>📊 Alle 11 Funktionen (Aufrufe • Zeit • Anteil %):</b>';
+  h += renderStatBars(uStat.mods, uStat.modSec, tot) + '</div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">';
+  h += '<div class="ev" style="margin:0"><b>🕒 Tageszeit:</b>';
+  h += renderStatBars(uStat.dayPart, null, 1) + '</div>';
+  h += '<div class="ev" style="margin:0"><b>📆 Wochentage:</b>';
+  h += renderStatBars(uStat.wDays, null, 1) + '</div></div>';
+  h += '<div class="ev" style="background:#fef3c7;margin-top:8px">';
+  h += '<b>⭐ Bewertung: ' + avg + ' / 5.0</b> (' + n + ')</div>';
+  h += appRev.map(r => '<div class="ev"><b>' + '⭐'.repeat(r.stars) +
+    '</b> (' + r.d + ')<br>' + r.txt + '</div>').join('');
+  h += '</div>';
+  view.innerHTML = h;
+};
