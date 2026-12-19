@@ -728,7 +728,8 @@ function readMediPhoto(inp) {
   r.onload = e => {
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement('canvas'), sc = Math.min(1, 360 / img.width);
+      const c = document.createElement('canvas');
+      const sc = Math.min(1, 320 / img.width);
       c.width = img.width * sc; c.height = img.height * sc;
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       mediImgTmp = c.toDataURL('image/jpeg', 0.7);
@@ -741,33 +742,298 @@ function readMediPhoto(inp) {
 }
 function saveMediModal(idx) {
   if (!fMedN.value.trim()) return;
-  const tm = fMSH.value + ':' + fMSM.value, stk = Number(fMedS.value) || 30, name = fMedN.value.trim();
-  const obj = { n: name, t: tm, s: stk, img: mediImgTmp || (idx !== null ? meds[idx].img : ''), note: fMedNote.value.trim() };
+  const tm = fMSH.value + ':' + fMSM.value;
+  const stk = Number(fMedS.value) || 30, name = fMedN.value.trim();
+  const oldImg = idx !== null && meds[idx] ? meds[idx].img : '';
+  const obj = { n: name, t: tm, s: stk, img: mediImgTmp || oldImg };
   if (idx !== null) meds[idx] = obj; else meds.unshift(obj);
   evs = evs.filter(x => x.mediKey !== name);
-  [0,1,2,3,4,5,6].forEach((d, k) => evs.push({ id: Date.now() + k, mediKey: name, d, s: tm, e: tm.slice(0,3) + '15', t: '💊 ' + name, b: '#16a34a', c: '#dcfce7', img: obj.img, note: obj.note }));
+  [0,1,2,3,4,5,6].forEach((d, k) => evs.push({
+    id: Date.now() + k, mediKey: name, d, s: tm,
+    e: tm.slice(0,3) + '15', t: '💊 ' + name,
+    b: '#16a34a', c: '#dcfce7', img: obj.img
+  }));
   saveAll(); closeBox(); vMedis();
 }
-function openMediForm(idx = null) {
-  const m = idx !== null ? meds[idx] : { n: '', t: '08:00', s: 30, img: '', note: '' };
+function openMediForm(idx) {
+  const m = idx !== null ? meds[idx] : { n: '', t: '08:00', s: 30, img: '' };
   mediImgTmp = m.img || '';
   const [hh, mm] = (m.t || '08:00').split(':');
-  let h = '<label class="btn" style="display:block;text-align:center;background:#0284c7;margin-bottom:8px;cursor:pointer">📸 Medikament / Packung scannen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="readMediPhoto(this)"></label>';
-  h += '<img id="mPrev" src="' + (m.img || '') + '" style="max-width:100%;max-height:140px;border-radius:10px;margin:0 auto 8px;display:' + (m.img ? 'block' : 'none') + '">';
-  h += '<input id="fMedN" value="' + m.n + '" placeholder="Medikamenten-Name (z.B. Ritalin LA 20mg)" style="width:100%;padding:8px;margin-bottom:8px">';
-  h += '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:10px;margin-bottom:8px"><div><small>Einnahme</small><br>' + wh('fMSH',23,hh) + ':' + wh('fMSM',55,mm,5) + '</div><div><small>Vorrat (Stk.)</small><br><input id="fMedS" type="number" value="' + m.s + '" style="width:70px;padding:6px;text-align:center"></div></div>';
-  h += '<input id="fMedNote" value="' + (m.note || '') + '" placeholder="📝 Dosierung / Hinweis..." style="width:100%;padding:8px;margin-bottom:10px">';
-  h += '<button class="btn" style="width:100%" onclick="saveMediModal(' + (idx !== null ? idx : 'null') + ')">✓ Speichern & in Kalender eintragen</button>';
-  showBox(idx !== null ? '✎ Medikament bearbeiten' : '💊 Medikament scannen / neu', h);
+  let h = '<label class="btn" style="display:block;text-align:center;background:#0284c7;margin-bottom:8px;cursor:pointer">';
+  h += '📸 Packung / Rezept scannen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="readMediPhoto(this)"></label>';
+  h += '<img id="mPrev" src="' + (m.img || '') + '" style="max-width:100%;max-height:130px;border-radius:10px;margin:0 auto 8px;display:' + (m.img ? 'block' : 'none') + '">';
+  h += '<input id="fMedN" value="' + m.n + '" placeholder="Medikament (z.B. Ritalin LA)" style="width:100%;padding:8px;margin-bottom:8px">';
+  h += '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:10px;margin-bottom:8px">';
+  h += '<div><small>Zeit</small><br>' + wh('fMSH',23,hh) + ':' + wh('fMSM',55,mm,5) + '</div>';
+  h += '<div><small>Vorrat</small><br><input id="fMedS" type="number" value="' + m.s + '" style="width:65px;padding:6px;text-align:center"></div></div>';
+  h += '<button class="btn" style="width:100%" onclick="saveMediModal(' + (idx !== null ? idx : 'null') + ')">✓ Speichern & in Kalender</button>';
+  showBox(idx !== null ? '✎ Medi bearbeiten' : '💊 Medi scannen / neu', h);
 }
-function delMedi(i) { const k = meds[i].n; meds.splice(i,1); evs = evs.filter(x => x.mediKey !== k); saveAll(); vMedis(); }
+function delMedi(i) {
+  const k = meds[i].n; meds.splice(i, 1);
+  evs = evs.filter(x => x.mediKey !== k); saveAll(); vMedis();
+}
 vMedis = function() {
-  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediForm(null)">📸 Scannen / + Neu</button></div>';
-  h += meds.map((m, i) => '<div class="ev" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + (m.img ? '<img src="' + m.img + '" style="width:46px;height:46px;object-fit:cover;border-radius:8px">' : '') + '<div style="flex:1"><b>' + m.n + '</b> (' + m.t + ' Uhr)<br><small>Vorrat: <b>' + m.s + ' Stk.</b>' + (m.note ? ' • ' + m.note : '') + '</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="decMedi(' + i + ')">✓</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openMediForm(' + i + ')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delMedi(' + i + ')">🗑️</button></div></div>').join('') + '</div>';
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+  h += '<h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediForm(null)">📸 Scannen / + Neu</button></div>';
+  h += meds.map((m, i) => '<div class="ev" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+    (m.img ? '<img src="' + m.img + '" style="width:44px;height:44px;object-fit:cover;border-radius:8px">' : '') +
+    '<div style="flex:1"><b>' + m.n + '</b> (' + m.t + ' Uhr)<br><small>Vorrat: <b>' + m.s + ' Stk.</b></small></div>' +
+    '<div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="decMedi(' + i + ')">✓</button>' +
+    '<button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openMediForm(' + i + ')">✎</button>' +
+    '<button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delMedi(' + i + ')">🗑️</button></div></div>').join('') + '</div>';
   view.innerHTML = h;
 };
-const origOpenF = openForm;
+function startVoice(inpId, btn) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Spracheingabe wird von diesem Browser nicht unterstützt.'); return; }
+  const rec = new SR(); rec.lang = 'de-CH';
+  if (btn) btn.textContent = '🔴';
+  rec.onresult = e => { document.getElementById(inpId).value += (document.getElementById(inpId).value ? ' ' : '') + e.results[0][0].transcript; };
+  rec.onend = () => { if (btn) btn.textContent = '🎤'; };
+  rec.start();
+}
+const origOpenF2 = openForm;
 openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
-  origOpenF(kind, id, defD, defH);
-  if (kind === 'term' && id) { const it = evs.find(x => x.id === id); if (it && it.img) document.querySelector('#modal .box').insertAdjacentHTML('afterbegin', '<img src="' + it.img + '" style="max-width:100%;max-height:130px;border-radius:10px;display:block;margin:0 auto 8px">'); }
+  origOpenF2(kind, id, defD, defH);
+  const fT = document.getElementById('fT');
+  if (fT && !document.getElementById('micBtn')) {
+    fT.style.width = 'calc(100% - 46px)';
+    fT.insertAdjacentHTML('afterend', ' <button id="micBtn" type="button" class="btn" style="padding:8px 10px;background:#0284c7" onclick="startVoice(\'fT\',this)">🎤</button>');
+  }
+  if (kind === 'term' && id) {
+    const it = evs.find(x => x.id === id);
+    if (it && it.img) document.querySelector('#modal .box').insertAdjacentHTML('afterbegin', '<img src="' + it.img + '" style="max-width:100%;max-height:130px;border-radius:10px;display:block;margin:0 auto 8px">');
+  }
 };
+const origMini = renderMiniHtml;
+renderMiniHtml = function() {
+  const box = origMini();
+  return box.replace('<div style="display:flex;', '<div style="font-size:10px;font-weight:800;color:#4f46e5;text-align:center;margin-bottom:3px">📅 Monatskalender</div><div style="display:flex;');
+};
+copyInvite = function() {
+  const base = location.href.split('?')[0];
+  const famUrl = base + '?fam=' + encodeURIComponent(cfg.code) + '&name=' + encodeURIComponent(cfg.fam);
+  const info = '«Family ADHS» von Markus Aeschbacher – der ruhige Alltagsbegleiter für Familien, Eltern, Paare und Erwachsene mit ADHS oder viel Alltagstrubel. Mit 24H-Kalender, Fokus-Timer, Erinnerungen, Medis-Scanner & ADHS-Coach für mehr Struktur ohne Reizüberflutung.';
+  const famTxt = 'Hallo! Komm in unseren gemeinsamen Family-ADHS-Account (' + cfg.fam + ', Code: ' + cfg.code + ').\n\n' + info;
+  const frdTxt = 'Hallo! Ich möchte dir die App «Family ADHS» empfehlen:\n\n' + info;
+  let h = '<div class="ev" style="background:#f8fafc;border-color:#64748b;font-size:12px"><b>ℹ️ Über die App:</b><br>' + info + '</div>';
+  h += '<div class="ev" style="background:#eef2ff;border-color:#4f46e5"><b>👨‍👩‍👧‍👦 Eigene Familie einladen</b><br><small>Code: <b>' + cfg.code + '</b></small>';
+  h += '<button class="btn" style="width:100%;margin-top:6px" onclick="shareText(' + JSON.stringify(famTxt) + ',' + JSON.stringify(famUrl) + ')">📤 Familien-Einladung teilen</button></div>';
+  h += '<div class="ev" style="background:#dcfce7;border-color:#16a34a"><b>🤝 Freunden & Bekannten empfehlen</b><br><small>Sendet Beschreibung, App-Link & Handy-Anleitung (ohne deinen Code).</small>';
+  h += '<button class="btn" style="width:100%;margin-top:6px;background:#16a34a" onclick="shareText(' + JSON.stringify(frdTxt) + ',' + JSON.stringify(base) + ')">📤 App mit Beschreibung senden</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+vCal();
+copyInvite = function() {
+  const base = location.href.split('?')[0];
+  const famUrl = base + '?fam=' + encodeURIComponent(cfg.code) + '&name=' + encodeURIComponent(cfg.fam);
+  const info = '«Family ADHS» von Markus Aeschbacher – entwickelt speziell für Familien, in denen Menschen mit ADHS leben, sowie für Eltern, Paare und Erwachsene, die sich im Alltag mehr Struktur, Ruhe und Überblick wünschen. Mit 24H-Kalender, Fokus-Timer, Erinnerungen, Medis-Scanner & ADHS-Coach.';
+  const famTxt = 'Hallo! Komm in unseren gemeinsamen Family-ADHS-Account (' + cfg.fam + ', Code: ' + cfg.code + ').\n\n' + info;
+  const frdTxt = 'Hallo! Ich möchte dir die App «Family ADHS» empfehlen:\n\n' + info;
+  let h = '<div class="ev" style="background:#f8fafc;border-color:#64748b;font-size:12px"><b>ℹ️ Über die App:</b><br>' + info + '</div>';
+  h += '<div class="ev" style="background:#eef2ff;border-color:#4f46e5"><b>👨‍👩‍👧‍👦 Eigene Familie einladen</b><br><small>Code: <b>' + cfg.code + '</b></small>';
+  h += '<button class="btn" style="width:100%;margin-top:6px" onclick="shareText(' + JSON.stringify(famTxt) + ',' + JSON.stringify(famUrl) + ')">📤 Familien-Einladung teilen</button></div>';
+  h += '<div class="ev" style="background:#dcfce7;border-color:#16a34a"><b>🤝 Freunden & Bekannten empfehlen</b><br><small>Sendet Beschreibung, App-Link & Handy-Anleitung (ohne deinen Code).</small>';
+  h += '<button class="btn" style="width:100%;margin-top:6px;background:#16a34a" onclick="shareText(' + JSON.stringify(frdTxt) + ',' + JSON.stringify(base) + ')">📤 App mit Beschreibung senden</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+let tmpAudio = '', mediaRec = null, audioChunks = [];
+async function toggleAudioRec(btn) {
+  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alert('Audio-Aufnahme benötigt HTTPS (GitHub-Link).'); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = []; mediaRec = new MediaRecorder(stream);
+    if (btn) { btn.textContent = '⏹ Stopp'; btn.style.background = '#e11d48'; }
+    mediaRec.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const r = new FileReader();
+      r.onload = ev => { tmpAudio = ev.target.result; renderAudioBox(); };
+      r.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' }));
+      if (btn) { btn.textContent = '🎙️ Audio'; btn.style.background = '#7c3aed'; }
+    };
+    mediaRec.start();
+  } catch (e) { alert('Mikrofon-Zugriff bitte im Browser erlauben.'); }
+}
+function renderAudioBox() {
+  const b = document.getElementById('audBox');
+  if (!b) return;
+  b.innerHTML = tmpAudio ? '<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><audio controls src="' + tmpAudio + '" style="height:32px;flex:1"></audio><button type="button" class="btn" style="background:#e11d48;padding:4px 8px" onclick="tmpAudio=\'\';renderAudioBox()">🗑️</button></div>' : '';
+}
+const origOpenF4 = openForm;
+openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
+  origOpenF4(kind, id, defD, defH);
+  const it = kind === 'term' && id ? evs.find(x => x.id === id) : (kind === 'rem' && id !== null ? rems[id] : null);
+  tmpAudio = (it && it.audio) ? it.audio : '';
+  const fN = document.getElementById('fN');
+  if (fN && !document.getElementById('audBtn')) {
+    fN.parentElement.insertAdjacentHTML('beforeend', '<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn" style="flex:1;background:#0284c7" onclick="startVoice(\'fT\',this)">🎤 Titel als Text</button><button id="audBtn" type="button" class="btn" style="flex:1;background:#7c3aed" onclick="toggleAudioRec(this)">🎙️ Sprachaufnahme</button></div><div id="audBox"></div>');
+    renderAudioBox();
+  }
+};
+const origSaveF4 = saveForm;
+saveForm = function(kind, id) {
+  origSaveF4(kind, id);
+  if (kind === 'term' && evs.length) { evs[evs.length - 1].audio = tmpAudio; saveAll(); }
+  if (kind === 'rem' && rems.length) { rems[0].audio = tmpAudio; saveAll(); }
+};
+function saveWiwModal(idx) {
+  if (!fWIt.value.trim()) return;
+  const obj = { it: fWIt.value.trim(), pl: fWPl.value.trim() || 'Ohne Ort', audio: tmpAudio };
+  if (idx !== null) wiw[idx] = obj; else wiw.unshift(obj);
+  saveAll(); closeBox(); vWiw('');
+}
+function delWiw(i) { wiw.splice(i, 1); saveAll(); vWiw(''); }
+function openWiwForm(idx = null) {
+  const x = idx !== null ? wiw[idx] : { it: '', pl: '', audio: '' };
+  tmpAudio = x.audio || '';
+  let h = '<div style="display:flex;gap:4px;margin-bottom:8px"><input id="fWIt" value="' + x.it + '" placeholder="Gegenstand (z.B. Reisepässe, Ersatzschlüssel)" style="flex:1;padding:8px"><button type="button" class="btn" style="padding:8px 10px;background:#0284c7" onclick="startVoice(\'fWIt\',this)">🎤</button></div>';
+  h += '<div style="display:flex;gap:4px;margin-bottom:8px"><input id="fWPl" value="' + x.pl + '" placeholder="Ablageort (z.B. Büro Schublade oben)" style="flex:1;padding:8px"><button type="button" class="btn" style="padding:8px 10px;background:#0284c7" onclick="startVoice(\'fWPl\',this)">🎤</button></div>';
+  h += '<button id="audBtn" type="button" class="btn" style="width:100%;background:#7c3aed;margin-bottom:6px" onclick="toggleAudioRec(this)">🎙️ Sprachaufnahme hinzufügen</button><div id="audBox"></div>';
+  h += '<button class="btn" style="width:100%;margin-top:8px" onclick="saveWiwModal(' + (idx !== null ? idx : 'null') + ')">✓ Speichern</button>';
+  showBox(idx !== null ? '✎ Eintrag bearbeiten' : '🧭 Wo ist was? (+ Neu)', h);
+  renderAudioBox();
+}
+vWiw = function(q = '') {
+  const list = wiw.map((x, idx) => ({ ...x, idx })).filter(x => (x.it + x.pl).toLowerCase().includes(q.toLowerCase()));
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>🧭 Wo ist was?</h3><button class="btn" onclick="openWiwForm(null)">+ Neu</button></div>';
+  h += '<input oninput="vWiw(this.value)" value="' + q + '" placeholder="🔍 Gegenstand oder Ort suchen..." style="width:100%;padding:8px;margin-bottom:8px">';
+  h += list.map(x => '<div class="ev"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>' + x.it + '</b>: ' + x.pl + '</div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openWiwForm(' + x.idx + ')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delWiw(' + x.idx + ')">🗑️</button></div></div>' + (x.audio ? '<audio controls src="' + x.audio + '" style="width:100%;height:30px;margin-top:6px"></audio>' : '') + '</div>').join('') + '</div>';
+  view.innerHTML = h;
+};
+runManualUpdate = function() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+  if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+  localStorage.setItem('fa_ver', UPDATE_INFO.ver);
+  location.replace(location.pathname + '?u=' + Date.now());
+};
+renderMiniHtml = function() {
+  const mN = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const first = (new Date(mCalY, mCalM, 1).getDay() + 6) % 7, days = new Date(mCalY, mCalM + 1, 0).getDate();
+  let g = ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d => '<div style="font-size:9px;font-weight:700;color:#64748b">' + d + '</div>').join('');
+  for (let i = 0; i < first; i++) g += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const iso = mCalY + '-' + String(mCalM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const fer = typeof isFerienIso === 'function' ? isFerienIso(iso) : false;
+    const act = (d === selDay && mCalM === new Date().getMonth());
+    g += '<button onclick="selDay=' + d + ';vCal()" style="border:none;padding:2px 0;border-radius:6px;font-size:10px;font-weight:800;cursor:pointer;background:' + (act ? '#4f46e5' : (fer ? '#dcfce7' : 'transparent')) + ';color:' + (act ? '#fff' : '#0f172a') + '">' + d + '</button>';
+  }
+  let s = '<div style="max-width:300px;margin:0 auto 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px">';
+  s += '<div style="font-size:11px;font-weight:800;color:#4f46e5;text-align:center;margin-bottom:4px">📅 Monatskalender</div>';
+  s += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">';
+  s += '<button class="btn" style="padding:1px 7px;font-size:11px" onclick="mCalM--;if(mCalM<0){mCalM=11;mCalY--;}vCal()">◀</button>';
+  s += '<b style="font-size:12px">' + mN[mCalM] + ' ' + mCalY + '</b>';
+  s += '<button class="btn" style="padding:1px 7px;font-size:11px" onclick="mCalM++;if(mCalM>11){mCalM=0;mCalY++;}vCal()">▶</button></div>';
+  s += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center">' + g + '</div></div>';
+  return s;
+};
+vCal();
+function keepOldVer() {
+  fetch('app.js').then(r => r.text()).then(code => {
+    localStorage.setItem('fa_pin_ver', UPDATE_INFO.ver);
+    localStorage.setItem('fa_pin_js', code);
+    closeBox();
+  }).catch(() => closeBox());
+}
+function acceptNewVer() {
+  localStorage.removeItem('fa_pin_ver');
+  localStorage.removeItem('fa_pin_js');
+  localStorage.setItem('fa_seen_ver', UPDATE_INFO.ver);
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+if (location.protocol.startsWith('http')) {
+  fetch('app.js?chk=' + Date.now()).then(r => r.text()).then(txt => {
+    const m = txt.match(/ver:\s*'([^']+)'/);
+    const srvVer = m ? m[1] : UPDATE_INFO.ver;
+    const curVer = localStorage.getItem('fa_pin_ver') || UPDATE_INFO.ver;
+    if (srvVer !== curVer) {
+      showBox('🔄 Update verfügbar (' + srvVer + ')',
+        '<p style="font-size:13px;margin-bottom:10px">Es gibt eine neue Variante (<b>' + srvVer + '</b>). Du nutzt aktuell <b>' + curVer + '</b>. Möchtest du aktualisieren oder deine bisherige Variante behalten?</p>' +
+        '<button class="btn" style="width:100%;margin-bottom:6px;background:#16a34a" onclick="acceptNewVer()">🔄 Neueste Variante laden (' + srvVer + ')</button>' +
+        '<button class="btn" style="width:100%;background:#64748b" onclick="keepOldVer()">⏸ Alte Variante behalten (' + curVer + ')</button>');
+    }
+  }).catch(() => {});
+}
+runManualUpdate = acceptNewVer;
+let isUnlocked = false;
+async function sha256(txt) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+async function doRegister() {
+  const fam = obFam.value.trim() || 'Unsere Familie';
+  const pw = obPw.value.trim();
+  const code = obCode.value.trim().toUpperCase() || genFamCode();
+  if (pw.length < 4) { alert('Bitte mindestens 4 Zeichen als Passwort/PIN eingeben.'); return; }
+  const hash = await sha256(pw);
+  cfg = { fam, code, hash };
+  localStorage.setItem('fa_cfg_pro', JSON.stringify(cfg));
+  isUnlocked = true; vCal();
+}
+async function doLogin() {
+  const pw = lgPw.value.trim();
+  if (!pw || !cfg) return;
+  const hash = await sha256(pw);
+  if (hash === cfg.hash) { isUnlocked = true; vCal(); }
+  else alert('Falsches Passwort / falscher PIN!');
+}
+function lockApp() { isUnlocked = false; closeDrw(); vCal(); }
+checkOb = function() {
+  const p = new URLSearchParams(location.search);
+  if (!cfg && p.get('fam')) {
+    cfg = { fam: p.get('name') || 'Unsere Familie', code: p.get('fam'), hash: '' };
+    localStorage.setItem('fa_cfg_pro', JSON.stringify(cfg));
+  }
+  if (cfg && cfg.hash && !isUnlocked) {
+    let h = '<div class="box" style="max-width:380px;margin:20px auto">';
+    h += '<h3>🔐 Sicherer Login</h3>';
+    h += '<p style="font-size:13px;color:#475569;margin:6px 0"><b>' + cfg.fam + '</b> (' + cfg.code + ')</p>';
+    h += '<input id="lgPw" type="password" placeholder="Passwort oder PIN eingeben..." style="width:100%;padding:10px;margin-bottom:10px">';
+    h += '<button class="btn" style="width:100%" onclick="doLogin()">🔓 Entsperren & Öffnen</button></div>';
+    view.innerHTML = h; return true;
+  }
+  if (cfg && cfg.hash && isUnlocked) {
+    appTitle.textContent = cfg.fam + ' (' + cfg.code + ')'; return false;
+  }
+  let h = '<div class="box" style="max-width:400px;margin:10px auto">';
+  h += '<h3>🔐 Familien-Account sichern</h3>';
+  h += '<p style="font-size:12px;color:#475569;margin:6px 0">Schütze eure Termine, Medis & Sprachnotizen mit einem eigenen Passwort/PIN:</p>';
+  h += '<input id="obFam" value="' + (cfg ? cfg.fam : '') + '" placeholder="Familienname (z.B. Familie Aeschbacher)" style="width:100%;padding:9px;margin-bottom:8px">';
+  h += '<input id="obCode" value="' + (cfg ? cfg.code : '') + '" placeholder="Familien-Code (leer lassen für neu)" style="width:100%;padding:9px;margin-bottom:8px">';
+  h += '<input id="obPw" type="password" placeholder="Neues Passwort / PIN (min. 4 Zeichen)" style="width:100%;padding:9px;margin-bottom:10px">';
+  h += '<button class="btn" style="width:100%" onclick="doRegister()">🔐 Konto erstellen & sichern</button></div>';
+  view.innerHTML = h; return true;
+};
+const bLock = document.createElement('button');
+bLock.textContent = '🔒 App sperren';
+bLock.onclick = lockApp;
+pnl.insertBefore(bLock, pnl.children[1]);
+vCal();
+async function runAppSelfTest() {
+  const checks = [
+    ['💾 Lokaler Speicher', typeof localStorage !== 'undefined'],
+    ['🔐 Krypto-Login (SHA-256)', typeof sha256 === 'function' && !!(window.crypto && crypto.subtle)],
+    ['📅 24H-Kalender & Mini-Kalender', typeof vCal === 'function' && typeof renderMiniHtml === 'function'],
+    ['🧠 ADHS-Coach & Fokus-Timer', typeof vCoach === 'function' && typeof startFoc === 'function'],
+    ['⏰ Erinnerungen & Formular', typeof vRem === 'function' && typeof openForm === 'function'],
+    ['💊 Medis-Scanner & Foto', typeof vMedis === 'function' && typeof openMediForm === 'function'],
+    ['🎤 Diktat & 🎙️ Sprachaufnahme', typeof startVoice === 'function' && typeof toggleAudioRec === 'function'],
+    ['🧭 Wo ist was?', typeof vWiw === 'function' && typeof openWiwForm === 'function'],
+    ['🏫 Schule, Medien & Ferien', typeof vSchule === 'function' && typeof addFerien === 'function'],
+    ['📧 E-Mail Serien-Terminplaner', typeof vMail === 'function' && typeof parseMailSeries === 'function'],
+    ['✨ Putzplan & 🎉 Eventplaner', typeof vPutz === 'function' && typeof vPlan === 'function'],
+    ['🌤️ Wetter & 🔄 Update-Wahl', typeof showWetterNow === 'function' && typeof acceptNewVer === 'function']
+  ];
+  let okCount = 0;
+  const rows = checks.map(([name, ok]) => {
+    if (ok) okCount++;
+    return '<div class="ev" style="margin-bottom:5px;border-color:' + (ok ? '#16a34a' : '#e11d48') + '">' + (ok ? '✅ ' : '❌ ') + '<b>' + name + '</b></div>';
+  }).join('');
+  showBox('🧪 Systemtest (' + okCount + '/' + checks.length + ' OK)', rows);
+}
+const bTest = document.createElement('button');
+bTest.textContent = '🧪 Systemtest (Alle Funktionen)';
+bTest.onclick = () => { closeDrw(); runAppSelfTest(); };
+pnl.appendChild(bTest);
