@@ -1037,3 +1037,89 @@ const bTest = document.createElement('button');
 bTest.textContent = '🧪 Systemtest (Alle Funktionen)';
 bTest.onclick = () => { closeDrw(); runAppSelfTest(); };
 pnl.appendChild(bTest);
+function openFerienForm(idx) {
+  const f = idx !== null ? ferienList[idx] :
+    { t: '', von: '2027-02-06', bis: '2027-02-14', note: '', img: '' };
+  schulImgTmp = f.img || '';
+  let h = '<label class="btn" style="display:block;text-align:center;';
+  h += 'background:#0284c7;margin-bottom:8px;cursor:pointer">';
+  h += '📸 Ferien-/Schulplan scannen<input type="file" ';
+  h += 'accept="image/*,.pdf" capture="environment" ';
+  h += 'style="display:none" onchange="readSchulScan(this)"></label>';
+  h += '<img id="sPrev" src="' + (f.img || '') + '" style="max-width:100%;';
+  h += 'max-height:110px;border-radius:8px;margin:0 auto 8px;';
+  h += 'display:' + (f.img ? 'block' : 'none') + '">';
+  h += '<input id="fFerT" value="' + f.t + '" placeholder="Name" ';
+  h += 'style="width:100%;padding:8px;margin-bottom:8px">';
+  h += '<div style="background:#f8fafc;padding:6px;border-radius:10px;';
+  h += 'margin-bottom:6px;text-align:center"><small>Start (Von)</small>';
+  h += '<br>' + dWheels('fv', f.von) + '</div>';
+  h += '<div style="background:#f8fafc;padding:6px;border-radius:10px;';
+  h += 'margin-bottom:8px;text-align:center"><small>Ende (Bis)</small>';
+  h += '<br>' + dWheels('fb', f.bis) + '</div>';
+  h += '<button class="btn" style="width:100%" onclick="saveFerEdit(';
+  h += (idx !== null ? idx : 'null') + ')">✓ Speichern</button>';
+  showBox(idx !== null ? '✎ Bearbeiten' : '🌴 Manuell / Scan', h);
+}
+function saveFerEdit(idx) {
+  if (!fFerT.value.trim()) return;
+  const von = fvY.value + '-' + fvM.value + '-' + fvD.value;
+  const bis = fbY.value + '-' + fbM.value + '-' + fbD.value;
+  if (bis < von) { alert('⚠️ Ende liegt vor Start!'); return; }
+  const obj = { t: fFerT.value.trim(), von, bis, img: schulImgTmp };
+  if (idx !== null) ferienList[idx] = obj; else ferienList.push(obj);
+  evs.push({ id: Date.now(), d: 0, iso: von, s: '08:00', e: '17:00',
+    t: '🌴 ' + obj.t, b: '#16a34a', c: '#dcfce7', img: obj.img });
+  saveSchule(); saveAll(); closeBox(); vSchule();
+}
+addFerien = () => openFerienForm(null);
+vSchule = function() {
+  let h = '<div class="box"><h3>🏫 Schule, Medien & Ferien</h3>';
+  h += '<div class="ev" style="background:#dcfce7;border-color:#16a34a">';
+  h += checkFerienStatus() + '</div>';
+  h += '<div style="display:flex;justify-content:space-between;margin:8px 0">';
+  h += '<b>🌴 Ferien & Schulpläne:</b><button class="btn" ';
+  h += 'onclick="openFerienForm(null)">📸 / + Neu</button></div>';
+  h += ferienList.map((f, i) => '<div class="ev" style="display:flex;' +
+    'justify-content:space-between;align-items:center"><div><b>' + f.t +
+    '</b>' + (f.img ? ' 🖼️' : '') + '<br><small>' + f.von + ' – ' + f.bis +
+    '</small></div><div><button class="btn" style="background:#0284c7;' +
+    'padding:3px 7px" onclick="openFerienForm(' + i + ')">✎</button> ' +
+    '<button class="btn" style="background:#e11d48;padding:3px 7px" ' +
+    'onclick="delFerien(' + i + ')">🗑️</button></div></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;margin:8px 0">';
+  h += '<b>🏫 Schul-Links:</b><button class="btn" ';
+  h += 'onclick="addSLink()">+ Schule</button></div>';
+  h += schulLinks.map((l, i) => '<div class="ev" style="display:flex;' +
+    'justify-content:space-between"><a href="' + l.u + '" target="_blank">' +
+    '<b>' + l.n + ' ↗</b></a><div><button class="btn" style="background:' +
+    '#0284c7;padding:3px 7px" onclick="editSLink(' + i + ')">✎</button> ' +
+    '<button class="btn" style="background:#e11d48;padding:3px 7px" ' +
+    'onclick="delSLink(' + i + ')">🗑️</button></div></div>').join('');
+  h += '<div style="display:flex;justify-content:space-between;margin:8px 0">';
+  h += '<b>📰 Medien & Infos:</b><button class="btn" ';
+  h += 'onclick="addMedLink()">+ Medien</button></div>';
+  h += medienList.map((m, i) => '<div class="ev" style="display:flex;' +
+    'justify-content:space-between"><a href="' + m.u + '" target="_blank">' +
+    '<b>' + m.n + ' ↗</b></a><div><button class="btn" style="background:' +
+    '#0284c7;padding:3px 7px" onclick="editMedLink(' + i + ')">✎</button> ' +
+    '<button class="btn" style="background:#e11d48;padding:3px 7px" ' +
+    'onclick="delMedLink(' + i + ')">🗑️</button></div></div>').join('') +
+    '</div>';
+  view.innerHTML = h;
+};
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('Systemtest')) b.remove();
+});
+const prevHubTest = vHub;
+vHub = function() {
+  prevHubTest();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.style.cssText = 'width:100%;margin-top:8px;background:#334155';
+  btn.textContent = '🧪 Systemtest starten (Alle 12 Funktionen prüfen)';
+  btn.onclick = runAppSelfTest;
+  box.insertBefore(btn, box.lastElementChild);
+};
