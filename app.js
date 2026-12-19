@@ -633,7 +633,7 @@ vCal = function() {
 };
 vCal();
 const UPDATE_INFO = {
-  ver: '1.0.7',
+  ver: '1.0.9',
   date: '18.12.2026',
   notes: 'Kompakter Mini-Kalender mit Ferientagen, gemeinsamer ADHS-Coach & Start-Fokus, Urheber-Cockpit & Familien-Einladung.'
 };
@@ -721,3 +721,53 @@ Array.from(pnl.querySelectorAll('button')).forEach(b => {
     b.onclick = () => { closeDrw(); vMail(); };
   }
 });
+let mediImgTmp = '';
+function readMediPhoto(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), sc = Math.min(1, 360 / img.width);
+      c.width = img.width * sc; c.height = img.height * sc;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      mediImgTmp = c.toDataURL('image/jpeg', 0.7);
+      const pv = document.getElementById('mPrev');
+      if (pv) { pv.src = mediImgTmp; pv.style.display = 'block'; }
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+function saveMediModal(idx) {
+  if (!fMedN.value.trim()) return;
+  const tm = fMSH.value + ':' + fMSM.value, stk = Number(fMedS.value) || 30, name = fMedN.value.trim();
+  const obj = { n: name, t: tm, s: stk, img: mediImgTmp || (idx !== null ? meds[idx].img : ''), note: fMedNote.value.trim() };
+  if (idx !== null) meds[idx] = obj; else meds.unshift(obj);
+  evs = evs.filter(x => x.mediKey !== name);
+  [0,1,2,3,4,5,6].forEach((d, k) => evs.push({ id: Date.now() + k, mediKey: name, d, s: tm, e: tm.slice(0,3) + '15', t: '💊 ' + name, b: '#16a34a', c: '#dcfce7', img: obj.img, note: obj.note }));
+  saveAll(); closeBox(); vMedis();
+}
+function openMediForm(idx = null) {
+  const m = idx !== null ? meds[idx] : { n: '', t: '08:00', s: 30, img: '', note: '' };
+  mediImgTmp = m.img || '';
+  const [hh, mm] = (m.t || '08:00').split(':');
+  let h = '<label class="btn" style="display:block;text-align:center;background:#0284c7;margin-bottom:8px;cursor:pointer">📸 Medikament / Packung scannen<input type="file" accept="image/*" capture="environment" style="display:none" onchange="readMediPhoto(this)"></label>';
+  h += '<img id="mPrev" src="' + (m.img || '') + '" style="max-width:100%;max-height:140px;border-radius:10px;margin:0 auto 8px;display:' + (m.img ? 'block' : 'none') + '">';
+  h += '<input id="fMedN" value="' + m.n + '" placeholder="Medikamenten-Name (z.B. Ritalin LA 20mg)" style="width:100%;padding:8px;margin-bottom:8px">';
+  h += '<div style="display:flex;justify-content:space-around;background:#f8fafc;padding:8px;border-radius:10px;margin-bottom:8px"><div><small>Einnahme</small><br>' + wh('fMSH',23,hh) + ':' + wh('fMSM',55,mm,5) + '</div><div><small>Vorrat (Stk.)</small><br><input id="fMedS" type="number" value="' + m.s + '" style="width:70px;padding:6px;text-align:center"></div></div>';
+  h += '<input id="fMedNote" value="' + (m.note || '') + '" placeholder="📝 Dosierung / Hinweis..." style="width:100%;padding:8px;margin-bottom:10px">';
+  h += '<button class="btn" style="width:100%" onclick="saveMediModal(' + (idx !== null ? idx : 'null') + ')">✓ Speichern & in Kalender eintragen</button>';
+  showBox(idx !== null ? '✎ Medikament bearbeiten' : '💊 Medikament scannen / neu', h);
+}
+function delMedi(i) { const k = meds[i].n; meds.splice(i,1); evs = evs.filter(x => x.mediKey !== k); saveAll(); vMedis(); }
+vMedis = function() {
+  let h = '<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>💊 Medis & Vorrat</h3><button class="btn" onclick="openMediForm(null)">📸 Scannen / + Neu</button></div>';
+  h += meds.map((m, i) => '<div class="ev" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' + (m.img ? '<img src="' + m.img + '" style="width:46px;height:46px;object-fit:cover;border-radius:8px">' : '') + '<div style="flex:1"><b>' + m.n + '</b> (' + m.t + ' Uhr)<br><small>Vorrat: <b>' + m.s + ' Stk.</b>' + (m.note ? ' • ' + m.note : '') + '</small></div><div style="display:flex;gap:4px"><button class="btn" style="padding:4px 7px;background:#16a34a" onclick="decMedi(' + i + ')">✓</button><button class="btn" style="padding:4px 7px;background:#0284c7" onclick="openMediForm(' + i + ')">✎</button><button class="btn" style="padding:4px 7px;background:#e11d48" onclick="delMedi(' + i + ')">🗑️</button></div></div>').join('') + '</div>';
+  view.innerHTML = h;
+};
+const origOpenF = openForm;
+openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
+  origOpenF(kind, id, defD, defH);
+  if (kind === 'term' && id) { const it = evs.find(x => x.id === id); if (it && it.img) document.querySelector('#modal .box').insertAdjacentHTML('afterbegin', '<img src="' + it.img + '" style="max-width:100%;max-height:130px;border-radius:10px;display:block;margin:0 auto 8px">'); }
+};
