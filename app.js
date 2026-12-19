@@ -1123,3 +1123,50 @@ vHub = function() {
   btn.onclick = runAppSelfTest;
   box.insertBefore(btn, box.lastElementChild);
 };
+let uStat = JSON.parse(localStorage.getItem('fa_ustat')) || {
+  sec: 0, mods: {}
+};
+function trackMod(name) {
+  uStat.mods[name] = (uStat.mods[name] || 0) + 1;
+  localStorage.setItem('fa_ustat', JSON.stringify(uStat));
+}
+setInterval(() => {
+  if (!document.hidden) {
+    uStat.sec += 5;
+    localStorage.setItem('fa_ustat', JSON.stringify(uStat));
+  }
+}, 5000);
+const _vc2 = vCal; vCal = () => { trackMod('📅 Kalender'); _vc2(); };
+const _vf2 = vCoach; vCoach = () => { trackMod('🧠 ADHS-Coach'); _vf2(); };
+const _vr2 = vRem; vRem = () => { trackMod('⏰ Erinnerungen'); _vr2(); };
+const _vm2 = vMedis; vMedis = () => { trackMod('💊 Medis'); _vm2(); };
+const _vs2 = vSchule; vSchule = () => { trackMod('🏫 Schule/Ferien'); _vs2(); };
+const _vw2 = vWiw; vWiw = q => { trackMod('🧭 Wo ist was'); _vw2(q); };
+const _vh2 = vHub;
+vHub = function() {
+  _vh2();
+  const box = view.querySelector('.box');
+  if (box && !document.getElementById('hubTestBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'hubTestBtn'; btn.className = 'btn';
+    btn.style.cssText = 'width:100%;margin-top:8px;background:#334155';
+    btn.textContent = '🧪 Systemtest starten (Alle 12 Funktionen prüfen)';
+    btn.onclick = runAppSelfTest;
+    box.insertBefore(btn, box.lastElementChild);
+  }
+};
+const _adm2 = openAdminRev;
+openAdminRev = function() {
+  _adm2();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const min = Math.floor(uStat.sec / 60), sec = uStat.sec % 60;
+  const entries = Object.entries(uStat.mods).sort((a, b) => b[1] - a[1]);
+  const max = entries.length ? entries[0][1] : 1;
+  let s = '<div class="ev" style="background:#f8fafc;margin-top:8px">';
+  s += '<b>📊 Nutzungs-Statistik (nur für dich):</b><br>';
+  s += '<small>⏱️ Aktive Nutzungsdauer: <b>' + min + ' Min. ' + sec + ' Sek.</b></small>';
+  s += entries.map(([k, v]) => '<div style="margin-top:5px"><div style="display:flex;justify-content:space-between;font-size:11px"><span>' + k + '</span><b>' + v + 'x</b></div><div style="background:#e2e8f0;height:6px;border-radius:4px"><div style="background:#4f46e5;height:6px;border-radius:4px;width:' + Math.round((v/max)*100) + '%"></div></div></div>').join('');
+  s += '</div>';
+  box.insertAdjacentHTML('beforeend', s);
+};
