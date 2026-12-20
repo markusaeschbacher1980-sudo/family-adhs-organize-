@@ -1,7 +1,6 @@
 window.APP_URL = 'https://github.io';
 window.APP_VER_NOW = '1.2.8';
 window.invMode = 'fam';
-window.latestVerInfo = null;
 function getCleanInv() {
   const desc = '📱 Family ADHS – Die ruhige Alltags-App:\n• Gemeinsamer Kalender & Erinnerungen\n• Notizen, Medis & ADHS-Ratgeber\n\n';
   if (window.invMode === 'fam') {
@@ -43,7 +42,7 @@ async function forceReloadApp() {
     const regs = await navigator.serviceWorker.getRegistrations();
     await Promise.all(regs.map(r => r.unregister()));
   }
-  location.href = location.pathname + '?v=' + Date.now();
+  location.reload();
 }
 runManualUpdate = async function() {
   let d = { ver: window.APP_VER_NOW, date: '21.12.2026', notes: '• Stabile Seitenleiste & Kalender\n• Familie vs. Freunde Einladung\n• Live-Software-Update-Prüfung' };
@@ -73,7 +72,7 @@ vHub = function() {
 };
 document.addEventListener('click', function(e) {
   const b = e.target && e.target.closest('button');
-  if (b && /Einstellungen|Info, Handbuch/.test(b.textContent)) {
+  if (b && (b.textContent.includes('Einstellungen') || b.textContent.includes('Info, Handbuch'))) {
     e.preventDefault(); e.stopPropagation(); closeDrw(); vHub();
   }
 }, true);
