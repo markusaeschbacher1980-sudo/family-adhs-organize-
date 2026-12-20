@@ -83,3 +83,14 @@ vPutz = function() {
     'accept="image/*,.pdf" capture="environment" ' +
     'style="display:none" onchange="readPutzDoc(this)">';
 };
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (/Erinnerung|Notizen/.test(b.textContent)) {
+    b.textContent = '⏰ Erinnerungen & Notizen';
+    b.onclick = () => {
+      closeDrw();
+      if (typeof openRemAndNotes === 'function')
+        openRemAndNotes();
+      else vRem();
+    };
+  }
+});
