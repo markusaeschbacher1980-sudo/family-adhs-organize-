@@ -210,3 +210,40 @@ vHub = function() {
   bar += '</select><button class="btn" style="padding:4px 8px;font-size:11px" onclick="tourMuted=!tourMuted;if(tourMuted)speechSynthesis.cancel();vHub()">' + (tourMuted ? '🔇 Stumm' : '🔊 Ton an') + '</button></div>';
   vid.insertAdjacentHTML('beforeend', bar);
 };
+window.selVoiceName = localStorage.getItem('fa_voice') || '';
+window.tourMuted = false;
+function getDeVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices()
+    .filter(v => /^de/i.test(v.lang));
+}
+speakWarm = function(txt) {
+  if (tourMuted || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  const vs = getDeVoices();
+  const pick = vs.find(v => v.name === selVoiceName) ||
+    vs.find(v => /Markus|Yannick|Anna|Helena|Petra/i.test(v.name) && !/Compact/i.test(v.name)) ||
+    vs.find(v => /de-DE/i.test(v.lang)) || vs[0];
+  if (pick) u.voice = pick;
+  u.lang = pick ? pick.lang : 'de-DE';
+  u.rate = 0.96;
+  u.pitch = 1.0;
+  window.speechSynthesis.speak(u);
+};
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => getDeVoices();
+}
+const _vhVoice = vHub;
+vHub = function() {
+  _vhVoice();
+  const vs = getDeVoices();
+  const vid = view.querySelector('.ev[style*="#0f172a"]');
+  if (!vid) return;
+  let bar = '<div style="display:flex;gap:5px;margin-top:6px">';
+  bar += '<select onchange="selVoiceName=this.value;localStorage.setItem(\'fa_voice\',this.value)" style="flex:1;padding:4px;border-radius:6px;font-size:11px;background:#1e293b;color:#fff;border:1px solid #334155">';
+  bar += '<option value="">🎙️ Automatisch (Beste Stimme)</option>';
+  bar += vs.map(v => '<option value="' + v.name + '"' + (v.name===selVoiceName?' selected':'') + '>' + v.name + ' (' + v.lang + ')</option>').join('');
+  bar += '</select><button class="btn" style="padding:4px 8px;font-size:11px" onclick="tourMuted=!tourMuted;if(tourMuted)speechSynthesis.cancel();vHub()">' + (tourMuted ? '🔇 Stumm' : '🔊 Ton an') + '</button></div>';
+  vid.insertAdjacentHTML('beforeend', bar);
+};
