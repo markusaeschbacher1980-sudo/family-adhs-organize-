@@ -229,17 +229,80 @@ bSet.textContent = '⚙️ Einstellungen';
 bSet.onclick = () => { closeDrw(); vHub(); };
 pnl.appendChild(bSet);
 vCal();
-calMode = 'week';
-const _calFix = vCal;
+let wkMode = true;
 vCal = function() {
-  _calFix();
-  const box = view.querySelectorAll('.box')[1] || view.querySelector('.box');
-  if (!box) return;
-  const cols = box.querySelectorAll('[style*="grid-template-columns"]');
-  cols.forEach(c => {
-    if (calMode === 'week' && c.children.length >= 7) {
-      c.style.gridTemplateColumns = '38px repeat(7, 1fr)';
-    }
+  if (typeof checkOb === 'function' && checkOb()) return;
+  const dn = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const now = new Date(), day = (now.getDay() + 6) % 7;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - day);
+  const days = dn.map((s, i) => {
+    const dt = new Date(mon);
+    dt.setDate(mon.getDate() + i);
+    return { s, num: dt.getDate(), idx: i,
+      iso: dt.toISOString().split('T')[0] };
   });
+  let h = typeof renderMiniHtml === 'function' ?
+    renderMiniHtml() : '';
+  h += '<div class="box"><div style="display:' +
+    'flex;justify-content:space-between;' +
+    'align-items:center;margin-bottom:6px">' +
+    '<b>📅 ' + (wkMode ? 'Wochenkalender (Mo–So)' :
+    dn[selDay] + ' ' + days[selDay].num + '.') +
+    '</b><button class="btn" style="padding:' +
+    '4px 9px" onclick="wkMode=!wkMode;vCal()">' +
+    (wkMode ? '1 Tag' : '7 Tage Woche') +
+    '</button></div>';
+  const cols = wkMode ? days : [days[selDay]];
+  h += '<div style="display:grid;grid-template-' +
+    'columns:36px repeat(' + cols.length + ',1fr);' +
+    'text-align:center;font-size:11px;font-weight:' +
+    '800;margin-bottom:4px"><div></div>' +
+    cols.map(d => '<div onclick="selDay=' + d.idx +
+    ';vCal()" style="padding:4px 0;border-radius:' +
+    '6px;cursor:pointer;background:' +
+    (d.idx===selDay?'#4f46e5':'#f1f5f9') +
+    ';color:' + (d.idx===selDay?'#fff':'#0f172a') +
+    '">' + d.s + '<br>' + d.num + '</div>').join('') +
+    '</div><div style="position:relative;border:' +
+    '1px solid #e2e8f0;border-radius:10px">';
+  for (let hr = 0; hr < 24; hr++) {
+    h += '<div style="display:grid;grid-template-' +
+      'columns:36px repeat(' + cols.length + ',1fr);' +
+      'height:36px;border-bottom:1px solid #f1f5f9">' +
+      '<div style="font-size:9px;color:#64748b;' +
+      'padding:2px">' + String(hr).padStart(2,'0') +
+      ':00</div>' + cols.map(d => '<div onclick="' +
+      'openForm(\'term\',null,' + d.idx + ',' + hr +
+      ')" style="border-left:1px solid #f1f5f9">' +
+      '</div>').join('') + '</div>';
+  }
+  const yNow = now.getHours() * 36 +
+    Math.round((now.getMinutes() / 60) * 36);
+  h += '<div style="position:absolute;left:36px;' +
+    'right:0;top:' + yNow + 'px;height:2px;' +
+    'background:#e11d48;pointer-events:none"></div>';
+  cols.forEach((d, ci) => {
+    evs.filter(x => x.d === d.idx || x.iso === d.iso)
+      .forEach(x => {
+        const [sh, sm] = (x.s||'08:00').split(':').map(Number);
+        const [eh, em] = (x.e||'09:00').split(':').map(Number);
+        const y = sh * 36 + Math.round((sm/60)*36);
+        const ht = Math.max(20, (eh*36+Math.round((em/60)*36))-y);
+        const wp = 100 / cols.length;
+        h += '<div onclick="event.stopPropagation();' +
+          'openForm(\'term\',' + x.id + ')" style="' +
+          'position:absolute;left:calc(36px + ' +
+          (ci*wp) + '%);width:calc(' + wp + '% - 3px);' +
+          'top:' + y + 'px;height:' + ht + 'px;' +
+          'background:' + (x.c||'#eef2ff') + ';' +
+          'border-left:3px solid ' + (x.b||'#4f46e5') +
+          ';border-radius:5px;padding:1px 3px;' +
+          'font-size:9px;overflow:hidden"><b>' +
+          x.s + '</b> ' + x.t + '</div>';
+      });
+  });
+  h += '</div></div>';
+  view.innerHTML = h;
 };
 vCal();
