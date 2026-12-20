@@ -352,3 +352,104 @@ vHub = function() {
   });
 };
 vCal();
+applyProDesign = function() {
+  const old = document.getElementById('usrCss');
+  if (old) old.remove();
+  let st = document.getElementById('proCss');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'proCss';
+    document.head.appendChild(st);
+  }
+  const s = proCfg.side === 'right' ?
+    'left:auto;right:0;' : 'left:0;right:auto;';
+  st.textContent =
+    'body{background:' + proCfg.bg + ' !important;}' +
+    '.box{background:' + proCfg.card + ' !important;}' +
+    '.btn{background:' + proCfg.btn + ' !important;color:#fff !important;}' +
+    '#pnl{position:fixed;top:0;bottom:0;' + s + 'width:260px;overflow-y:auto;}' +
+    '#pnl button{background:' + proCfg.mBg + ' !important;' +
+    'color:' + proCfg.mFg + ' !important;' +
+    'border:1.5px solid ' + proCfg.mBd + ' !important;}';
+  if (typeof syncMenuOrder === 'function') syncMenuOrder();
+};
+applyProDesign();
+function liveColor(key, val) {
+  proCfg[key] = val;
+  if (key === 'btn') proCfg.mBd = val;
+  if (key === 'card') proCfg.mBg = val;
+  saveProCfg();
+}
+const _origApply = applyProDesign;
+applyProDesign = function() {
+  _origApply();
+  const st = document.getElementById('proCss');
+  if (st) st.textContent +=
+    '#fab{background:' + proCfg.btn + ' !important;}' +
+    'html,body,#view{background:' + proCfg.bg + ' !important;}';
+};
+const _vhCol = vHub;
+vHub = function() {
+  _vhCol();
+  const ins = view.querySelectorAll('input[type="color"]');
+  const keys = ['bg', 'card', 'btn'];
+  ins.forEach((el, i) => {
+    if (keys[i]) {
+      el.oninput = function() { liveColor(keys[i], this.value); };
+      el.onchange = function() { liveColor(keys[i], this.value); };
+    }
+  });
+};
+applyProDesign();
+applyProDesign = function() {
+  let st = document.getElementById('proCss');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'proCss';
+    document.head.appendChild(st);
+  }
+  const s = proCfg.side === 'right' ?
+    'left:auto !important;right:0 !important;' :
+    'left:0 !important;right:auto !important;';
+  const topDir = proCfg.side === 'right' ?
+    'flex-direction:row-reverse;' : '';
+  st.textContent =
+    'html,body,#view,.main{background:' + proCfg.bg + ' !important;}' +
+    '.box,#top,#dock{background:' + proCfg.card + ' !important;}' +
+    '.btn,#fab{background:' + proCfg.btn + ' !important;color:#fff !important;}' +
+    '#dock button{color:' + proCfg.btn + ' !important;}' +
+    '#top{' + topDir + '}' +
+    '#pnl{position:fixed !important;top:0;bottom:0;' + s + 'width:260px;overflow-y:auto;}' +
+    '#pnl button{background:' + proCfg.mBg + ' !important;' +
+    'color:' + proCfg.mFg + ' !important;' +
+    'border:1.5px solid ' + proCfg.mBd + ' !important;}';
+  if (typeof syncMenuOrder === 'function') syncMenuOrder();
+};
+applyProDesign();
+function setBtnColor(col) {
+  proCfg.btn = col;
+  proCfg.mBd = col;
+  localStorage.setItem('fa_procfg', JSON.stringify(proCfg));
+  document.querySelectorAll('.btn,#fab').forEach(b => {
+    if (!b.closest('#hubC')) b.style.setProperty('background', col, 'important');
+  });
+  applyProDesign();
+}
+const _vhPick = vHub;
+vHub = function() {
+  _vhPick();
+  const ins = view.querySelectorAll('input[type="color"]');
+  if (ins[0]) ins[0].addEventListener('input', e => {
+    proCfg.bg = e.target.value; saveProCfg();
+  });
+  if (ins[1]) ins[1].addEventListener('input', e => {
+    proCfg.card = e.target.value; saveProCfg();
+  });
+  if (ins[2]) ins[2].addEventListener('input', e => {
+    setBtnColor(e.target.value);
+  });
+  const cols = ['#4f46e5','#0284c7','#16a34a','#d97706','#e11d48','#7c3aed','#0f172a','#db2777'];
+  const bar = '<div id="hubC" style="display:flex;gap:6px;justify-content:center;margin:8px 0">' +
+    cols.map(c => '<button onclick="setBtnColor(\'' + c + '\')" style="width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:' + c + ';cursor:pointer"></button>').join('') + '</div>';
+  if (ins[2]) ins[2].parentElement.parentElement.insertAdjacentHTML('afterend', bar);
+};
