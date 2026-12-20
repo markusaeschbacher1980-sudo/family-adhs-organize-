@@ -143,3 +143,34 @@ copyInvite = function() {
 };
 const shBtn = document.getElementById('topShareBtn');
 if (shBtn) shBtn.onclick = copyInvite;
+function openInviteBox() {
+  const u = 'https://github.io';
+  const c = window.famCode ?
+    '\n🔑 Familien-Code: ' + window.famCode : '';
+  const t = '👋 Einladung zu «Family ADHS»!\n' +
+    'Gemeinsamer Kalender, Erinnerungen, Medis & Notizen:\n' + u + c;
+  const e = encodeURIComponent(t);
+  let h = '<div class="ev" style="white-space:' +
+    'pre-line;font-size:12px;background:#f8fafc">' +
+    t + '</div><div style="display:grid;' +
+    'grid-template-columns:1fr 1fr;gap:6px;' +
+    'margin-top:8px">';
+  h += '<a href="https://wa.me' + e +
+    '" target="_blank" class="btn" style="' +
+    'text-decoration:none">💬 WhatsApp</a>';
+  h += '<a href="mailto:?subject=Family%20ADHS' +
+    '&body=' + e + '" class="btn" style="' +
+    'text-decoration:none">✉️ E-Mail</a>';
+  h += '<button class="btn" onclick="' +
+    'shareInvNative()">📤 Teilen / SMS</button>';
+  h += '<button class="btn" onclick="' +
+    'copyInvNow()">📋 Kopieren</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+}
+copyInvite = openInviteBox;
+document.addEventListener('click', ev => {
+  if (ev.target && ev.target.id === 'topShareBtn') {
+    ev.preventDefault();
+    openInviteBox();
+  }
+});
