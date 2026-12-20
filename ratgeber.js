@@ -88,3 +88,33 @@ vRatgeber = function(q) {
     '</small></div>').join('') + '</div>';
   view.innerHTML = h;
 };
+adhsTopics.unshift(
+  { t: '🍝 Rezept (12 Min.): Schnelle Rahm-Erbsen-Pasta',
+    d: 'Zutaten: 250g Pasta, 150g TK-Erbsen, 1 Becher Frischkäse, Salz/Pfeffer. Alles in 1 Topf 10 Min. kochen, Frischkäse unterrühren – fertig!' },
+  { t: '🌯 Rezept (10 Min.): Knusper-Wraps für die Familie',
+    d: 'Zutaten: Weizen-Wraps, Pouletstreifen/Hummus, Mais, Gurke, Reibkäse. Schälchen auf den Tisch stellen – jeder rollt seinen Wrap selbst.' },
+  { t: '🍳 Rezept (8 Min.): Schweizer Rührei-Rösti-Pfanne',
+    d: 'Zutaten: Fertig-Rösti, 4 Eier, Schnittlauch, Cherrytomaten. Rösti anbraten, verquirlte Eier darübergiessen und 4 Min. stocken lassen.' }
+);
+openRecipe = function(site, q) {
+  const t = encodeURIComponent((q || '').trim());
+  const u = {
+    bb: t ? 'https://bettybossi.ch' + t : 'https://bettybossi.ch',
+    fb: t ? 'https://fooby.ch' + t : 'https://fooby.ch',
+    jo: t ? 'https://jamieoliver.com' + t : 'https://jamieoliver.com',
+    mg: t ? 'https://migros.ch' + t : 'https://migros.ch',
+    cp: t ? 'https://coop.ch' + t : 'https://coop.ch'
+  };
+  window.open(u[site], '_blank');
+};
+openRecipe = function(site, q) {
+  const t = encodeURIComponent((q || '').trim());
+  const u = {
+    bb: t ? 'https://bettybossi.ch' + t : 'https://bettybossi.ch',
+    fb: t ? 'https://fooby.ch' + t : 'https://fooby.ch',
+    jo: t ? 'https://jamieoliver.com' + t : 'https://jamieoliver.com',
+    mg: t ? 'https://migros.ch' + t : 'https://migros.ch',
+    cp: t ? 'https://coop.ch' + t : 'https://coop.ch'
+  };
+  window.open(u[site], '_blank');
+};
