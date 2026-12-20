@@ -101,3 +101,45 @@ vHub = function() {
   const h3 = box.querySelector('h3');
   if (h3) h3.insertAdjacentHTML('afterend', m);
 };
+function getInvMsg() {
+  const u = 'https://github.io';
+  const c = window.famCode ?
+    '\n🔑 Familien-Code: ' + window.famCode : '';
+  return '👋 Schau dir unsere App «Family ADHS» an!\n' +
+    'Gemeinsamer Kalender, Erinnerungen, Medis & Notizen:\n' +
+    u + c;
+}
+function copyInvNow() {
+  const t = getInvMsg();
+  if (navigator.clipboard)
+    navigator.clipboard.writeText(t);
+  alert('📋 Einladungstext kopiert! Jetzt einfach einfügen & senden.');
+}
+function shareInvNative() {
+  const t = getInvMsg();
+  if (navigator.share)
+    navigator.share({ title: 'Family ADHS', text: t }).catch(() => {});
+  else copyInvNow();
+}
+copyInvite = function() {
+  const t = getInvMsg();
+  const e = encodeURIComponent(t);
+  let h = '<div class="ev" style="white-space:' +
+    'pre-line;font-size:12px;background:#f8fafc">' +
+    t + '</div><div style="display:grid;' +
+    'grid-template-columns:1fr 1fr;gap:6px;' +
+    'margin-top:8px">';
+  h += '<a href="https://wa.me' + e +
+    '" target="_blank" class="btn" style="' +
+    'text-decoration:none">💬 WhatsApp</a>';
+  h += '<a href="mailto:?subject=Family%20ADHS' +
+    '&body=' + e + '" class="btn" style="' +
+    'text-decoration:none">✉️ E-Mail</a>';
+  h += '<button class="btn" onclick="' +
+    'shareInvNative()">📤 Teilen / SMS</button>';
+  h += '<button class="btn" onclick="' +
+    'copyInvNow()">📋 Kopieren</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+const shBtn = document.getElementById('topShareBtn');
+if (shBtn) shBtn.onclick = copyInvite;
