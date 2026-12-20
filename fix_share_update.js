@@ -71,3 +71,9 @@ vHub = function() {
   h += '</div>';
   view.innerHTML = h;
 };
+document.addEventListener('click', function(e) {
+  const b = e.target && e.target.closest('button');
+  if (b && /Einstellungen|Info, Handbuch/.test(b.textContent)) {
+    e.preventDefault(); e.stopPropagation(); closeDrw(); vHub();
+  }
+}, true);
