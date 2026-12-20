@@ -634,7 +634,7 @@ vCal = function() {
 vCal();
 const UPDATE_INFO = {
   ver: '1.0.9',
-  date: '18.12.2026',
+  date: '20.12.2026',
   notes: 'Kompakter Mini-Kalender mit Ferientagen, gemeinsamer ADHS-Coach & Start-Fokus, Urheber-Cockpit & Familien-Einladung.'
 };
 function runManualUpdate() {

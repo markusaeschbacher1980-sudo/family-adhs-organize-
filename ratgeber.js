@@ -129,3 +129,128 @@ openRecipe = function(site, q) {
   };
   window.open(u[site], '_blank');
 };
+getGuideSteps = function() {
+  return [
+    { ico: '📅', t: '1. 24H- & Monatskalender',
+      d: 'Wochenansicht, rote Zeitlinie & Mini-Kalender.' },
+    { ico: '🔐', t: '2. Sicheres Familien-Login',
+      d: 'SHA-256-Passwort, Sperre & Einladungs-Link.' },
+    { ico: '🧠', t: '3. ADHS-Coach & Start-Fokus',
+      d: '5-/15-Min.-Timer & Akut-Tipps bei Reizflut.' },
+    { ico: '🎤', t: '4. Diktat & Sprachaufnahme',
+      d: 'Termine, Erinnerungen & Orte sprechen/aufnehmen.' },
+    { ico: '💊', t: '5. Medis-Scanner & Vorrat',
+      d: 'Packung scannen, Foto & Vorrat im Kalender.' },
+    { ico: '🏫', t: '6. Schule, Medien & Ferien',
+      d: 'Ferien-Check, Foto/PDF-Scan & eigene Links.' },
+    { ico: '⌚', t: '7. Smartwatch, Gesundheit & Küche',
+      d: 'Uhr-Sync, Kurzgerichte & 5 Rezept-Portale.' },
+    { ico: '🛡️', t: '8. Update-Wahl & Urheber-Cockpit',
+      d: 'Freie Update-Wahl, Backup & Detail-Statistik.' }
+  ];
+};
+runAppSelfTest = function() {
+  const c = [
+    ['💾 Lokaler Speicher', !!window.localStorage],
+    ['🔐 Krypto-Login (SHA-256)', !!window.sha256],
+    ['📅 24H- & Monatskalender', !!window.renderMiniHtml],
+    ['🧠 ADHS-Coach & Fokus', !!window.vCoach],
+    ['⏰ Erinnerungen', !!window.vRem],
+    ['💊 Medis-Scanner & Foto', !!window.openMediForm],
+    ['🎤 Diktat & 🎙️ Audio', !!window.toggleAudioRec],
+    ['🧭 Wo ist was?', !!window.openWiwForm],
+    ['🏫 Schule, Medien & Ferien', !!window.checkFerienStatus],
+    ['📧 E-Mail Serienplaner', !!window.parseMailSeries],
+    ['⌚ Smartwatch & Vital-Sync', !!window.editWatch],
+    ['🍳 Koch-Welt (5 Portale)', !!window.openRecipe],
+    ['✨ Putzplan & Eventplaner', !!window.vPutz],
+    ['🌤️ Wetter & Update-Wahl', !!window.acceptNewVer],
+    ['📊 Detail-Statistik', !!window.openAdminRev]
+  ];
+  let ok = 0;
+  const r = c.map(([n, p]) => {
+    if (p) ok++;
+    return '<div class="ev" style="margin:4px 0;' +
+      'border-color:' + (p ? '#16a34a' : '#e11d48') +
+      '">' + (p ? '✅ ' : '❌ ') + '<b>' + n +
+      '</b></div>';
+  }).join('');
+  showBox('🧪 Systemtest (' + ok + '/15 OK)', r);
+};
+window.checkFerienStatus = function() {
+  const td = new Date().toISOString().split('T')[0];
+  const cur = ferienList.find(f =>
+    td >= f.von && td <= f.bis);
+  if (cur) return '🌴 <b>Aktuell Ferien:</b> ' +
+    cur.t + ' (bis ' + cur.bis + ')';
+  const nx = ferienList.filter(f => f.von > td)
+    .sort((a, b) => a.von.localeCompare(b.von))[0];
+  if (nx) {
+    const df = Math.ceil((new Date(nx.von) -
+      new Date(td)) / 86400000);
+    return '⏳ <b>Nächste Ferien:</b> ' + nx.t +
+      ' in ' + df + ' Tagen';
+  }
+  return 'ℹ️ Keine kommenden Ferien eingetragen.';
+};
+const _oldSch = vSchule;
+vSchule = function() {
+  _oldSch();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const info = '<div class="ev" style="background:' +
+    '#dcfce7;border-color:#16a34a;margin:8px 0">' +
+    checkFerienStatus() + '</div>';
+  box.querySelector('h3')
+    .insertAdjacentHTML('afterend', info);
+};
+runAppSelfTest = function() {
+  const c = [
+    ['💾 Lokaler Speicher', !!window.localStorage],
+    ['🔐 Krypto-Login (SHA-256)', !!window.sha256],
+    ['📅 24H- & Monatskalender', !!window.renderMiniHtml],
+    ['🧠 ADHS-Coach & Fokus', !!window.vCoach],
+    ['⏰ Erinnerungen', !!window.vRem],
+    ['💊 Medis-Scanner & Foto', !!window.openMediForm],
+    ['🎤 Diktat & 🎙️ Audio', !!window.toggleAudioRec],
+    ['🧭 Wo ist was?', !!window.openWiwForm],
+    ['🏫 Schule, Medien & Ferien', !!window.checkFerienStatus],
+    ['📧 E-Mail Serienplaner', !!window.parseMailSeries],
+    ['⌚ Smartwatch & Vital-Sync', !!window.editWatch],
+    ['📚 Ratgeber & Gesundheit', !!window.vRatgeber],
+    ['🍳 Koch-Welt (5 Portale)', !!window.openRecipe],
+    ['✨ Putzplan & Eventplaner', !!window.vPutz],
+    ['🌤️ Wetter & Update-Wahl', !!window.acceptNewVer],
+    ['📊 Detail-Statistik', !!window.openAdminRev]
+  ];
+  let ok = 0;
+  const r = c.map(([n, p]) => {
+    if (p) ok++;
+    return '<div class="ev" style="margin:4px 0;' +
+      'border-color:' + (p ? '#16a34a' : '#e11d48') +
+      '">' + (p ? '✅ ' : '❌ ') + '<b>' + n +
+      '</b></div>';
+  }).join('');
+  showBox('🧪 Systemtest (' + ok + '/16 OK)', r);
+};
+const _vhVid = vHub;
+vHub = function() {
+  _vhVid();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const vid = box.querySelector('div');
+  if (!vid || document.getElementById('vidBar')) return;
+  const pct = Math.round(((gIdx + 1) / 8) * 100);
+  const acts = [vCal, lockApp, vCoach, () => openForm('term'),
+    vMedis, vSchule, () => vRatgeber(''), openAdminRev];
+  let bar = '<div id="vidBar" style="background:#334155;height:5px;' +
+    'border-radius:4px;margin:8px 0"><div style="background:#22c55e;' +
+    'height:5px;border-radius:4px;width:' + pct + '%"></div></div>';
+  vid.insertAdjacentHTML('beforeend', bar);
+  const goBtn = document.createElement('button');
+  goBtn.className = 'btn';
+  goBtn.style.cssText = 'margin-left:6px;background:#0284c7;padding:4px 9px';
+  goBtn.textContent = '👁️ Live zeigen';
+  goBtn.onclick = () => { if (acts[gIdx]) acts[gIdx](); };
+  vid.appendChild(goBtn);
+};
