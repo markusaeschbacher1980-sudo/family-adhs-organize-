@@ -190,3 +190,30 @@ vHub = function() {
   const uBtn = '<button class="btn" style="width:100%;margin-top:6px" onclick="runManualUpdate()">🔄 Nach App-Update suchen (v1.2.6)</button>';
   box.insertAdjacentHTML('beforeend', uBtn);
 };
+function sendWhatsAppSafe() {
+  const t = getInvMsg();
+  if (navigator.share) {
+    navigator.share({
+      title: 'Family ADHS',
+      text: t
+    }).catch(() => {});
+  } else {
+    window.location.href =
+      'whatsapp://send?text=' +
+      encodeURIComponent(t);
+  }
+}
+openInviteBox = function() {
+  const t = getInvMsg();
+  let h = '<div class="ev" style="white-space:' +
+    'pre-line;font-size:12px;background:#f8fafc">' +
+    t + '</div><div style="display:grid;' +
+    'grid-template-columns:1fr 1fr;gap:6px;' +
+    'margin-top:8px">';
+  h += '<button class="btn" onclick="' +
+    'sendWhatsAppSafe()">💬 WhatsApp / Teilen</button>';
+  h += '<button class="btn" onclick="' +
+    'copyInvNow()">📋 Text kopieren</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+copyInvite = openInviteBox;
