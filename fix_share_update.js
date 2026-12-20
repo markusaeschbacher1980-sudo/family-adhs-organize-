@@ -1,9 +1,18 @@
+window.APP_URL = 'https://github.io';
 function getCleanInv() {
-  const u = 'https://github.io';
   const c = window.famCode ?
     '\n🔑 Familien-Code: ' + window.famCode : '';
-  return '👋 Schau dir unsere App «Family ADHS» an!\n' +
-    'Gemeinsamer Kalender, Erinnerungen, Medis & Notizen:\n' + u + c;
+  return '👋 Einladung zu «Family ADHS»!\n' +
+    'Gemeinsamer Kalender, Erinnerungen, Medis & Notizen:\n' +
+    window.APP_URL + c;
+}
+function doCopyInv() {
+  const t = getCleanInv();
+  const el = document.getElementById('invBoxTxt');
+  if (el) { el.focus(); el.select(); el.setSelectionRange(0, 9999); }
+  try { document.execCommand('copy'); } catch (e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+  alert('✅ Einladung & Link wurden kopiert!');
 }
 function doIosShare() {
   const t = getCleanInv();
@@ -12,13 +21,6 @@ function doIosShare() {
   } else {
     doCopyInv();
   }
-}
-function doCopyInv() {
-  const el = document.getElementById('invBoxTxt');
-  if (el) { el.select(); el.setSelectionRange(0, 9999); }
-  if (navigator.clipboard) navigator.clipboard.writeText(getCleanInv());
-  else document.execCommand('copy');
-  alert('✅ Einladung & Familien-Code kopiert!');
 }
 copyInvite = function() {
   const t = getCleanInv();
@@ -32,15 +34,7 @@ copyInvite = function() {
     'onclick="doCopyInv()">📋 Kopieren</button></div>';
   showBox('📤 Familie & Freunde einladen', h);
 };
-openInviteBox = copyInvite;
-const sTop = document.getElementById('topShareBtn');
-if (sTop) {
-  const clone = sTop.cloneNode(true);
-  sTop.parentNode.replaceChild(clone, sTop);
-  clone.addEventListener('click', e => {
-    e.preventDefault(); e.stopPropagation(); copyInvite();
-  });
-}
+window.APP_URL = 'https://github.io';
 const APP_VER_NOW = '1.2.7';
 async function forceReloadApp() {
   if ('caches' in window) {
@@ -54,19 +48,24 @@ async function forceReloadApp() {
   location.href = location.pathname + '?v=' + Date.now();
 }
 runManualUpdate = async function() {
-  let msg = 'Aktuelle Version: <b>v' + APP_VER_NOW + '</b>';
+  let ver = APP_VER_NOW;
+  let notes = '• Familien-Cloud Live-Sync\n• 7-Tage-Wochenkalender & QR-Scan\n• Apple-Ratgeber & Küchen-Finder\n• Videorundgang & Bedienerhandbuch';
+  let status = 'Du nutzt aktuell <b>v' + APP_VER_NOW + '</b>.';
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     if (r.ok) {
       const d = await r.json();
-      if (d.ver && d.ver !== APP_VER_NOW) {
-        msg = '🆕 Neue Version <b>v' + d.ver + '</b> verfügbar!<br><small>' + (d.notes || '') + '</small>';
-      } else {
-        msg = '✅ Du hast bereits die neueste Version (<b>v' + APP_VER_NOW + '</b>).';
-      }
+      if (d.ver) ver = d.ver;
+      if (d.notes) notes = d.notes;
+      status = d.ver !== APP_VER_NOW ?
+        '🆕 Neue Version <b>v' + d.ver + '</b> ist bereit!' :
+        '✅ Version <b>v' + ver + '</b> ist verfügbar.';
     }
   } catch (e) {}
-  showBox('🔄 App-Update', '<div class="ev">' + msg + '</div>' +
-    '<button type="button" class="btn" style="width:100%;margin-top:8px" ' +
-    'onclick="forceReloadApp()">⚡ Jetzt neu laden & Cache leeren</button>');
+  let h = '<div class="ev">' + status + '</div>';
+  h += '<div class="ev" style="white-space:pre-line;font-size:12px;background:#f8fafc"><b>Was ist neu in v' + ver + ':</b><br>' + notes + '<br><br><small>🔒 Deine Termine, Medis, Notizen & Einstellungen bleiben zu 100 % erhalten.</small></div>';
+  h += '<div style="display:flex;gap:6px;margin-top:8px">';
+  h += '<button type="button" class="btn" style="flex:1;background:#16a34a !important" onclick="forceReloadApp()">✅ Ja, Update laden</button>';
+  h += '<button type="button" class="btn" style="flex:1;background:#64748b !important" onclick="closeBox()">⏳ Nein, behalten</button></div>';
+  showBox('🔄 App-Update (v' + ver + ')', h);
 };
