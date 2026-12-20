@@ -218,63 +218,178 @@ vRatgeber = function(q) {
   h += '<a href="https://elpos.ch" target="_blank" class="btn" style="flex:1;text-decoration:none">🧠 ELPOS ADHS ↗</a></div></div>';
   view.innerHTML = h;
 };
-function setPalette(bg, card, btn, mBg, mFg, mBd) {
-  Object.assign(proCfg, { bg, card, btn, mBg, mFg, mBd });
+function setPal(bg, card, btn, mBg, mFg, mBd) {
+  Object.assign(proCfg,
+    { bg, card, btn, mBg, mFg, mBd });
   saveProCfg(); vHub();
 }
-function togHideBtn(txt) {
+function togHide(txt) {
   const i = proCfg.hidden.indexOf(txt);
   if (i >= 0) proCfg.hidden.splice(i, 1);
   else proCfg.hidden.push(txt);
   saveProCfg(); vHub();
 }
-function moveMenuBtn(idx, dir) {
-  const btns = Array.from(pnl.querySelectorAll('button')).map(b => b.textContent.trim());
+function moveBtn(idx, dir) {
+  const b = Array.from(
+    pnl.querySelectorAll('button')
+  ).map(x => x.textContent.trim());
   const to = idx + dir;
-  if (to < 0 || to >= btns.length) return;
-  [btns[idx], btns[to]] = [btns[to], btns[idx]];
-  proCfg.order = btns; saveProCfg(); vHub();
+  if (to < 0 || to >= b.length) return;
+  [b[idx], b[to]] = [b[to], b[idx]];
+  proCfg.order = b; saveProCfg(); vHub();
 }
+const _pals = [
+  ['Blau','#f1f5f9','#fff','#4f46e5','#f8fafc','#0f172a','#334155'],
+  ['Grün','#ecfdf5','#fff','#059669','#f0fdf4','#064e3b','#047857'],
+  ['Sand','#fefce8','#fffbeb','#d97706','#fef9c3','#451a03','#92400e'],
+  ['Nacht','#0f172a','#1e293b','#38bdf8','#1e293b','#f8fafc','#64748b'],
+  ['Gelb','#fff','#fef9c3','#000','#fef08a','#000','#000'],
+  ['Violett','#f5f3ff','#fff','#7c3aed','#ede9fe','#2e1065','#5b21b6']
+];
 vHub = function() {
-  const pals = [
-    ['Ruhiges Blau','#f1f5f9','#ffffff','#4f46e5','#f8fafc','#0f172a','#334155'],
-    ['Salbeigrün','#ecfdf5','#ffffff','#059669','#f0fdf4','#064e3b','#047857'],
-    ['Warmes Sand','#fefce8','#fffbeb','#d97706','#fef9c3','#451a03','#92400e'],
-    ['Nacht-Modus','#0f172a','#1e293b','#38bdf8','#1e293b','#f8fafc','#64748b'],
-    ['Sehhilfe Gelb','#ffffff','#fef9c3','#000000','#fef08a','#000000','#000000'],
-    ['Lavendel','#f5f3ff','#ffffff','#7c3aed','#ede9fe','#2e1065','#5b21b6']
-  ];
-  const mBtns = Array.from(pnl.querySelectorAll('button')).map(b => b.textContent.trim());
-  let h = '<div class="box" style="background:transparent !important;box-shadow:none;padding:0">';
-  h += '<h3 style="margin:4px 0 8px">⚙️ Einstellungen</h3>';
-  h += '<div style="font-size:11px;font-weight:700;color:#64748b;margin:8px 0 4px">DARSTELLUNG & FARBPALETTE</div>';
-  h += '<div class="box" style="border-radius:14px;margin-bottom:10px">';
-  h += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px">';
-  h += pals.map(p => '<button class="btn" style="background:' + p[3] + ' !important;font-size:11px;padding:6px 4px" onclick="setPalette(\'' + p[1] + '\',\'' + p[2] + '\',\'' + p[3] + '\',\'' + p[4] + '\',\'' + p[5] + '\',\'' + p[6] + '\')">' + p[0] + '</button>').join('') + '</div>';
-  h += '<div style="display:flex;justify-content:space-around;text-align:center;font-size:11px">';
-  h += '<div>Hintergrund<br><input type="color" value="' + proCfg.bg + '" onchange="proCfg.bg=this.value;saveProCfg()"></div>';
-  h += '<div>Karten<br><input type="color" value="' + proCfg.card + '" onchange="proCfg.card=this.value;saveProCfg()"></div>';
-  h += '<div>Buttons<br><input type="color" value="' + proCfg.btn + '" onchange="proCfg.btn=this.value;saveProCfg()"></div>';
-  h += '<div>Menü-Rand<br><input type="color" value="' + proCfg.mBd + '" onchange="proCfg.mBd=this.value;saveProCfg()"></div></div></div>';
-  h += '<div style="font-size:11px;font-weight:700;color:#64748b;margin:8px 0 4px">SEITENFENSTER & BUTTONS ANPASSEN</div>';
-  h += '<div class="box" style="border-radius:14px;margin-bottom:10px">';
-  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Seitenfenster-Position:</b>';
-  h += '<div><button class="btn" style="padding:4px 9px;opacity:' + (proCfg.side==='left'?1:0.5) + '" onclick="proCfg.side=\'left\';saveProCfg();vHub()">◀ Links</button> ';
-  h += '<button class="btn" style="padding:4px 9px;opacity:' + (proCfg.side==='right'?1:0.5) + '" onclick="proCfg.side=\'right\';saveProCfg();vHub()">Rechts ▶</button></div></div>';
-  h += mBtns.map((t, i) => {
+  const m = Array.from(
+    pnl.querySelectorAll('button')
+  ).map(b => b.textContent.trim());
+  let h = '<div class="box"><h3>⚙️ Einstellungen</h3>';
+  h += '<div style="display:grid;grid-template-' +
+    'columns:repeat(3,1fr);gap:5px;margin:8px 0">';
+  h += _pals.map(p => '<button class="btn" ' +
+    'style="background:' + p[3] + ' !important;' +
+    'font-size:11px" onclick="setPal(\'' +
+    p[1] + '\',\'' + p[2] + '\',\'' + p[3] +
+    '\',\'' + p[4] + '\',\'' + p[5] + '\',\'' +
+    p[6] + '\')">' + p[0] + '</button>').join('');
+  h += '</div><div style="display:flex;justify-' +
+    'content:space-around;font-size:11px;margin:8px 0">' +
+    '<div>Hintergrund<br><input type="color" value="' +
+    proCfg.bg + '" onchange="proCfg.bg=this.value;' +
+    'saveProCfg()"></div><div>Karten<br><input ' +
+    'type="color" value="' + proCfg.card +
+    '" onchange="proCfg.card=this.value;saveProCfg()">' +
+    '</div><div>Buttons<br><input type="color" value="' +
+    proCfg.btn + '" onchange="proCfg.btn=this.value;' +
+    'saveProCfg()"></div></div>';
+  h += '<div style="display:flex;justify-content:' +
+    'space-between;align-items:center;margin:8px 0">' +
+    '<b>Seitenfenster:</b><div><button class="btn" ' +
+    'onclick="proCfg.side=\'left\';saveProCfg();' +
+    'vHub()">◀ Links</button> <button class="btn" ' +
+    'onclick="proCfg.side=\'right\';saveProCfg();' +
+    'vHub()">Rechts ▶</button></div></div>';
+  h += m.map((t, i) => {
     const hid = proCfg.hidden.includes(t);
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid #f1f5f9;font-size:12px">' +
-      '<span style="opacity:' + (hid?0.45:1) + '">' + t + '</span><div>' +
-      '<button class="btn" style="padding:2px 6px" onclick="moveMenuBtn(' + i + ',-1)">🔼</button> ' +
-      '<button class="btn" style="padding:2px 6px" onclick="moveMenuBtn(' + i + ',1)">🔽</button> ' +
-      '<button class="btn" style="padding:2px 7px;background:' + (hid?'#16a34a':'#64748b') + ' !important" onclick="togHideBtn(' + JSON.stringify(t) + ')">' + (hid?'➕ Holen':'👁️ Weg') + '</button></div></div>';
+    return '<div style="display:flex;justify-' +
+      'content:space-between;padding:4px 0;border-top:' +
+      '1px solid #f1f5f9;font-size:12px"><span>' + t +
+      '</span><div><button class="btn" style="padding:' +
+      '2px 5px" onclick="moveBtn(' + i + ',-1)">🔼' +
+      '</button> <button class="btn" style="padding:' +
+      '2px 5px" onclick="moveBtn(' + i + ',1)">🔽' +
+      '</button> <button class="btn" style="padding:' +
+      '2px 6px" onclick="togHide(' + JSON.stringify(t) +
+      ')">' + (hid ? '➕' : '👁️') + '</button></div></div>';
   }).join('');
-  if (proCfg.hidden.length) h += '<button class="btn" style="width:100%;margin-top:8px;background:#16a34a !important" onclick="proCfg.hidden=[];saveProCfg();vHub()">➕ Alle ausgeblendeten Buttons zurückholen</button>';
-  h += '</div><div style="font-size:11px;font-weight:700;color:#64748b;margin:8px 0 4px">SYSTEM, HANDBUCH & DATENSCHUTZ</div>';
-  h += '<div class="box" style="border-radius:14px">';
-  h += '<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn" style="flex:1" onclick="runAppSelfTest()">🧪 Systemtest</button><button class="btn" style="flex:1" onclick="runManualUpdate()">🔄 Update</button></div>';
-  h += '<div style="display:flex;gap:6px;margin-bottom:6px"><button class="btn" style="flex:1" onclick="exportBak()">💾 Backup</button><button class="btn" style="flex:1" onclick="checkPin()">🔒 Urheber-Cockpit</button></div>';
-  h += '<small>© 2026 Markus Aeschbacher • 3084 Wabern</small></div></div>';
+  if (proCfg.hidden.length) h += '<button class="btn" ' +
+    'style="width:100%;margin-top:6px" onclick="' +
+    'proCfg.hidden=[];saveProCfg();vHub()">' +
+    '➕ Alle Buttons wiederholen</button>';
+  h += '<div style="display:flex;gap:6px;margin-top:8px">' +
+    '<button class="btn" style="flex:1" onclick="' +
+    'runAppSelfTest()">🧪 Test</button><button ' +
+    'class="btn" style="flex:1" onclick="' +
+    'checkPin()">🔒 Cockpit</button></div></div>';
   view.innerHTML = h;
 };
 vCal();
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('App sperren')) b.remove();
+});
+const _vhLock = vHub;
+vHub = function() {
+  _vhLock();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.style.cssText = 'width:100%;margin-top:8px;background:#e11d48 !important';
+  btn.textContent = '🔒 App jetzt sperren';
+  btn.onclick = lockApp;
+  box.appendChild(btn);
+};
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (b.textContent.includes('einladen')) b.remove();
+});
+const topR = document.querySelector('#top > div:last-child');
+if (topR && !document.getElementById('topShareBtn')) {
+  const sb = document.createElement('button');
+  sb.id = 'topShareBtn';
+  sb.title = 'Familie & Freunde einladen';
+  sb.style.cssText = 'font-size:18px;background:none;border:none;cursor:pointer';
+  sb.textContent = '📤';
+  sb.onclick = copyInvite;
+  topR.insertBefore(sb, topR.firstChild);
+}
+function moveDock(i, dir) {
+  const btns = Array.from(dock.querySelectorAll('button'));
+  const to = i + dir;
+  if (to < 0 || to >= btns.length) return;
+  if (dir < 0) dock.insertBefore(btns[i], btns[to]);
+  else dock.insertBefore(btns[to], btns[i]);
+  localStorage.setItem('fa_dock', Array.from(dock.querySelectorAll('button')).map(b => b.innerHTML).join('||'));
+  vHub();
+}
+const savedDock = localStorage.getItem('fa_dock');
+if (savedDock) savedDock.split('||').forEach((html, i) => {
+  const b = dock.querySelectorAll('button')[i];
+  if (b) b.innerHTML = html;
+});
+const _vhDock = vHub;
+vHub = function() {
+  _vhDock();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const dBtns = Array.from(dock.querySelectorAll('button')).map(b => b.textContent.replace(/\s+/g,' ').trim());
+  let s = '<div style="margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px"><b>📱 Untere Leiste (Dock) sortieren:</b>';
+  s += dBtns.map((t, i) => '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span>' + t + '</span><div><button class="btn" style="padding:2px 6px" onclick="moveDock(' + i + ',-1)">◀</button> <button class="btn" style="padding:2px 6px" onclick="moveDock(' + i + ',1)">▶</button></div></div>').join('') + '</div>';
+  box.insertAdjacentHTML('beforeend', s);
+};
+window.ratTab = 'adhs';
+vRatgeber = function(q) {
+  q = q || '';
+  const r = appRecipes[recIdx % appRecipes.length];
+  let h = '<div class="box"><h3>📚 Ratgeber & Schnelle Hilfe</h3>';
+  h += '<input id="ratQ" oninput="vRatgeber(this.value)" value="' + q +
+    '" placeholder="🔍 Schnelle Hilfe suchen..." style="width:100%;padding:9px;margin:8px 0">';
+  h += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px">';
+  const tabs = [['adhs','🧠 ADHS'],['juul','💛 Eltern'],['cook','🍳 Küche'],['watch','⌚ Uhr']];
+  h += tabs.map(([id, lbl]) => '<button class="btn" style="padding:6px 2px;font-size:11px;opacity:' +
+    (ratTab===id||q ? 1 : 0.55) + '" onclick="ratTab=\'' + id + '\';vRatgeber(\'\')">' + lbl + '</button>').join('');
+  h += '</div>';
+  if (ratTab === 'adhs' || q) {
+    h += '<div style="display:flex;gap:6px;margin-bottom:8px">';
+    h += '<button class="btn" style="flex:1;opacity:' + (ratGroup==='kind'?1:0.55) + '" onclick="ratGroup=\'kind\';vRatgeber(\'\')">🧒 ADHS Kind</button>';
+    h += '<button class="btn" style="flex:1;opacity:' + (ratGroup==='erw'?1:0.55) + '" onclick="ratGroup=\'erw\';vRatgeber(\'\')">🧑 ADHS Erwachsene</button></div>';
+    h += guideDb.filter(x => (x.g === ratGroup || q) && (x.t + x.d).toLowerCase().includes(q.toLowerCase()))
+      .map(x => '<div class="ev"><b>' + x.t + '</b><br><small>' + x.d + '</small></div>').join('');
+  }
+  if (ratTab === 'juul' || q) {
+    h += guideDb.filter(x => x.g === 'all' && (x.t + x.d).toLowerCase().includes(q.toLowerCase()))
+      .map(x => '<div class="ev" style="border-color:#d97706"><b>' + x.t + '</b><br><small>' + x.d + '</small></div>').join('');
+    h += '<div style="display:flex;gap:6px;margin-top:6px"><a href="https://elternnotruf.ch" target="_blank" class="btn" style="flex:1;text-decoration:none">🇨🇭 Elternnotruf ↗</a>';
+    h += '<a href="https://elpos.ch" target="_blank" class="btn" style="flex:1;text-decoration:none">🧠 ELPOS CH ↗</a></div>';
+  }
+  if (ratTab === 'cook' || q) {
+    h += '<div class="ev" style="background:#fef3c7;border-color:#d97706"><b>🍽️ ' + r.t + '</b><br><small>' + r.z + '</small>';
+    h += '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn" style="flex:1" onclick="openRecModal()">📖 Öffnen</button>';
+    h += '<button class="btn" style="flex:1;background:#64748b !important" onclick="recIdx++;vRatgeber(\'\')">⏭ Nächstes</button></div></div>';
+    h += '<div style="display:flex;gap:5px;flex-wrap:wrap">' + [['bb','🍰 Betty Bossi'],['fb','🥗 FOOBY'],['jo','👨‍🍳 Jamie Oliver'],['mg','🥕 Migros'],['cp','🛒 Coop']]
+      .map(([k, l]) => '<button class="btn" onclick="openRecipe(\'' + k + '\',ratQ.value)">' + l + '</button>').join('') + '</div>';
+  }
+  if (ratTab === 'watch') {
+    h += '<div class="ev" style="background:#0f172a;color:#fff"><b>⌚ Smartwatch:</b> ❤️ ' + watchDat.puls + ' bpm • 👟 ' + watchDat.steps + ' • ⚡ ' + watchDat.stress;
+    h += '<button class="btn" style="width:100%;margin-top:6px" onclick="editWatch()">✎ Uhr-Werte anpassen</button></div>';
+    h += '<div class="ev"><b>💧 Wasser heute:</b> ' + hDat.water + ' Gläser <button class="btn" style="padding:3px 8px;margin-left:6px" onclick="addH2o()">+1 💧</button></div>';
+  }
+  h += '</div>';
+  view.innerHTML = h;
+};
