@@ -221,3 +221,25 @@ vHub = function() {
     '🔒 Urheber-Cockpit</button></div></div>';
   view.innerHTML = h;
 };
+Array.from(pnl.querySelectorAll('button')).forEach(b => {
+  if (/Info|Handbuch|Datenschutz|Einstellungen/.test(b.textContent)) b.remove();
+});
+const bSet = document.createElement('button');
+bSet.textContent = '⚙️ Einstellungen';
+bSet.onclick = () => { closeDrw(); vHub(); };
+pnl.appendChild(bSet);
+vCal();
+calMode = 'week';
+const _calFix = vCal;
+vCal = function() {
+  _calFix();
+  const box = view.querySelectorAll('.box')[1] || view.querySelector('.box');
+  if (!box) return;
+  const cols = box.querySelectorAll('[style*="grid-template-columns"]');
+  cols.forEach(c => {
+    if (calMode === 'week' && c.children.length >= 7) {
+      c.style.gridTemplateColumns = '38px repeat(7, 1fr)';
+    }
+  });
+};
+vCal();
