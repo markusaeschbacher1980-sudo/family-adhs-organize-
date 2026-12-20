@@ -217,3 +217,25 @@ openInviteBox = function() {
   showBox('📤 Familie & Freunde einladen', h);
 };
 copyInvite = openInviteBox;
+openInviteBox = function() {
+  const t = getInvMsg();
+  let h = '<textarea id="invArea" readonly ' +
+    'rows="4" style="width:100%;padding:8px;' +
+    'border-radius:8px;border:1px solid ' +
+    '#cbd5e1;font-size:12px">' + t +
+    '</textarea><div style="display:flex;' +
+    'gap:6px;margin-top:8px">';
+  h += '<button class="btn" style="flex:1" ' +
+    'onclick="if(navigator.share)' +
+    'navigator.share({text:invArea.value})' +
+    '.catch(()=>{});else{invArea.select();' +
+    'document.execCommand(\'copy\');' +
+    'alert(\'Kopiert!\')}">📤 Teilen (WhatsApp)' +
+    '</button>';
+  h += '<button class="btn" style="flex:1" ' +
+    'onclick="invArea.select();' +
+    'document.execCommand(\'copy\');' +
+    'alert(\'📋 Kopiert!\')">📋 Kopieren</button></div>';
+  showBox('📤 Familie & Freunde einladen', h);
+};
+copyInvite = openInviteBox;
