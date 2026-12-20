@@ -1367,3 +1367,23 @@ openAdminRev = function() {
   h += '</div>';
   view.innerHTML = h;
 };
+const _ratClean = vRatgeber;
+vRatgeber = function(q) {
+  _ratClean(q || '');
+  const box = view.querySelector('.box');
+  if (!box) return;
+  Array.from(box.querySelectorAll('a.btn')).forEach(a => {
+    if (/Migusto|FOOBY|Betty/.test(a.textContent)) a.parentElement.remove();
+  });
+  let top = '<div class="ev" style="background:#0f172a;color:#fff;';
+  top += 'margin:8px 0"><div style="display:flex;';
+  top += 'justify-content:space-between"><b>⌚ Smartwatch-Sync</b>';
+  top += '<button class="btn" style="padding:2px 8px;background:#0284c7" ';
+  top += 'onclick="editWatch()">✎ Uhr</button></div>';
+  top += '<small>❤️ ' + watchDat.puls + ' bpm • 👟 ' + watchDat.steps;
+  top += ' • ⚡ ' + watchDat.stress + ' (' + watchDat.sync + ')</small>';
+  top += '<button class="btn" style="width:100%;margin-top:6px;';
+  top += 'background:#4f46e5" onclick="vCoach()">';
+  top += '🧠 ADHS-Coach & Fokus öffnen</button></div>';
+  box.querySelector('h3').insertAdjacentHTML('afterend', top);
+};
