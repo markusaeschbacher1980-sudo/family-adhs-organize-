@@ -98,3 +98,56 @@ vHub = function() {
   });
 };
 checkVersionLive();
+async function checkVersionLive() {
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) {
+      window.latestVerInfo = await r.json();
+      if (latestVerInfo.ver && latestVerInfo.ver !== window.APP_VER_NOW && !document.getElementById('updBanner')) {
+        const b = document.createElement('div');
+        b.id = 'updBanner';
+        b.style.cssText = 'background:#16a34a;color:#fff;padding:8px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center';
+        b.innerHTML = '<span>🆕 Update <b>v' + latestVerInfo.ver + '</b> verfügbar!</span>' +
+          '<button class="btn" style="padding:3px 8px;font-size:11px;background:#0f172a !important" onclick="runManualUpdate()">Ansehen</button>';
+        document.body.insertBefore(b, document.body.firstChild);
+      }
+    }
+  } catch (e) {}
+}
+async function forceReloadApp() {
+  if ('caches' in window) {
+    const ks = await caches.keys();
+    await Promise.all(ks.map(k => caches.delete(k)));
+  }
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r => r.unregister()));
+  }
+  location.href = location.pathname + '?v=' + Date.now();
+}
+runManualUpdate = async function() {
+  await checkVersionLive();
+  const d = window.latestVerInfo || { ver: window.APP_VER_NOW, date: '21.12.2026',
+    notes: '• Familie vs. Freunde Einladung inkl. App-Beschreibung\n• Live-Software-Update-Anzeige' };
+  const hasNew = d.ver && d.ver !== window.APP_VER_NOW;
+  let h = '<div class="ev" style="background:' + (hasNew ? '#dcfce7' : '#f8fafc') + '">';
+  h += '<b>' + (hasNew ? '🆕 Neues Software-Update verfügbar!' : '✅ Deine App ist auf dem neuesten Stand') + '</b><br>';
+  h += '<small>Installiert: <b>v' + window.APP_VER_NOW + '</b> • Verfügbar: <b>v' + d.ver + '</b></small></div>';
+  h += '<div class="ev" style="white-space:pre-line;font-size:12px"><b>Inhalt von v' + d.ver + ':</b><br>' + (d.notes || '') + '</div>';
+  h += '<div style="display:flex;gap:6px;margin-top:8px">';
+  h += '<button type="button" class="btn" style="flex:1;background:#16a34a !important" onclick="forceReloadApp()">✅ Update laden</button>';
+  h += '<button type="button" class="btn" style="flex:1;background:#64748b !important" onclick="closeBox()">⏳ Schliessen</button></div>';
+  showBox('🔄 Software-Update (v' + d.ver + ')', h);
+};
+const _vhVer = vHub;
+vHub = function() {
+  _vhVer();
+  Array.from(view.querySelectorAll('button')).forEach(b => {
+    if (b.textContent.includes('App-Update')) {
+      b.textContent = (window.latestVerInfo && window.latestVerInfo.ver !== window.APP_VER_NOW) ?
+        '🆕 Update v' + window.latestVerInfo.ver + ' verfügbar!' :
+        '🔄 Software-Update prüfen (Installiert: v' + window.APP_VER_NOW + ')';
+    }
+  });
+};
+checkVersionLive();
