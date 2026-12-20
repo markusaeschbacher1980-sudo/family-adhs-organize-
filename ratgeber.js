@@ -233,7 +233,7 @@ runAppSelfTest = function() {
   }).join('');
   showBox('🧪 Systemtest (' + ok + '/16 OK)', r);
 };
-const _vhVid = vHub;
+var _vhVid = vHub;
 vHub = function() {
   _vhVid();
   const box = view.querySelector('.box');

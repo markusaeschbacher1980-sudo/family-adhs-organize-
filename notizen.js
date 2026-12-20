@@ -146,7 +146,7 @@ Array.from(pnl.querySelectorAll('button')).forEach(b => {
   if (b.textContent.includes('Darstellung')) b.remove();
   if (b.textContent.includes('Info, Handbuch')) b.textContent = '⚙️ Einstellungen';
 });
-const _vhSet = vHub;
+var _vhSet = vHub;
 vHub = function() {
   _vhSet();
   const box = view.querySelector('.box');

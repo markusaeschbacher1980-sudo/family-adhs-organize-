@@ -65,7 +65,7 @@ window.hbChapters = [
   ['11. ✨ Putzplan-Scan & 🎨 Design',
    'Putzplan per 📷 einscannen, Serien-Mails, Events, Wetter & Farben/Seitenmenü anpassen.']
 ];
-const _vhEnd = vHub;
+var _vhEnd = vHub;
 vHub = function() {
   _vhEnd();
   const box = view.querySelector('.box');
@@ -174,7 +174,7 @@ document.addEventListener('click', ev => {
     openInviteBox();
   }
 });
-const _vhUpd = vHub;
+var _vhUpd = vHub;
 vHub = function() {
   _vhUpd();
   const box = view.querySelector('.box');
@@ -182,7 +182,7 @@ vHub = function() {
   const uBtn = '<button class="btn" style="width:100%;margin-top:6px" onclick="runManualUpdate()">🔄 Nach App-Update suchen (v1.2.6)</button>';
   box.insertAdjacentHTML('beforeend', uBtn);
 };
-const _vhUpd = vHub;
+var _vhUpd = vHub;
 vHub = function() {
   _vhUpd();
   const box = view.querySelector('.box');

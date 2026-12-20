@@ -85,7 +85,7 @@ runManualUpdate = async function() {
   h += '<button type="button" class="btn" style="flex:1;background:#64748b !important" onclick="closeBox()">⏳ Schliessen</button></div>';
   showBox('🔄 Software-Update (v' + d.ver + ')', h);
 };
-const _vhVer = vHub;
+var _vhVer = vHub;
 vHub = function() {
   _vhVer();
   Array.from(view.querySelectorAll('button')).forEach(b => {
@@ -139,7 +139,7 @@ runManualUpdate = async function() {
   h += '<button type="button" class="btn" style="flex:1;background:#64748b !important" onclick="closeBox()">⏳ Schliessen</button></div>';
   showBox('🔄 Software-Update (v' + d.ver + ')', h);
 };
-const _vhVer = vHub;
+var _vhVer = vHub;
 vHub = function() {
   _vhVer();
   Array.from(view.querySelectorAll('button')).forEach(b => {

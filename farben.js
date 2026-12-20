@@ -52,7 +52,7 @@ function mkPalRow(lbl, key, arr) {
   });
   return s + '</div></div>';
 }
-const _vhP = vHub;
+var _vhP = vHub;
 vHub = function() {
   _vhP();
   const ins = view.querySelectorAll(

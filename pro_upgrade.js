@@ -304,7 +304,7 @@ vCal();
 Array.from(pnl.querySelectorAll('button')).forEach(b => {
   if (b.textContent.includes('App sperren')) b.remove();
 });
-const _vhLock = vHub;
+var _vhLock = vHub;
 vHub = function() {
   _vhLock();
   const box = view.querySelector('.box');
@@ -343,7 +343,7 @@ if (savedDock) savedDock.split('||').forEach((html, i) => {
   const b = dock.querySelectorAll('button')[i];
   if (b) b.innerHTML = html;
 });
-const _vhDock = vHub;
+var _vhDock = vHub;
 vHub = function() {
   _vhDock();
   const box = view.querySelector('.box');

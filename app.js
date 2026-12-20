@@ -1142,7 +1142,7 @@ const _vr2 = vRem; vRem = () => { trackMod('⏰ Erinnerungen'); _vr2(); };
 const _vm2 = vMedis; vMedis = () => { trackMod('💊 Medis'); _vm2(); };
 const _vs2 = vSchule; vSchule = () => { trackMod('🏫 Schule/Ferien'); _vs2(); };
 const _vw2 = vWiw; vWiw = q => { trackMod('🧭 Wo ist was'); _vw2(q); };
-const _vh2 = vHub;
+var _vh2 = vHub;
 vHub = function() {
   _vh2();
   const box = view.querySelector('.box');
@@ -1194,7 +1194,7 @@ openAdminRev = function() {
   h += '</div>';
   view.innerHTML = h;
 };
-const _vhClean = vHub;
+var _vhClean = vHub;
 vHub = function() {
   _vhClean();
   const btns = Array.from(view.querySelectorAll('button')).filter(b => b.textContent.includes('Systemtest starten'));

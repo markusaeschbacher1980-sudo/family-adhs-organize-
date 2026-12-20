@@ -75,7 +75,7 @@ setInterval(() => {
     pushFamilyCloud().then(() => pullFamilyCloud());
   }
 }, 6000);
-const _vhCloud = vHub;
+var _vhCloud = vHub;
 vHub = function() {
   _vhCloud();
   const box = view.querySelector('.box');
@@ -145,7 +145,7 @@ function toggleTourPlay() {
     playStep();
   }, 7500);
 }
-const _vhM3 = vHub;
+var _vhM3 = vHub;
 vHub = function() {
   _vhM3();
   const box = view.querySelector('.box');
@@ -197,7 +197,7 @@ speakWarm = function(txt) {
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => getDeVoices();
 }
-const _vhVoice = vHub;
+var _vhVoice = vHub;
 vHub = function() {
   _vhVoice();
   const vs = getDeVoices();
@@ -234,7 +234,7 @@ speakWarm = function(txt) {
 if ('speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => getDeVoices();
 }
-const _vhVoice = vHub;
+var _vhVoice = vHub;
 vHub = function() {
   _vhVoice();
   const vs = getDeVoices();

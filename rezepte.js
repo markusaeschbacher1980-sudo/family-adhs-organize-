@@ -344,7 +344,7 @@ lockApp = function() {
   localStorage.removeItem('fa_unlocked');
   closeDrw(); vCal();
 };
-const _vhOut = vHub;
+var _vhOut = vHub;
 vHub = function() {
   _vhOut();
   Array.from(view.querySelectorAll('button')).forEach(b => {
@@ -388,7 +388,7 @@ applyProDesign = function() {
     '#fab{background:' + proCfg.btn + ' !important;}' +
     'html,body,#view{background:' + proCfg.bg + ' !important;}';
 };
-const _vhCol = vHub;
+var _vhCol = vHub;
 vHub = function() {
   _vhCol();
   const ins = view.querySelectorAll('input[type="color"]');
@@ -435,7 +435,7 @@ function setBtnColor(col) {
   });
   applyProDesign();
 }
-const _vhPick = vHub;
+var _vhPick = vHub;
 vHub = function() {
   _vhPick();
   const ins = view.querySelectorAll('input[type="color"]');
