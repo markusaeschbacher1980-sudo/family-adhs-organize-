@@ -74,3 +74,12 @@ vHub = function() {
   );
 };
 paintNow();
+const _vpScan = vPutz;
+vPutz = function() {
+  _vpScan();
+  const lbl = view.querySelector('label.btn');
+  if (!lbl) return;
+  lbl.innerHTML = '📷 Plan einscannen<input type="file" ' +
+    'accept="image/*,.pdf" capture="environment" ' +
+    'style="display:none" onchange="readPutzDoc(this)">';
+};
