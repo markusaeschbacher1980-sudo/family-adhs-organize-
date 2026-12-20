@@ -129,8 +129,8 @@ copyInvite = function() {
     t + '</div><div style="display:grid;' +
     'grid-template-columns:1fr 1fr;gap:6px;' +
     'margin-top:8px">';
-  h += '<a href="https://wa.me' + e +
-    '" target="_blank" class="btn" style="' +
+  h += '<a href="whatsapp://send?text=' + e +
+    '" class="btn" style="' +
     'text-decoration:none">💬 WhatsApp</a>';
   h += '<a href="mailto:?subject=Family%20ADHS' +
     '&body=' + e + '" class="btn" style="' +
@@ -155,8 +155,8 @@ function openInviteBox() {
     t + '</div><div style="display:grid;' +
     'grid-template-columns:1fr 1fr;gap:6px;' +
     'margin-top:8px">';
-  h += '<a href="https://wa.me' + e +
-    '" target="_blank" class="btn" style="' +
+  h += '<a href="whatsapp://send?text=' + e +
+    '" class="btn" style="' +
     'text-decoration:none">💬 WhatsApp</a>';
   h += '<a href="mailto:?subject=Family%20ADHS' +
     '&body=' + e + '" class="btn" style="' +
@@ -174,3 +174,19 @@ document.addEventListener('click', ev => {
     openInviteBox();
   }
 });
+const _vhUpd = vHub;
+vHub = function() {
+  _vhUpd();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const uBtn = '<button class="btn" style="width:100%;margin-top:6px" onclick="runManualUpdate()">🔄 Nach App-Update suchen (v1.2.6)</button>';
+  box.insertAdjacentHTML('beforeend', uBtn);
+};
+const _vhUpd = vHub;
+vHub = function() {
+  _vhUpd();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const uBtn = '<button class="btn" style="width:100%;margin-top:6px" onclick="runManualUpdate()">🔄 Nach App-Update suchen (v1.2.6)</button>';
+  box.insertAdjacentHTML('beforeend', uBtn);
+};
