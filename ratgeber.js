@@ -118,3 +118,14 @@ openRecipe = function(site, q) {
   };
   window.open(u[site], '_blank');
 };
+openRecipe = function(site, q) {
+  const t = encodeURIComponent((q || '').trim());
+  const u = {
+    bb: t ? 'https://bettybossi.ch' + t : 'https://bettybossi.ch',
+    fb: t ? 'https://fooby.ch' + t : 'https://fooby.ch',
+    jo: t ? 'https://jamieoliver.com' + t : 'https://jamieoliver.com',
+    mg: t ? 'https://migros.ch' + t : 'https://migros.ch',
+    cp: t ? 'https://coop.ch' + t : 'https://coop.ch'
+  };
+  window.open(u[site], '_blank');
+};
