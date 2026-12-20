@@ -76,3 +76,50 @@ document.addEventListener('click', function(e) {
     e.preventDefault(); e.stopPropagation(); closeDrw(); vHub();
   }
 }, true);
+window.myTheme = JSON.parse(
+  localStorage.getItem('fa_theme_clean') || 'null'
+) || { bg: '#f1f5f9', card: '#ffffff', btn: '#4f46e5' };
+function applyCleanTheme() {
+  let st = document.getElementById('cleanThemeCss');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'cleanThemeCss';
+    document.head.appendChild(st);
+  }
+  const fg = myTheme.btn === '#ffffff' ? '#0f172a' : '#ffffff';
+  const bd = myTheme.btn === '#ffffff' ? '1.5px solid #334155' : 'none';
+  st.textContent =
+    'html,body,#view,.main{background:' + myTheme.bg + ' !important;}' +
+    '.box,#top,#dock{background:' + myTheme.card + ' !important;}' +
+    '.btn:not([data-pal]),#fab{background:' + myTheme.btn + ' !important;' +
+    'color:' + fg + ' !important;border:' + bd + ' !important;}';
+}
+function setCleanCol(k, c) {
+  myTheme[k] = c;
+  localStorage.setItem('fa_theme_clean', JSON.stringify(myTheme));
+  applyCleanTheme();
+}
+function palLine(lbl, k, cols) {
+  return '<div style="margin:6px 0"><b style="font-size:12px">' + lbl +
+    ':</b><div style="display:flex;gap:5px;margin-top:4px">' +
+    cols.map(c => '<button type="button" data-pal="1" onclick="setCleanCol(\'' +
+      k + '\',\'' + c + '\')" style="flex:1;height:28px;border-radius:8px;' +
+      'border:1.5px solid #64748b;background:' + c + '"></button>').join('') +
+    '</div></div>';
+}
+const _vhOnlyColors = vHub;
+vHub = function() {
+  _vhOnlyColors();
+  const box = view.querySelector('.box');
+  if (!box) return;
+  const c1 = ['#ffffff','#f1f5f9','#e0f2fe','#dcfce7','#fef9c3','#fae8ff','#0f172a'];
+  const c2 = ['#ffffff','#f8fafc','#fffbeb','#f0fdf4','#eff6ff','#1e293b'];
+  const c3 = ['#ffffff','#4f46e5','#0284c7','#16a34a','#d97706','#e11d48','#0f172a'];
+  const h3 = box.querySelector('h3');
+  if (h3) h3.insertAdjacentHTML('afterend',
+    palLine('Hintergrund','bg',c1) +
+    palLine('Karten','card',c2) +
+    palLine('Buttons','btn',c3)
+  );
+};
+applyCleanTheme();
