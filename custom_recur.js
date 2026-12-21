@@ -171,3 +171,20 @@ forceReloadApp = async function() {
   } catch (e) {}
   location.reload();
 };
+const _vhColReg = vHub;
+vHub = function() {
+  _vhColReg();
+  const box = view.querySelector('.ev');
+  if (!box || document.getElementById('btnHueRng')) return;
+  const fBtn = document.getElementById('btnFormCycle');
+  if (!fBtn) return;
+  const colUi = '<div style="margin:8px 0;font-size:12px">' +
+    '🎨 Button-Farbe (Regenbogen-Regler):' +
+    '<input id="btnHueRng" type="range" min="0" max="360" ' +
+    'value="' + liveDesign.hue + '" ' +
+    'oninput="updSlider(\'hue\',this.value)" style="width:100%">' +
+    '<div style="display:flex;gap:5px;margin-top:4px">' +
+    '<button type="button" data-pal="1" onclick="liveDesign.btnMode=\'white\';renderLiveSliders()" style="flex:1;padding:5px;border-radius:6px;border:1px solid #64748b;background:#fff;color:#000">Weiss</button>' +
+    '<button type="button" data-pal="1" onclick="liveDesign.btnMode=\'black\';renderLiveSliders()" style="flex:1;padding:5px;border-radius:6px;border:none;background:#0f172a;color:#fff">Schwarz</button></div></div>';
+  fBtn.parentElement.insertAdjacentHTML('afterend', colUi);
+};
