@@ -64,7 +64,7 @@ renderLiveSliders();
 const _origOpenForm = openForm;
 openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
   _origOpenForm(kind, id, defD, defH);
-  const saveBtn = document.querySelector('#boxBody button.btn');
+  const saveBtn = document.querySelector('#mBody button.btn');
   if (!saveBtn || document.getElementById('recBox')) return;
   const defEnd = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
   const html = '<div id="recBox" class="ev" style="margin:8px 0;background:#f8fafc">' +
@@ -194,12 +194,12 @@ renderLiveSliders = function() {
   const st = document.getElementById('sliderCss');
   if (!st) return;
   st.textContent +=
-    '#boxBody .btn,#pnl button,.box .btn{' +
+    '#mBody .btn,#pnl button,.box .btn{' +
     'margin-top:5px !important;margin-bottom:5px !important;}' +
-    '#boxBody div[style*="display:flex"],' +
-    '#boxBody div[style*="display: flex"]{' +
+    '#mBody div[style*="display:flex"],' +
+    '#mBody div[style*="display: flex"]{' +
     'gap:10px !important;margin-top:8px !important;}' +
-    '#pnl{display:flex !important;flex-direction:column;' +
+    '#pnl.open{display:flex !important;flex-direction:column;' +
     'gap:8px !important;padding:12px !important;}';
 };
 renderLiveSliders();
