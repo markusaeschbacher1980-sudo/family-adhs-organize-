@@ -1,5 +1,5 @@
 window.APP_URL = 'https://github.io';
-window.APP_VER_NOW = '1.3.0';
+window.APP_VER_NOW = '1.3.1';
 window.invMode = 'fam';
 window.liveDesign = JSON.parse(localStorage.getItem('fa_live_sliders') || 'null') ||
   { h: 42, rad: 12, hue: 245, btnMode: 'col', bgL: 96, cardL: 100 };
@@ -16,24 +16,12 @@ function renderLiveSliders() {
     'html,body,#view,.main{background:' + bg + ' !important;}' +
     '.box,#top,#dock{background:' + card + ' !important;}' +
     '.btn:not([data-pal]),#pnl button{min-height:' + liveDesign.h + 'px !important;font-size:' + fs + 'px !important;border-radius:' + liveDesign.rad + 'px !important;background:' + btn + ' !important;color:' + fg + ' !important;margin:5px 0 !important;}' +
-    'div[style*="display:flex"],div[style*="display: flex"]{gap:10px !important;}' +
-    '#fab{background:' + btn + ' !important;color:' + fg + ' !important;}';
+    '#fab{background:' + btn + ' !important;color:' + fg + ' !important;}' +
+    '#ovl:not(.open),#modal:not(.open){pointer-events:none;}';
 }
-function updSlider(k, v) {
-  liveDesign[k] = Number(v);
-  if (k === 'hue') liveDesign.btnMode = 'col';
-  renderLiveSliders();
-}
-function cycleBtnForm() {
-  const next = liveDesign.rad <= 4 ? 12 : liveDesign.rad <= 20 ? 999 : 3;
-  updSlider('rad', next);
-  vHub();
-}
-function saveSliderDesign() {
-  localStorage.setItem('fa_live_sliders', JSON.stringify(liveDesign));
-  alert('✅ Design dauerhaft gespeichert!');
-}
-renderLiveSliders();
+function updSlider(k, v) { liveDesign[k] = Number(v); if (k === 'hue') liveDesign.btnMode = 'col'; renderLiveSliders(); }
+function cycleBtnForm() { updSlider('rad', liveDesign.rad <= 4 ? 12 : liveDesign.rad <= 20 ? 999 : 3); vHub(); }
+function saveSliderDesign() { localStorage.setItem('fa_live_sliders', JSON.stringify(liveDesign)); alert('✅ Design gespeichert!'); }
 function getCleanInv() {
   const desc = '📱 Family ADHS – Die ruhige Alltags-App:\n• Gemeinsamer Kalender & Erinnerungen\n• Notizen, Medis & ADHS-Ratgeber\n\n';
   if (window.invMode === 'fam') {
@@ -59,7 +47,7 @@ copyInvite = function() {
 vHub = function() {
   const r = liveDesign.rad;
   const lbl = r <= 4 ? 'Eckig' : r <= 20 ? 'Modern' : 'Rund';
-  let h = '<div class="box"><h3>⚙️ Einstellungen & Updates</h3>' +
+  view.innerHTML = '<div class="box"><h3>⚙️ Einstellungen & Updates</h3>' +
     '<div class="ev" style="background:#f8fafc"><b>🎛️ Live-Design (Schieberegler)</b>' +
     '<div style="margin:6px 0;font-size:12px">📏 Button-Grösse:<input type="range" min="30" max="62" value="' + liveDesign.h + '" oninput="updSlider(\'h\',this.value)" style="width:100%"></div>' +
     '<button type="button" class="btn" style="width:100%" onclick="cycleBtnForm()">🔲 Button-Form: ' + lbl + ' (wechseln)</button>' +
@@ -69,5 +57,5 @@ vHub = function() {
     '<button type="button" class="btn" style="width:100%;background:#16a34a !important" onclick="saveSliderDesign()">💾 Design speichern</button></div>' +
     '<button type="button" class="btn" style="width:100%" onclick="copyInvite()">📤 Familie & Freunde einladen</button>' +
     '<button type="button" class="btn" style="width:100%" onclick="location.reload()">🔄 Software aktualisieren (v' + window.APP_VER_NOW + ')</button></div>';
-  view.innerHTML = h;
 };
+renderLiveSliders();
