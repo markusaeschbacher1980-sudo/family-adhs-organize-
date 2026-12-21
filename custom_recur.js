@@ -158,3 +158,16 @@ openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
     'style="width:100%;padding:6px;margin-top:4px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px"></textarea></div>';
   body.insertAdjacentHTML('afterbegin', pHtml);
 };
+forceReloadApp = async function() {
+  try {
+    if ('caches' in window) {
+      const ks = await caches.keys();
+      await Promise.all(ks.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) {}
+  location.reload();
+};
