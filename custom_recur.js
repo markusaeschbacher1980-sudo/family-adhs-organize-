@@ -188,3 +188,18 @@ vHub = function() {
     '<button type="button" data-pal="1" onclick="liveDesign.btnMode=\'black\';renderLiveSliders()" style="flex:1;padding:5px;border-radius:6px;border:none;background:#0f172a;color:#fff">Schwarz</button></div></div>';
   fBtn.parentElement.insertAdjacentHTML('afterend', colUi);
 };
+const _origRenderSliders = renderLiveSliders;
+renderLiveSliders = function() {
+  _origRenderSliders();
+  const st = document.getElementById('sliderCss');
+  if (!st) return;
+  st.textContent +=
+    '#boxBody .btn,#pnl button,.box .btn{' +
+    'margin-top:5px !important;margin-bottom:5px !important;}' +
+    '#boxBody div[style*="display:flex"],' +
+    '#boxBody div[style*="display: flex"]{' +
+    'gap:10px !important;margin-top:8px !important;}' +
+    '#pnl{display:flex !important;flex-direction:column;' +
+    'gap:8px !important;padding:12px !important;}';
+};
+renderLiveSliders();
