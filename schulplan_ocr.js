@@ -110,3 +110,13 @@ document.addEventListener('change', function(e) {
     }
   }
 }, true);
+const _ofCamCal = openForm;
+openForm = function(kind, id = null, defD = getWeek().todayIdx, defH = 9) {
+  _ofCamCal(kind, id, defD, defH);
+  const body = document.getElementById('boxBody');
+  if (!body || kind !== 'term' || document.getElementById('calOcrBtn')) return;
+  const btn = '<label id="calOcrBtn" class="btn" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">' +
+    '📸 Schulplan / Foto einlesen (OCR)<input type="file" accept="image/*" style="display:none" ' +
+    'onchange="if(this.files&&this.files[0])scanSchoolImage(this.files[0])"></label>';
+  body.insertAdjacentHTML('afterbegin', btn);
+};
